@@ -28,7 +28,7 @@ const FaqMain = () => {
     });
 
     return (
-        <div className="liro-dark">
+        <div>
             <div id="magic-cursor" className="cursor-bg-red-2">
                 <div id="ball"></div>
             </div>
@@ -54,7 +54,7 @@ const FaqMain = () => {
                                                         <ArrowTwenty />
                                                     </div>
                                                 </div>
-                                                <h3 className="tp-career-title pb-30">Frequently <span className="shape-1"></span> <br />asked question!</h3>
+                                                <h1 className="tp-career-title pb-30">Frequently <span className="shape-1"></span> <br />asked questions</h1>
                                             </div>
                                         </div>
                                     </div>
@@ -62,7 +62,7 @@ const FaqMain = () => {
                                         <div className="col-lg-4"></div>
                                         <div className="col-lg-8">
                                             <div className="tp-faq-text  tp_fade_anim">
-                                                <p>Liro Studios is a beacon of best innovation and the dynamic <br /> parent a company of wealcoder and many other subsidiaries.</p>
+                                                <p>Everything you need to know before we start working together. <br /> Can&apos;t find your answer? <a href="/contact">Get in touch</a>.</p>
                                             </div>
                                         </div>
                                     </div>

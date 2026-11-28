@@ -115,7 +115,7 @@ const PortfolioCoverflowMain = () => {
           
             
 
-            <main style={{ backgroundColor: "#000" }}>
+            <main className="liro-surface-black">
                 {/* -- project slider area start -- */}
                 <div className="coverflow-slider-main fix">
                     <div className="coverflow-slider-wrap">

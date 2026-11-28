@@ -16,7 +16,7 @@ const DesignStudioPortfolioCard = ({ item }: PortfolioCardPropsDT) => {
                 <div className="des-portfolio-thumb p-relative">
                     <Image
                         src={item.image}
-                        alt="portfolio-image"
+                        alt={item.title}
                         style={{ width: '100%', height: 'auto' }}
                     />
                 </div>
@@ -25,9 +25,11 @@ const DesignStudioPortfolioCard = ({ item }: PortfolioCardPropsDT) => {
                         <span key={category}>{category}</span>
                     ))}
                 </div>
-                <div className="des-portfolio-category portfolio-meta">
-                    <span>{item.year}</span>
-                </div>
+                {item.year && (
+                    <div className="des-portfolio-category portfolio-meta">
+                        <span>{item.year}</span>
+                    </div>
+                )}
             </Link>
             <div className="des-portfolio-content">
                 <h2 className="des-portfolio-title">

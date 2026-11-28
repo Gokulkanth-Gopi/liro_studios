@@ -1,4 +1,5 @@
 import logo from '../../../public/assets/img/logo/logo.png';
+import darkLogo from '../../../public/assets/img/logo/logo-dark.png';
 import { CrossIconTwo, EmailSvg, FacebookSvg, InstagramSvg, LinkedinSvg, WhatsAppSvg } from '@/svg';
 import MainMobileMenu from "../../layouts/subComponents/MainMobileMenu";
 import Image from 'next/image';
@@ -18,11 +19,18 @@ const OffCanvasPanel: React.FC<IProps> = ({ openOffcanvas, setOpenOffcanvas }) =
                     <div className="tp-offcanvas-top d-flex align-items-center justify-content-between">
                         <div className="tp-offcanvas-logo">
                             <Link href="/" aria-label="Liro Studios Home Page">
-                                <Image 
-                                    width={140} 
-                                    src={logo} 
-                                    alt="Liro Studios Logo - Creative Digital Media Agency in Salem" 
-                                    priority 
+                                <Image
+                                    className="liro-logo-on-dark"
+                                    width={140}
+                                    src={logo}
+                                    alt="Liro Studios Logo - Creative Digital Media Agency in Salem"
+                                    priority
+                                />
+                                <Image
+                                    className="liro-logo-on-light"
+                                    width={140}
+                                    src={darkLogo}
+                                    alt="Liro Studios Logo - Creative Digital Media Agency in Salem"
                                 />
                             </Link>
                         </div>

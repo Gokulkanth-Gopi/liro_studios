@@ -1,22 +1,17 @@
 import ContactMain from '@/pages/contacts/ContactMain';
 import { Metadata } from 'next';
+import { ogImage } from '@/config/site';
 
 export const metadata: Metadata = {
+    alternates: { canonical: "/contact" },
     title: "Contact Us - Liro Studios",
     description: "Get in touch with Liro Studios, a leading digital agency. We specialize in Web Design, Development, and SEO. Contact us today for a free consultation.",
     keywords: ["Liro Studios", "Digital Agency", "Contact", "Web Design", "Development", "Creative Studio", "Digital Marketing Agency India", "Web Development Company", "Creative Design Studio", "SEO Services", "Branding Agency", "Liro Studios Contact", "Hire React Developers"],
-    openGraph: {
+    openGraph: { images: [ogImage],
         title: "Contact Us - Liro Studios",
         description: "Get in touch with Liro Studios. We are here to help you with your digital needs. Contact us today for a consultation.",
         url: 'https://lirostudios.com/contact',
         siteName: 'Liro Studios',
-        images: [
-            {
-                url: 'https://lirostudios.com/og-image.jpg',
-                width: 1200,
-                height: 630,
-            },
-        ],
         type: 'website',
     },
 };

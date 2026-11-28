@@ -8,14 +8,14 @@ import Link from 'next/link';
 
 const ContactHero = () => {
     return (
-        <div className="ar-hero-area p-relative" style={{ backgroundColor: '#0E0F11', backgroundImage: 'none', color: '#fff' }}>
+        <div className="ar-hero-area p-relative liro-surface liro-text-white" style={{ backgroundImage: 'none' }}>
             <div className="container container-1230">
                 <div className="ar-about-us-4-hero-ptb">
                     <div className="row justify-content-center">
                         <div className="col-xl-12">
                             <div className="ar-hero-title-box tp_fade_anim" data-delay=".3">
                                 <div className="ar-about-us-4-title-box d-flex align-items-center mb-20">
-                                    <h1 className="tp-section-subtitle pre tp_fade_anim" style={{ color: '#fff', fontSize: '16px', fontWeight: '500', display: 'inline-block' }}>Contact Us</h1>
+                                    <h1 className="tp-section-subtitle pre tp_fade_anim liro-text-white" style={{ fontSize: '16px', fontWeight: '500', display: 'inline-block' }}>Contact Us</h1>
                                     <div className="ar-about-us-4-icon">
                                         <ArrowTwenty />
                                     </div>

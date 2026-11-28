@@ -29,7 +29,7 @@ const InnerServiceFourItem = ({ service }: ServicePropsDT) => {
                                     // eslint-disable-next-line react/no-array-index-key
                                     <Fragment key={`${word}-${i}`}>
                                         {word}
-                                        {i < arr.length - 1 && <br />}
+                                        {i < arr.length - 1 && <>{' '}<br /></>}
                                     </Fragment>
                                 ))}
                             </Link>

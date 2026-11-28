@@ -138,9 +138,8 @@ const HomeMainHero = () => {
     return (
         <section
             ref={heroRef}
-            className="tp-hero-area p-relative fix z-index-1"
+            className="tp-hero-area p-relative fix z-index-1 liro-home-hero"
             style={{
-                backgroundColor: '#060608',
                 overflow: 'hidden',
                 minHeight: '100vh',
                 display: 'flex',
@@ -196,8 +195,7 @@ const HomeMainHero = () => {
 
                     {/* Description + CTAs */}
                     <div ref={ctaRef} style={{ opacity: 0 }}>
-                        <p style={{
-                            color: 'rgba(255,255,255,0.6)',
+                        <p className="liro-home-hero-text" style={{
                             fontSize: '1rem',
                             lineHeight: 1.75,
                             marginBottom: '32px',
@@ -271,7 +269,7 @@ const HomeMainHero = () => {
                                         position: 'absolute', bottom: '10px', left: '12px',
                                         color: '#70c6e1', fontSize: '0.62rem',
                                         letterSpacing: '1.5px', textTransform: 'uppercase',
-                                        fontFamily: 'var(--font-poppins)',
+                                        fontFamily: 'var(--font-inter), sans-serif',
                                     }}>{item.label}</span>
                                 </div>
                             ))}
@@ -289,7 +287,7 @@ const HomeMainHero = () => {
                                         position: 'absolute', bottom: '10px', left: '12px',
                                         color: 'rgba(255,255,255,0.7)', fontSize: '0.62rem',
                                         letterSpacing: '1.5px', textTransform: 'uppercase',
-                                        fontFamily: 'var(--font-poppins)',
+                                        fontFamily: 'var(--font-inter), sans-serif',
                                     }}>{item.label}</span>
                                 </div>
                             ))}

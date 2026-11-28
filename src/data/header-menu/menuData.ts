@@ -1,3 +1,5 @@
+import serviceNav from "./serviceNav";
+
 const headerMenuData = [
   {
     id: 1,
@@ -9,9 +11,11 @@ const headerMenuData = [
   {
     id: 2,
     active: true,
-    hasDropdown: false,
+    hasDropdown: true,
+    pluseIncon: true,
     title: "Services",
     link: "/service",
+    submenus: serviceNav,
   },
 
   {

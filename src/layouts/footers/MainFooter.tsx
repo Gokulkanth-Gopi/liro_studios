@@ -32,6 +32,7 @@ const MainFooter = () => {
                                     <ul>
                                         <li><Link href="/" aria-label="Home">Home</Link></li>
                                         <li><Link href="/service" aria-label="Services">Services</Link></li>
+                                        <li><Link href="/faq-light" aria-label="Frequently asked questions">FAQ</Link></li>
                                         <li><Link href="/contact" aria-label="Contact Us">Contact</Link></li>
                                     </ul>
                                 </div>
@@ -48,7 +49,7 @@ const MainFooter = () => {
                                         <Link href="tel:+918778796477">+91 87787 96477</Link>
                                     </div>
                                     <div className="ai-footer-contact-item">
-                                        <p style={{ color: 'rgba(255, 255, 255, 0.6)', marginBottom: 0 }}>
+                                        <p className="liro-footer-address" style={{ marginBottom: 0 }}>
                                             Salem, Tamil Nadu, India
                                         </p>
                                     </div>
@@ -61,16 +62,16 @@ const MainFooter = () => {
                             <div className="ai-footer-widget ai-footer-col-2" style={{ minWidth: '250px' }}>
                                 <h3 className="ai-footer-widget-title-sm">Socials</h3>
                                 <div className="ai-footer-social-container">
-                                    <Link href="https://instagram.com/liro_studios" target="_blank" aria-label="Visit our Instagram profile">
+                                    <Link href="https://instagram.com/liro_studios" target="_blank" rel="noopener noreferrer" aria-label="Visit our Instagram profile">
                                         <InstagramSvg />
                                     </Link>
-                                    <Link href="https://www.linkedin.com/company/liro-medias" target="_blank" aria-label="Visit our LinkedIn profile">
+                                    <Link href="https://www.linkedin.com/company/liro-medias" target="_blank" rel="noopener noreferrer" aria-label="Visit our LinkedIn profile">
                                         <LinkedinSvg />
                                     </Link>
-                                    <Link href="https://www.facebook.com/profile.php?id=61577393215357" target="_blank" aria-label="Visit our Facebook profile">
+                                    <Link href="https://www.facebook.com/profile.php?id=61577393215357" target="_blank" rel="noopener noreferrer" aria-label="Visit our Facebook profile">
                                         <FacebookSvg />
                                     </Link>
-                                    <Link href="https://wa.me/918778796477" target="_blank" aria-label="Chat with us on WhatsApp">
+                                    <Link href="https://wa.me/918778796477" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
                                         <WhatsAppSvg />
                                     </Link>
                                     <Link href="mailto:contact@lirostudios.com" aria-label="Send us an email">

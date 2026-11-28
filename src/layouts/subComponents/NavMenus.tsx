@@ -27,7 +27,7 @@ export default function NavMenus({ menuColor = "black" }: { readonly menuColor?:
 
       return (
         <li key={submenu.title || i}>
-          <Link href={submenu.link || "#"} aria-label={`Go to ${submenu.title} page`}>
+          <Link href={submenu.link || "#"} prefetch={false} aria-label={`Go to ${submenu.title} page`}>
             {submenu.title}
           </Link>
         </li>
