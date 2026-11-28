@@ -18,6 +18,7 @@ import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import HomeMainHeader from '@/layouts/headers/HomeMainHeader';
 import MainFooter from '@/layouts/footers/MainFooter';
 import BrandingFlipbook from '@/components/service/BrandingService/BrandingFlipbook';
+import BrandJournal from '@/components/service/BrandingService/BrandJournal';
  
 
 const BrandingService = () => {
@@ -62,6 +63,7 @@ const BrandingService = () => {
                     {/* Main Content Sections */}
                     <main>
                         <BrandingServiceOverview />
+                        <BrandJournal />
                         <BrandingServiceGallery />
                         <BrandingServicePortfolio />
                         <BrandingServiceGalleryTwo />

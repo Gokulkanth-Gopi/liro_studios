@@ -49,10 +49,17 @@ const nextConfig: NextConfig = {
       { source: '/services/service-main/:path*', destination: '/service', permanent: true },
       { source: '/portfolios/:path*', destination: '/not-found', permanent: false },
       { source: '/faq/:path*', destination: '/faq-light', permanent: true },
+      // Duplicate of /SocialMediaMarketingService
+      { source: '/SocialMediaMarketing', destination: '/SocialMediaMarketingService', permanent: true },
+      // Unfinished page; nothing links here any more
+      { source: '/under-construction', destination: '/service', permanent: false },
     ];
   },
 
   async headers() {
+    // Long-lived caching only in production: in dev these files are not
+    // content-hashed, so "immutable" makes browsers keep serving stale code.
+    if (process.env.NODE_ENV !== 'production') return [];
     return [
       {
         source: '/:all*(svg|jpg|jpeg|png|webp|gif|ico)',

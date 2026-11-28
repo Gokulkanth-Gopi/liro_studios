@@ -1,4 +1,4 @@
-import projectImg from "../../../public/assets/img/home-02/project/project-1.jpg";
+import projectImg from "../../../public/assets/img/designs/Artboard 1 (1).jpg";
 import Image from 'next/image';
 
 const SocialMediaMarketingProject = () => {
@@ -11,7 +11,8 @@ const SocialMediaMarketingProject = () => {
                     className="w-100"
                     data-speed=".7"
                     src={projectImg}
-                    alt="project-image"
+                    alt="NextGen Robotics Academy brand presentation by Liro Studios"
+                    sizes="100vw"
                 />
             </div>
             {/* couter section */}

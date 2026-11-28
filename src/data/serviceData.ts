@@ -50,7 +50,7 @@ const servicesData: ServicesDT[] = [
         image: service3,
         description: "Amplify your brand voice and engage your ideal audience across all social platforms. We create viral-ready content and manage communities to build lasting relationships and brand advocacy.",
         categories: ["Content Strategy", "Community Management", "Influencer Marketing", "Social Analytics"],
-        link: "/under-construction",
+        link: "/SocialMediaMarketingService",
         svgIcon: SocialMediaMarketingIcon,
     },
     {
@@ -59,7 +59,7 @@ const servicesData: ServicesDT[] = [
         image: service4,
         description: "Captivate your audience with high-quality, SEO-optimized content. Our team produces compelling meaningful videos, blogs, and graphics that tell your brand story and drive organic traffic.",
         categories: ["Video Production", "SEO Copywriting", "Motion Graphics", "Visual Assets"],
-        link: "/under-construction",
+        link: "/ContentProductionService",
         svgIcon: ContentProductionIcon,
     },
     {
@@ -68,7 +68,7 @@ const servicesData: ServicesDT[] = [
         image: service5,
         description: "Convert visitors into customers with stunning, high-performance web design. We build responsive, accessible, and user-centric websites that deliver seamless digital experiences.",
         categories: ["UI/UX Design", "Responsive Development", "E-commerce Solutions", "Web Accessibility"],
-        link: "/under-construction",
+        link: "/WebDesignService",
         svgIcon: NewWebDesignIcon,
     },
 
@@ -79,35 +79,35 @@ const servicesData: ServicesDT[] = [
         id: 6,
         title: "Social Media Optimization",
         description: "Maximize your brand's reach and engagement by optimizing your social profiles and content for peak performance across all platforms.",
-        link: "/under-construction",
+        link: "/SocialMediaOptimizationService",
         svgIcon: SocialMediaOptimizationIcon,
     },
     {
         id: 7,
         title: "Motion graphics",
         description: "Bring your brand to life with dynamic animations and visual effects that tell your story in a compelling and memorable way.",
-        link: "/under-construction",
+        link: "/MotionGraphicsService",
         svgIcon: MotionGraphicsIcon,
     },
     {
         id: 8,
         title: "Ad Marketing",
         description: "Reach your ideal customers with precision-targeted advertising campaigns designed to increase conversions and maximize your ad spend.",
-        link: "/under-construction",
+        link: "/AdMarketingService",
         svgIcon: AdMarketingIcon,
     },
     {
         id: 9,
         title: "Photography & Videography",
         description: "Showcase your brand's personality through high-quality visual content, from professional headshots to cinematic brand stories.",
-        link: "/under-construction",
+        link: "/PhotographyVideographyService",
         svgIcon: PhotographyVideographyIcon,
     },
     {
         id: 10,
         title: "Business Analytics",
         description: "Unlock the power of your data with comprehensive analytics that provide deep insights into customer behavior and business performance.",
-        link: "/under-construction",
+        link: "/BusinessAnalyticsService",
         svgIcon: BusinessAnalyticsIcon,
     },
 
@@ -131,21 +131,21 @@ const servicesData: ServicesDT[] = [
         title: 'Social Media Marketing',
         description: "Building community and engagement across platforms through creative content and strategic social management.",
         svgIcon: SocialMediaMarketingIcon,
-        link: '/under-construction'
+        link: "/SocialMediaMarketingService"
     },
     {
         id: 14,
         title: 'Content Production',
         description: "Producing high-quality visual and written assets that tell your story and captivate your audience perfectly.",
         svgIcon: ContentProductionIcon,
-        link: '/under-construction'
+        link: "/ContentProductionService"
     },
     {
         id: 15,
         title: 'Web Design',
         description: "Designing responsive and user-centric websites that provide exceptional digital experiences and drive results.",
         svgIcon: NewWebDesignIcon,
-        link: '/under-construction'
+        link: "/WebDesignService"
     },
 
     // IT Solution feature data start

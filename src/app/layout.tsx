@@ -1,53 +1,81 @@
-import { Playfair_Display, Poppins, Inter } from "next/font/google";
+import { Playfair_Display, Inter } from "next/font/google";
 import { VideoProvider } from "@/provider/VideoProvider";
 import AppProvider from "@/provider/AppProvider";
 import Wrapper from "@/layouts/wrapper";
 import type { Metadata } from "next";
 import "swiper/css/bundle";
 import "./globals.scss";
+import "./theme-light.generated.css";
+import "./theme-light.scss";
+import "@/components/service/ServiceDetail/service-layouts.scss";
 import ThemeProvider from "@/provider/ThemeProvider";
+import { siteConfig } from "@/config/site";
+import SkipLink from "@/components/shared/SkipLink/SkipLink";
 import dynamic from "next/dynamic";
 
 // Lazy load GlobalVideoModal
 const GlobalVideoModal = dynamic(() => import("@/components/Popup/GlobalVideoModal"));
-
-// Poppins font – Primary font for body text
-const poppins = Poppins({
-  subsets: ["latin"],
-  variable: "--font-poppins",
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-  preload: true,
-});
 
 // Playfair Display font – Primary font for headings
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair-display",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500"],
   style: ["normal", "italic"],
-  preload: true,
+  // Only the Photography page uses it, so don't preload it everywhere
+  preload: false,
 });
 
 // Inter font
+// Inter is a variable font: one file covers every weight
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
-  title: "Liro Studios - Premium Digital Agency & Creative Portfolio",
-  description: "Liro Studios is a top-tier digital agency specializing in modern design, branding, and IT solutions for ambitious brands.",
+  metadataBase: new URL(siteConfig.url),
+  title: "Liro Studios - 360° Digital Marketing & Creative Agency",
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
   manifest: "/manifest.json",
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    locale: "en_IN",
+    title: "Liro Studios - 360° Digital Marketing & Creative Agency",
+    description: siteConfig.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
   icons: {
     icon: [
       { url: "/assets/img/logo/logo-pin.png", type: "image/png" },
     ],
   },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: siteConfig.name,
+  url: siteConfig.url,
+  logo: `${siteConfig.url}/assets/img/logo/logo.png`,
+  image: `${siteConfig.url}/opengraph-image`,
+  description: siteConfig.description,
+  email: siteConfig.email,
+  telephone: siteConfig.phoneE164,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: siteConfig.locality,
+    addressRegion: siteConfig.region,
+    addressCountry: siteConfig.country,
+  },
+  areaServed: "IN",
+  sameAs: siteConfig.sameAs,
 };
 
 export default function RootLayout({
@@ -56,12 +84,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="no-js liro-dark" suppressHydrationWarning={true}>
+    <html lang="en" className={`no-js ${playfairDisplay.variable} ${inter.variable}`} suppressHydrationWarning={true}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body  suppressHydrationWarning={true} className={`${poppins.variable} ${playfairDisplay.variable} ${inter.variable}`}>
+      <body suppressHydrationWarning={true}>
+        <script
+          type="application/ld+json"
+          // Business details for search engines
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <SkipLink />
         <ThemeProvider>
           <AppProvider>
             <Wrapper>

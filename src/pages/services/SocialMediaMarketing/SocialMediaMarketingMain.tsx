@@ -16,10 +16,13 @@ import { useGSAP } from '@gsap/react';
 
 import gsap from 'gsap';
 import LiquidEther from '@/components/shared/LiquidEther/LiquidEther';
+import { useTheme } from 'next-themes';
 
 const SocialMediaMarketingMain = () => {
     // Initialize custom cursor and background styles
     useCursorAndBackground({ bgColor: "#000" });
+    const { resolvedTheme } = useTheme();
+    const isLight = resolvedTheme === 'light';
 
     // Enable smooth scroll animations
     useScrollSmooth();
@@ -41,7 +44,7 @@ const SocialMediaMarketingMain = () => {
     });
 
     return (
-        <div className="liro-dark">
+        <div>
             <div id="magic-cursor">
                 <div id="ball"></div>
             </div>
@@ -49,7 +52,8 @@ const SocialMediaMarketingMain = () => {
             {/* Interactive Liquid Ether Background */}
             <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: -1, pointerEvents: 'none' }}>
                 <LiquidEther
-                    colors={['#00ff7f', '#00d2ff', '#111013']}
+                    key={isLight ? 'light' : 'dark'}
+                    colors={isLight ? ['#7dffbf', '#8ae6ff', '#f4f6f8'] : ['#00ff7f', '#00d2ff', '#111013']}
                     mouseForce={20}
                     cursorSize={100}
                     autoDemo={true}

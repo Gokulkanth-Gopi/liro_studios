@@ -1,5 +1,4 @@
 "use client"
-import avaterImg from "../../../public/assets/img/home-02/hero/avater.png";
 import heroImg1 from "../../../public/assets/img/home-02/hero/hero-1.jpg";
 import heroImg2 from "../../../public/assets/img/home-02/hero/hero-2.jpg";
 import heroImg3 from "../../../public/assets/img/home-02/hero/hero-3.png";
@@ -10,6 +9,7 @@ import heroImg7 from "../../../public/assets/img/home-02/hero/hero-7.jpg";
 import { ArrowTwentyEight } from "@/svg/ArrowIcons";
 import Image from "next/image";
 import Link from "next/link";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 
 const heroImages = [
     {
@@ -56,9 +56,6 @@ const SocialMediaMarketingHero = () => {
                     <div className="row">
                         <div className="col-md-6">
                             <div className="tp-hero-2-avater-box d-flex align-items-center justify-content-center justify-content-md-start tp_fade_anim" data-delay=".7" data-on-scroll="3">
-                                <div className="tp-hero-2-avater">
-                                    <Image src={avaterImg} alt="avater-image" />
-                                </div>
                                 <div className="tp-hero-2-avater-content">
                                     <h4>2500+</h4>
                                     <span>Engaged and counting</span>
@@ -67,7 +64,17 @@ const SocialMediaMarketingHero = () => {
                         </div>
                         <div className="col-md-6">
                             <div className="tp-hero-2-btn-box tp-light-bg-btn text-center text-md-end tp_fade_anim" data-delay=".7" data-on-scroll="3">
-                                <Link className="tp-btn-border" href="/portfolio-details-creative-slider-light">
+                                <Link
+                                    className="tp-btn-border"
+                                    href="#campaigns"
+                                    onClick={(e) => {
+                                        const smoother = ScrollSmoother.get();
+                                        if (smoother) {
+                                            e.preventDefault();
+                                            smoother.scrollTo('#campaigns', true, 'top 100px');
+                                        }
+                                    }}
+                                >
                                     Explore Our Campaigns {" "}
                                     <span><ArrowTwentyEight /></span>
                                 </Link>

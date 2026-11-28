@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Theme switching
+   - Dark is the original design (html.liro-dark).
+   - Light overrides live below under html.liro-theme-light.
+   ========================================================================== */
+
+/* ---------- Theme toggle button ---------- */
+.liro-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+
+  &:hover {
+    transform: rotate(15deg);
+    border-color: #69c45b;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #69c45b;
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Logo swap ---------- */
+.liro-logo-on-light {
+  display: none !important;
+}
+
+html.liro-theme-light {
+  .liro-logo-on-dark {
+    display: none !important;
+  }
+
+  .liro-logo-on-light {
+    display: block !important;
+  }
+}
+
+/* ==========================================================================
+   Light theme — hand-written fixes on top of theme-light.generated.css
+   ========================================================================== */
+html.liro-theme-light {
+  color-scheme: light;
+
+  /* Some pages set the page colour inline from JS */
+  body {
+    background-color: #fcfcfd !important;
+  }
+
+  .liro-theme-toggle {
+    border-color: rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.04);
+    color: #141414;
+  }
+}
+
+/* ---------- Footer (base colours were inline) ---------- */
+.liro-copyright {
+  background-color: #0e0f11;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.liro-copyright-text {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.liro-footer-address {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+html.liro-theme-light {
+  .liro-copyright {
+    background-color: #f1f2f4;
+    border-top-color: rgba(0, 0, 0, 0.08);
+  }
+
+  .liro-copyright-text,
+  .liro-footer-address {
+    color: rgba(20, 20, 20, 0.7);
+  }
+
+  /* MainFooter injects these with !important */
+  .ai-footer-area .ai-footer-widget-title-sm {
+    color: #141414 !important;
+  }
+
+  .ai-footer-area .ai-footer-social-container a {
+    color: #141414 !important;
+  }
+
+  .ai-footer-area .ai-footer-social-container svg {
+    filter: brightness(0) !important;
+  }
+
+  /* ---------- Service marquee: green band keeps dark text; second band goes dark ---------- */
+  .tp-brand-wrapper.green-regular-bg .tp-brand-title {
+    color: #141414;
+  }
+
+  .tp-brand-wrapper.white-bg {
+    background-color: #141414;
+
+    .tp-brand-title {
+      color: #fff !important;
+    }
+  }
+}
+
+/* ---------- Accent text that is too pale on white (set inline) ---------- */
+html.liro-theme-light {
+  .hero-text-panel > p:first-child {
+    color: #2a86a3 !important;
+  }
+
+  .generic-title p.text-lg {
+    color: #3f8f34 !important;
+  }
+}
+
+/* ---------- 404 page body text ---------- */
+html.liro-theme-light .tp-error-content p {
+  color: #5c5c60;
+}
+
+/* ---------- Service list: hover reveals a dark image, so text goes white ---------- */
+html.liro-theme-light .dgm-service-item:hover {
+  .dgm-service-title-sm,
+  .dgm-service-title-sm a,
+  .dgm-service-content-right p,
+  .service-icon {
+    color: #fff;
+  }
+
+  .service-icon svg {
+    color: #fff;
+    stroke: currentColor;
+  }
+
+  .dgm-service-link {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+/* ---------- Desktop header menu (link colour is set inline to white) ---------- */
+html.liro-theme-light .tp-header-menu nav > ul > li > a {
+  color: #141414 !important;
+}
+
+/* ---------- Header "Services" dropdown: solid, readable panel in both themes ---------- */
+.tp-header-area .tp-header-menu nav > ul > li > .tp-submenu {
+  min-width: 270px !important;
+  padding: 10px !important;
+  border-radius: 16px !important;
+  background: #15161a !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: none !important;
+
+  li {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  li a {
+    display: block !important;
+    padding: 9px 14px !important;
+    border-radius: 10px;
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+    font-weight: 500 !important;
+    color: rgba(255, 255, 255, 0.82) !important;
+    text-align: left;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: #fff !important;
+      background: rgba(105, 196, 91, 0.16);
+    }
+  }
+
+  li:first-child a {
+    color: #69c45b !important;
+  }
+}
+
+html.liro-theme-light .tp-header-area .tp-header-menu nav > ul > li > .tp-submenu {
+  background: #ffffff !important;
+  border-color: rgba(18, 18, 18, 0.08) !important;
+  box-shadow: 0 24px 60px rgba(30, 35, 70, 0.16) !important;
+
+  li a {
+    color: rgba(18, 18, 18, 0.8) !important;
+
+    &:hover,
+    &:focus-visible {
+      color: #121212 !important;
+      background: rgba(63, 154, 51, 0.1);
+    }
+  }
+
+  li:first-child a {
+    color: #3f9a33 !important;
+  }
+}
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+/* The template removes focus outlines; restore them for keyboard users only */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #69c45b !important;
+  outline-offset: 3px !important;
+  border-radius: 4px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Skip link: off-screen until focused */
+.liro-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100000;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #69c45b;
+  color: #0b0c0e !important;
+  font-weight: 600;
+  font-size: 15px;
+  transform: translateY(-160%);
+  transition: transform 0.2s ease;
+
+  &:focus,
+  &:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid #fff !important;
+  }
+}
+
+/* ---------- Icons previously drawn with the (removed) Font Awesome font ---------- */
+.tp-header-menu nav > ul > li.has-dropdown::after {
+  content: "" !important;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px !important;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  font-family: inherit !important;
+  vertical-align: middle;
+}
+
+.tp-header-menu nav > ul > li.has-dropdown:hover::after {
+  transform: translateY(1px) rotate(-135deg) !important;
+}
+
+#ball .ball-drag::after {
+  content: "›" !important;
+  font-family: inherit !important;
+}

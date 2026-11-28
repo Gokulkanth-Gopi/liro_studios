@@ -45,8 +45,8 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
       <div className="tp-project-thumb not-hide-cursor">
         <Link
           className="cursor-hide"
-          href="/under-construction"
-          aria-label={`View detailed case study for the ${project.title} project`}
+          href={project.link}
+          aria-label={`${project.title} — see the related service`}
         >
           <Image
             style={{ width: "100%", height: "auto" }}

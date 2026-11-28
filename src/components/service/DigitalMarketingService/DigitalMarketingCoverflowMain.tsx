@@ -131,7 +131,7 @@ const DigitalMarketingCoverflowMain = () => {
           
             
 
-            <section style={{ backgroundColor: "#000" }}>
+            <section className="liro-surface-black">
                 {/* -- project slider area start -- */}
                 <div className="coverflow-slider-main fix pt-150">
                     <div className="coverflow-slider-wrap">

@@ -1,5 +1,7 @@
 'use client';
 import whiteLogo from "../../../public/assets/img/logo/logo.png";
+import darkLogo from "../../../public/assets/img/logo/logo-dark.png";
+import ThemeToggle from "@/components/shared/ThemeToggle/ThemeToggle";
 import OffCanvasPanel from "@/components/offcanvas/OffCanvasPanel";
 import useStickyHeader from "../../hooks/useStickyHeader"
 import { ArrowSvg, ButtonBlurFilter } from "@/svg";
@@ -11,8 +13,6 @@ import Link from 'next/link';
 const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: string }) => {
     const [openOffCanvas, setOpenOffCanvas] = useState(false);
     const isSticky = useStickyHeader(20);
-    // Always use white logo and menu for dark mode
-    const logoSrc = whiteLogo;
     const menuColor = 'white';
 
     return (
@@ -24,7 +24,8 @@ const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: st
                         <div className="col-xl-2 col-lg-6 col-6" style={{ display: 'flex', alignItems: 'center' }}>
                             <div className="tp-header-logo" style={{ display: 'flex', alignItems: 'center' }}>
                                 <Link href="/" aria-label="Liro Studios Home">
-                                    <Image width={150} height={40} src={logoSrc} alt="Liro Studios - Creative Digital Agency Logo" style={{ height: 'auto' }} />
+                                    <Image className="liro-logo-on-dark" width={150} height={40} src={whiteLogo} alt="Liro Studios - Creative Digital Agency Logo" style={{ height: 'auto' }} priority />
+                                    <Image className="liro-logo-on-light" width={150} height={40} src={darkLogo} alt="Liro Studios - Creative Digital Agency Logo" style={{ height: 'auto' }} priority />
                                 </Link>
                             </div>
 
@@ -40,6 +41,7 @@ const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: st
                         </div>
                         <div className="col-xl-3 col-lg-6 col-6" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
                             <div className="tp-header-right d-flex align-items-center justify-content-end" style={{ height: '100%' }}>
+                                <ThemeToggle className="ml-15" />
                                 <div className="tp-header-btn-box ml-25 d-none d-md-flex">
                                     <Link href="/contact" className="tp-btn-black btn-red-bg" aria-label="Contact Us for a Free Consultation">
                                         <span className="tp-btn-black-filter-blur">

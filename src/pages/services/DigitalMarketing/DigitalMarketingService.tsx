@@ -7,7 +7,7 @@ import DigitalMarketingServiceGalleryTwo from '@/components/gallery/DigitalMarke
 import DigitalMarketingServicePortfolio from '@/components/service/DigitalMarketingService/DigitalMarketingServicePortfolio';
 import DigitalMarketingServiceOverview from '@/components/service/DigitalMarketingService/DigitalMarketingServiceOverview';
 import DigitalMarketingServiceGallery from '@/components/gallery/DigitalMarketingServiceGallery';
-import PortfolioCoverflowMain from '@/pages/portfolios/portfolio-coverflow/PortfolioCoverflowMain';
+import DigitalMarketingHero from '@/components/service/DigitalMarketingService/DigitalMarketingHero';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import HomeMainHeader from '@/layouts/headers/HomeMainHeader';
 import MainFooter from '@/layouts/footers/MainFooter';
@@ -54,7 +54,7 @@ const DigitalMarketingService = () => {
                 <div id="smooth-content">
                     {/* Main Content Sections */}
                     <main>
-                        <PortfolioCoverflowMain />
+                        <DigitalMarketingHero />
                         <DigitalMarketingServiceOverview />
                         <DigitalMarketingServiceGallery />
                         <DigitalMarketingServicePortfolio />

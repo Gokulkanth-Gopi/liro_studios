@@ -47,7 +47,7 @@ const ContactMain = () => {
             <BackToTop />
             <HomeMainHeader />
     
-            <div id="smooth-wrapper" style={{ backgroundColor: '#0E0F11' }}>
+            <div id="smooth-wrapper" className="liro-surface">
                 <div id="smooth-content">
                     {/* Main Content Sections */}
                     <main>

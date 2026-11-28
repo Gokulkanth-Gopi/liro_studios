@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbo",
+    "prebuild": "npm run theme:light",
     "build": "next build",
     "start": "node app.js",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
-    "lint": "next lint"
+    "lint": "next lint",
+    "theme:light": "node scripts/generate-light-theme.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
