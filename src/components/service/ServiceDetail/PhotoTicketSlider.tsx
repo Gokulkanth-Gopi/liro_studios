@@ -54,8 +54,8 @@ const slides: Slide[] = [
     },
 ];
 
-const HOLD_MS = 2600;
-const FLIP_MS = 450; // each half of the card flip; the wipe takes 2 × this
+const HOLD_MS = 4200;
+const FLIP_MS = 550; // each half of the card flip; the wipe takes 2 × this
 
 type Phase = 'idle' | 'out' | 'in';
 
@@ -67,7 +67,18 @@ const PhotoTicketSlider = () => {
     const [phase, setPhase] = useState<Phase>('idle');
     const [paused, setPaused] = useState(false);
     const [reduced, setReduced] = useState(false);
+    const [onScreen, setOnScreen] = useState(false);
     const timers = useRef<number[]>([]);
+    const sectionRef = useRef<HTMLElement>(null);
+
+    // Only auto-advance while at least half the slider is visible
+    useEffect(() => {
+        const el = sectionRef.current;
+        if (!el) return;
+        const io = new IntersectionObserver(([e]) => setOnScreen(Boolean(e?.isIntersecting)), { threshold: 0.5 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
 
     useEffect(() => {
         if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setReduced(true);
@@ -76,7 +87,7 @@ const PhotoTicketSlider = () => {
     }, []);
 
     useEffect(() => {
-        if (paused || reduced || phase !== 'idle') return;
+        if (paused || reduced || !onScreen || phase !== 'idle') return;
         const id = window.setTimeout(() => {
             const next = (bg + 1) % n;
             // Background: reveal next underneath, wipe the old one away
@@ -90,13 +101,25 @@ const PhotoTicketSlider = () => {
             );
         }, HOLD_MS);
         return () => clearTimeout(id);
-    }, [bg, n, paused, reduced, phase]);
+    }, [bg, n, paused, reduced, onScreen, phase]);
+
+    const goTo = (next: number) => {
+        if (next === bg || phase !== 'idle') return;
+        setLeaving(bg);
+        setBg(next);
+        setPhase('out');
+        timers.current.push(
+            window.setTimeout(() => { setCard(next); setPhase('in'); }, FLIP_MS),
+            window.setTimeout(() => { setPhase('idle'); setLeaving(null); }, FLIP_MS * 2),
+        );
+    };
 
     const s = slides[card]!;
     const title = `${s.title[0]} ${s.title[1]}`;
 
     return (
         <section
+            ref={sectionRef}
             className="pt-slider"
             aria-roledescription="carousel"
             aria-label="Photography and videography services"
@@ -132,6 +155,23 @@ const PhotoTicketSlider = () => {
                         {s.icons.map((Icon, i) => <Icon key={i} />)}
                     </div>
                 </article>
+            </div>
+
+            <div className="pt-dots" role="tablist" aria-label="Choose a service">
+                {slides.map((sl, i) => (
+                    <button
+                        key={sl.title.join(' ')}
+                        type="button"
+                        role="tab"
+                        aria-selected={i === bg}
+                        aria-label={sl.title.join(' ')}
+                        className={i === bg ? 'is-active' : ''}
+                        style={{ ['--hold-ms' as string]: `${HOLD_MS}ms` }}
+                        onClick={() => goTo(i)}
+                    >
+                        <i className={!paused && onScreen && !reduced ? 'is-running' : ''} />
+                    </button>
+                ))}
             </div>
         </section>
     );

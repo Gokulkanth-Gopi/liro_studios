@@ -272,3 +272,82 @@ main:focus {
   content: "›" !important;
   font-family: inherit !important;
 }
+
+/* ---------- Home hero in light mode: soft brand glows instead of dark smudges ---------- */
+html.liro-theme-light {
+  .liro-hero-blob-1 {
+    background: radial-gradient(circle, rgba(112, 198, 225, 0.22) 0%, transparent 70%) !important;
+  }
+
+  .liro-hero-blob-2 {
+    background: radial-gradient(circle, rgba(123, 92, 255, 0.12) 0%, transparent 70%) !important;
+  }
+
+  .liro-hero-blob-3 {
+    background: radial-gradient(circle, rgba(105, 196, 91, 0.14) 0%, transparent 70%) !important;
+  }
+
+  /* Secondary hero button: clean outline on white */
+  .liro-home-hero .btn-transparent-bg .tp-btn-black-filter,
+  .liro-home-hero .btn-transparent-bg .tp-btn-black-text,
+  .liro-home-hero .btn-transparent-bg .tp-btn-black-circle {
+    background-color: #ffffff !important;
+    color: #141414 !important;
+  }
+
+  .liro-home-hero .btn-transparent-bg .tp-btn-black-text {
+    border: 1px solid rgba(20, 20, 20, 0.18);
+  }
+
+  .liro-home-hero .btn-transparent-bg .tp-btn-black-circle {
+    border: 1px solid rgba(20, 20, 20, 0.18);
+  }
+}
+
+/* ---------- Contact page: headline and "Get in touch" card ---------- */
+.liro-contact-title {
+  display: inline-block;
+  background: linear-gradient(90deg, #69c45b 0%, #95e685 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+.liro-touch-title h3 {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+.ar-about-funfact-item-content .liro-touch-label,
+.ar-about-funfact-item-bottom .liro-touch-label {
+  color: rgba(255, 255, 255, 0.72) !important;
+  text-shadow: none !important;
+  letter-spacing: 0.01em;
+}
+
+.ar-about-funfact-item-bottom .liro-touch-label a {
+  color: #b6f0aa !important;
+}
+
+.ar-about-funfact-item-content .tp-line-white {
+  color: #ffffff !important;
+}
+
+html.liro-theme-light {
+  .liro-contact-title {
+    background-image: linear-gradient(90deg, #2f7d25 0%, #3f9a33 55%, #2a86a3 100%);
+  }
+
+  /* Contact form fields: light surface instead of the dark-blue inline fill */
+  #contact-form input,
+  #contact-form textarea {
+    background-color: #ffffff !important;
+    color: #141414 !important;
+    border: 1px solid rgba(20, 20, 20, 0.16) !important;
+  }
+}
+
+html.liro-theme-light #contact-form ::placeholder {
+  color: rgba(20, 20, 20, 0.45) !important;
+}

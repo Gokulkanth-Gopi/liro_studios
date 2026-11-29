@@ -11297,6 +11297,13 @@
 :where(html.liro-theme-light) .liro-form-sent a {
     color: #69c45b !important
 }
+:where(html.liro-theme-light) .liro-copyright-content .liro-copyright-links a {
+    color: inherit
+}
+:where(html.liro-theme-light) .des-brand-area .des-brand-item-inner {
+    background-color: #121212 !important;
+    border: 1px solid rgba(246, 246, 246, 0.08)
+}
 :where(html.liro-theme-light) .generic-title h2 {
     background: #121212;
     color: transparent

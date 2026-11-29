@@ -1,9 +1,9 @@
 "use client"
-import { fadeAnimation, heroAnimation, portfolioAnimation, scrollMovingText, textInvertAnim3 } from '@/hooks/useGsapAnimation';
-import SocialMediaMarketingTextAreaTwo from '@/components/text-slider/SocialMediaMarketingTextAreaTwo';
+import { fadeAnimation, heroAnimation, scrollMovingText, textInvertAnim3 } from '@/hooks/useGsapAnimation';
+import SocialMediaServices from '@/components/service/SocialMedia/SocialMediaServices';
+import SocialMediaReport from '@/components/service/SocialMedia/SocialMediaReport';
 import SocialMediaMarketingPortfolio from '@/components/portfolio/SocialMediaMarketingPortfolio';
 import SocialMediaMarketingTextArea from '@/components/text-slider/SocialMediaMarketingTextArea';
-import SocialMediaMarketingProject from '@/components/project/SocialMediaMarketingProject';
 import SocialMediaMarketingHero from '@/components/hero-banner/SocialMediaMarketingHero';
 import { useCursorAndBackground } from '@/hooks/useCursorAndBackground';
 import SocialMediaMarketingAbout from '@/components/about/SocialMediaMarketingAbout';
@@ -33,7 +33,6 @@ const SocialMediaMarketingMain = () => {
                 heroAnimation();
                 fadeAnimation();
                 scrollMovingText();
-                portfolioAnimation();
                 textInvertAnim3();
             }, 300);
 
@@ -70,13 +69,13 @@ const SocialMediaMarketingMain = () => {
             <div id="smooth-wrapper">
                 <div id="smooth-content">
                     {/* Main Content Sections */}
-                    <main>
+                    <main className="liro-smm">
                         <SocialMediaMarketingHero />
                         <SocialMediaMarketingTextArea />
                         <SocialMediaMarketingAbout />
                         <SocialMediaMarketingPortfolio />
-                        <SocialMediaMarketingTextAreaTwo />
-                        <SocialMediaMarketingProject />
+                        <SocialMediaServices />
+                        <SocialMediaReport />
                     </main>
                     <MainFooter />
                 </div>

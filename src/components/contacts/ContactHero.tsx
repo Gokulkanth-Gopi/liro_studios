@@ -20,12 +20,7 @@ const ContactHero = () => {
                                         <ArrowTwenty />
                                     </div>
                                 </div>
-                                <h2 className="tp-career-title pb-30" style={{ 
-                                    background: 'linear-gradient(90deg, #69C45B 0%, #95E685 100%)',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    display: 'inline-block' 
-                                }}>Any questions? <br />
+                                <h2 className="tp-career-title pb-30 liro-contact-title">Any questions? <br />
                                     simply ask us this is <br />
                                     your home!</h2>
                             </div>
@@ -46,8 +41,8 @@ const ContactHero = () => {
                                     <div className="crp-hero-funfact-img">
                                         <Image src={shapeCircle} alt="Liro Studios Contact Decoration" loading="lazy" />
                                     </div>
-                                    <div className="ar-about-funfact-top-content" style={{ color: '#69C45B' }}>
-                                        <h3 style={{ color: '#69C45B' }}>Get <br /> In Touch!</h3>
+                                    <div className="ar-about-funfact-top-content liro-touch-title">
+                                        <h3>Get <br /> In Touch!</h3>
                                     </div>
                                     <div className="ar-about-funfact-item-box mb-35">
                                         <div className="ar-about-funfact-item d-flex align-items-center">
@@ -55,7 +50,7 @@ const ContactHero = () => {
                                                 <span><PhoneIcon /></span>
                                             </div>
                                             <div className="ar-about-funfact-item-content">
-                                                <p style={{ color: '#69C45B' }}> Call Us Directly</p>
+                                                <p className="liro-touch-label">Call Us Directly</p>
                                                 <Link className="tp-line-white" href="tel:+918778796477" aria-label="Call Liro Studios at +91 87787 96477">+91 87787 96477</Link>
                                             </div>
                                         </div>
@@ -64,7 +59,7 @@ const ContactHero = () => {
                                                 <span><EmailIcon /></span>
                                             </div>
                                             <div className="ar-about-funfact-item-content">
-                                                <p style={{ color: '#69C45B' }}>Need Support?</p>
+                                                <p className="liro-touch-label">Need Support?</p>
                                                 <Link className="tp-line-white" href="mailto:contact@lirostudios.com" aria-label="Email Liro Studios at contact@lirostudios.com">contact@lirostudios.com</Link>
                                             </div>
                                         </div>
@@ -77,8 +72,8 @@ const ContactHero = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="ar-about-funfact-item-bottom" style={{ color: '#69C45B' }}>
-                                        <p style={{ color: '#69C45B' }}>Check our <span><Link href="/faq-light" aria-label="View our Frequently Asked Questions">FAQ</Link></span></p>
+                                    <div className="ar-about-funfact-item-bottom">
+                                        <p className="liro-touch-label">Check our <span><Link href="/faq-light" aria-label="View our Frequently Asked Questions">FAQ</Link></span></p>
                                     </div>
                                 </div>
                             </div>

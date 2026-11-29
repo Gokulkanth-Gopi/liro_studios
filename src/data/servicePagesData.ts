@@ -85,6 +85,12 @@ const servicePages: ServicePageData[] = [
             { title: "Graphic Design", text: "Infographics, banners and visual assets aligned with your brand system." },
             { title: "Content Strategy", text: "Editorial calendars and topic clusters mapped to your growth goals." },
             { title: "Repurposing", text: "One hero asset turned into dozens of channel-ready pieces." },
+            { title: "Scriptwriting & Storyboards", text: "Hooks, scripts and shot lists written before a single frame is filmed." },
+            { title: "Product & Food Shoots", text: "Studio and on-location shoots for menus, catalogues and e-commerce listings." },
+            { title: "Creator & UGC Content", text: "Authentic creator-style videos and testimonials that feel native to the feed." },
+            { title: "Podcasts & Interviews", text: "Video podcasts, founder interviews and talking-head series, cut into shorts." },
+            { title: "Event Coverage", text: "Launches, conferences and celebrations captured with same-day highlight reels." },
+            { title: "Brochures & Catalogues", text: "Print and digital brochures, menus and catalogues designed and written in-house." },
         ],
         process: [
             { title: "Discover", text: "Audience research, keyword mapping and competitor content audits." },

@@ -63,7 +63,20 @@ const PhoneShowcase = ({ variant = 'section', eyebrow, title, lead, cta, badges,
         let { step, card } = measure();
         const onResize = () => ({ step, card } = measure());
 
+        // Only animate while the section is on screen
+        let visible = true;
+        const io = new IntersectionObserver(([entry]) => {
+            const was = visible;
+            visible = Boolean(entry?.isIntersecting);
+            if (visible && !was) {
+                last = performance.now();
+                frame = requestAnimationFrame(tick);
+            }
+        });
+        io.observe(stage);
+
         const tick = (now: number) => {
+            if (!visible) return;
             const dt = Math.min(0.1, (now - last) / 1000);
             last = now;
             speed += (target - speed) * Math.min(1, dt * 3);
@@ -88,6 +101,7 @@ const PhoneShowcase = ({ variant = 'section', eyebrow, title, lead, cta, badges,
         window.addEventListener('resize', onResize);
         return () => {
             cancelAnimationFrame(frame);
+            io.disconnect();
             stage.removeEventListener('pointerenter', slow);
             stage.removeEventListener('pointerleave', resume);
             document.removeEventListener('visibilitychange', onVisibility);

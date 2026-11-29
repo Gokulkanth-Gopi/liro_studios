@@ -41,9 +41,16 @@ const MainFooterCopyright = () => {
 
                     {/* Copyright Section with Back to Top */}
                     <div className="col-md-6 col-12">
-                        <div className="ai-copyright-content d-flex align-items-center justify-content-md-end justify-content-start">
-                            <p className="liro-copyright-text" style={{ margin: 0, fontSize: '16px' }}>
-                                Liro Studios © {getCurrentYear()}. All rights reserved. 
+                        <div className="ai-copyright-content liro-copyright-content">
+                            <p className="liro-copyright-text">
+                                Liro Studios © {getCurrentYear()}. All rights reserved.
+                                <span className="liro-copyright-links">
+                                    <Link href="/privacy-policy">Privacy Policy</Link>
+                                    <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
+                                </span>
+                            </p>
+                            <p className="liro-copyright-text liro-credit">
+                                Designed and developed by <strong>Zyncweb Solution</strong>
                             </p>
                         </div>
                     </div>

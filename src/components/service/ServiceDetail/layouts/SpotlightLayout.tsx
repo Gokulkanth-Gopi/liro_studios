@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { ServicePageData } from '@/data/servicePagesData';
+import MotionDemos from '../MotionDemos';
 import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
 
 /** Motion Graphics — cursor spotlight stage, kinetic marquee, outline grid. */
@@ -78,17 +79,7 @@ const SpotlightLayout = ({ page }: { page: ServicePageData }) => {
             <section className="sd-section" style={{ paddingTop: 40 }}>
                 <div className="sd-container">
                     <SectionHead eyebrow="What we animate" title={<>Every frame <span className="sd-gradient-text">on brand</span></>} text={page.tagline} />
-                    <div className="sd-motion-grid">
-                        {page.offerings.map((o, i) => (
-                            <div key={o.title}>
-                                <div className="tp_fade_anim" data-delay={`.${(i % 3) + 2}`}>
-                                    <span className="sd-step-num">{String(i + 1).padStart(2, '0')}</span>
-                                    <h3 className="sd-h3">{o.title}</h3>
-                                    <p className="sd-text">{o.text}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <MotionDemos offerings={page.offerings} />
                 </div>
             </section>
 

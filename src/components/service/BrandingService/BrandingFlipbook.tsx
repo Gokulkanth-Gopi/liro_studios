@@ -1,166 +1,145 @@
 "use client";
-import { useState, useRef, useEffect, useMemo } from "react";
-import Image from "next/image";
-import insta1 from "../../../../public/assets/img/project-img/page01.webp";
-import insta2 from "../../../../public/assets/img/project-img/page02.webp";
-import insta3 from "../../../../public/assets/img/project-img/page03.webp";
-import insta4 from "../../../../public/assets/img/project-img/page04.webp";
-import insta5 from "../../../../public/assets/img/project-img/page05.webp";
-import insta6 from "../../../../public/assets/img/project-img/page06.webp";
-
 /**
- * Advanced Realistic Flipbook Component
- * Every sheet has a front and back page.
+ * Brand book: the YRP identity guidelines as a flippable book.
+ * Desktop shows a two-page spread with a 3D page turn; phones show one page
+ * at a time. Opens itself once when scrolled into view.
  */
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import page1 from "../../../../public/assets/img/project-img/page01.webp";
+import page2 from "../../../../public/assets/img/project-img/page02.webp";
+import page3 from "../../../../public/assets/img/project-img/page03.webp";
+import page4 from "../../../../public/assets/img/project-img/page04.webp";
+import page5 from "../../../../public/assets/img/project-img/page05.webp";
+import page6 from "../../../../public/assets/img/project-img/page06.webp";
+
+const pages = [
+  { src: page1, label: "Brand overview" },
+  { src: page2, label: "Logo variations" },
+  { src: page3, label: "Logo concept" },
+  { src: page4, label: "Mockups" },
+  { src: page5, label: "Colour palette" },
+  { src: page6, label: "Typography" },
+];
+
+// Each sheet carries two pages: front (right-hand) and back (left-hand once turned)
+const sheets = [0, 2, 4].map((i) => ({ front: pages[i]!, back: pages[i + 1]! }));
+
 const BrandingFlipbook = () => {
-  const [mounted, setMounted] = useState(false);
-  const [currentSheetIndex, setCurrentSheetIndex] = useState(0);
-  const [flippedSheets, setFlippedSheets] = useState<number[]>([]);
-  const [isFlipping, setIsFlipping] = useState(false);
-  const [hasAutoOpened, setHasAutoOpened] = useState(false);
-
+  const [turned, setTurned] = useState(0); // number of sheets turned (desktop)
+  const [single, setSingle] = useState(0); // current page (phones)
+  const [isMobile, setIsMobile] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  // 1 sheet = 2 pages. We have 8 images, so 4 sheets.
-  const sheets = useMemo(() => [
-    { id: "branding-sheet-1", front: insta1, back: insta2 },
-    { id: "branding-sheet-2", front: insta3, back: insta4 },
-    { id: "branding-sheet-3", front: insta5, back: insta6 },
-  ], []);
-
-  const flipNext = () => {
-    if (isFlipping || currentSheetIndex >= sheets.length) return;
-    setIsFlipping(true);
-    playFlipSound();
-    setFlippedSheets((prev) => [...prev, currentSheetIndex]);
-    setCurrentSheetIndex(currentSheetIndex + 1);
-    setTimeout(() => setIsFlipping(false), 800);
-  };
-
-  const flipBack = () => {
-    if (isFlipping || currentSheetIndex <= 0) return;
-    setIsFlipping(true);
-    playFlipSound();
-    const targetIndex = currentSheetIndex - 1;
-    setFlippedSheets((prev) => prev.filter(idx => idx !== targetIndex));
-    setCurrentSheetIndex(targetIndex);
-    setTimeout(() => setIsFlipping(false), 800);
-  };
-
-  const playFlipSound = () => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
-      audioRef.current.play().catch(() => { });
-    }
-  };
+  const opened = useRef(false);
 
   useEffect(() => {
-    setMounted(true);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry && entry.isIntersecting && !hasAutoOpened) {
-          setTimeout(() => {
-            flipNext();
-            setHasAutoOpened(true);
-          }, 800);
-        }
-      },
-      { threshold: 0.7 }
-    );
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, [hasAutoOpened, currentSheetIndex, sheets.length]);
+  // Open the cover once the book scrolls into view
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && !opened.current) {
+        opened.current = true;
+        setTimeout(() => setTurned((t) => (t === 0 ? 1 : t)), 700);
+      }
+    }, { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-  // Pre-hydration placeholder to avoid mismatch
-  if (!mounted) {
-    return (
-      <section ref={sectionRef} className="tp-flipbook-area pt-120 pb-120 bg-black overflow-hidden">
-        <div className="container">
-          <div className="flipbook-outer" style={{ minHeight: '625px' }}>
-            {/* Loading placeholder */}
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const max = isMobile ? pages.length - 1 : sheets.length;
+  const pos = isMobile ? single : turned;
+  const next = useCallback(() => (isMobile ? setSingle((p) => Math.min(p + 1, pages.length - 1)) : setTurned((t) => Math.min(t + 1, sheets.length))), [isMobile]);
+  const prev = useCallback(() => (isMobile ? setSingle((p) => Math.max(p - 1, 0)) : setTurned((t) => Math.max(t - 1, 0))), [isMobile]);
+
+  // Pages visible right now, for the counter
+  const status = isMobile
+    ? `Page ${single + 1} of ${pages.length} · ${pages[single]!.label}`
+    : turned === 0
+      ? `Cover · Page 1 of ${pages.length}`
+      : turned === sheets.length
+        ? `Page ${pages.length} of ${pages.length} · Back cover`
+        : `Pages ${turned * 2}–${turned * 2 + 1} of ${pages.length}`;
 
   return (
-    <section ref={sectionRef} className="tp-flipbook-area pt-120 pb-120 bg-black">
-      <audio ref={audioRef} src="/assets/audio/page-flip.mp3" preload="auto">
-        <track kind="captions" />
-      </audio>
+    <section ref={sectionRef} className="sd-page bf-section" aria-labelledby="bf-title">
+      <div className="sd-container">
+        <div className="bf-head">
+          <span className="sd-eyebrow">Brand book</span>
+          <h2 className="sd-h2" id="bf-title">Flip through a full identity system</h2>
+          <p className="sd-lead">
+            Youth Republic Party: logo, variations, mockups, colour palette and typography, all in one brand guideline.
+          </p>
+        </div>
 
-      <div className="container">
-
-
-        <div className="flipbook-outer p-relative">
-          {/* Nav Arrows - Moved outside viewport for better responsiveness */}
-          <button className="book-nav prev" onClick={flipBack} disabled={currentSheetIndex === 0 || isFlipping}>‹</button>
-          <button className="book-nav next" onClick={flipNext} disabled={currentSheetIndex === sheets.length || isFlipping}>›</button>
-
-          <div className="flipbook-viewport">
-            <div className="book-actual">
-              {/* Spine */}
-              <div className="book-spine"></div>
-
-              {/* Individual Sheets */}
-              {sheets.map((sheet, idx) => (
-                <button
-                  key={sheet.id}
-                  type="button"
-                  className={`sheet ${flippedSheets.includes(idx) ? "flipped" : ""}`}
-                  style={{ zIndex: sheets.length - idx, background: 'transparent', border: 'none', padding: 0, outline: 'none', textAlign: 'left' }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (flippedSheets.includes(idx)) flipBack();
-                    else flipNext();
-                  }}
-                >
-                  <span className="face front">
-                    <Image src={sheet.front} alt={`Page ${idx * 2 + 1}`} style={{ height: '100%', width: '100%', objectFit: 'contain' }} />
-                    <span className="page-shadow"></span>
-                    <span className="page-corner"></span>
-                  </span>
-                  <span className="face back">
-                    <Image src={sheet.back} alt={`Page ${idx * 2 + 2}`} style={{ height: '100%', width: '100%', objectFit: 'contain' }} />
-                    <span className="page-shadow"></span>
-                  </span>
-                </button>
+        <div
+          className={`bf-book ${isMobile ? "is-single" : ""}`}
+          role="region"
+          aria-roledescription="book"
+          aria-label="YRP brand guidelines"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+            if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+          }}
+        >
+          {isMobile ? (
+            <div className="bf-single">
+              {pages.map((p, i) => (
+                <div key={p.label} className={`bf-single-page ${i === single ? "is-active" : ""}`} aria-hidden={i !== single}>
+                  <Image src={p.src} alt={i === single ? `YRP brand book — ${p.label}` : ""} className="sd-img-cover" sizes="90vw" />
+                </div>
               ))}
             </div>
-          </div>
+          ) : (
+            <div className="bf-spread">
+              {/* Static covers under the pages */}
+              <div className="bf-cover bf-cover-front" aria-hidden="true">
+                <span>Brand Guidelines</span>
+                <strong>Youth Republic Party</strong>
+                <em>by Liro Studios</em>
+              </div>
+              <div className="bf-cover bf-cover-back" aria-hidden="true">
+                <strong>Liro Studios</strong>
+                <span>Grow Digitally</span>
+              </div>
 
-          {/* Indicators */}
-          <div className="book-dots mt-80">
-            {sheets.map((sheet, i) => (
-              <button
-                key={`indicator-${sheet.id}`}
-                type="button"
-                className={`dot ${i === currentSheetIndex ? "active" : ""}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isFlipping) return;
-                  if (i > currentSheetIndex) flipNext();
-                  if (i < currentSheetIndex) flipBack();
-                }}
-              />
-            ))}
-            <button
-              key="indicator-branding-last"
-              type="button"
-              className={`dot ${sheets.length === currentSheetIndex ? "active" : ""}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isFlipping) return;
-                const lastIdx = sheets.length;
-                if (lastIdx > currentSheetIndex) flipNext();
-                if (lastIdx < currentSheetIndex) flipBack();
-              }}
-            />
-          </div>
+              {sheets.map((sheet, i) => {
+                const isTurned = i < turned;
+                return (
+                  <button
+                    key={sheet.front.label}
+                    type="button"
+                    className={`bf-sheet ${isTurned ? "is-turned" : ""}`}
+                    style={{ zIndex: isTurned ? i + 1 : sheets.length - i + 10 }}
+                    onClick={() => (isTurned ? prev() : next())}
+                    aria-label={isTurned ? "Turn back a page" : "Turn the page"}
+                  >
+                    <span className="bf-face bf-front">
+                      <Image src={sheet.front.src} alt={`YRP brand book — ${sheet.front.label}`} className="sd-img-cover" sizes="500px" />
+                    </span>
+                    <span className="bf-face bf-back">
+                      <Image src={sheet.back.src} alt={`YRP brand book — ${sheet.back.label}`} className="sd-img-cover" sizes="500px" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="bf-controls">
+          <button type="button" onClick={prev} disabled={pos === 0} aria-label="Previous page"><ChevronLeft /></button>
+          <span aria-live="polite">{status}</span>
+          <button type="button" onClick={next} disabled={pos === max} aria-label="Next page"><ChevronRight /></button>
         </div>
       </div>
     </section>

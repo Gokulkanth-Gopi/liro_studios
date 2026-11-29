@@ -1,6 +1,7 @@
 "use client";
 import { ChartLine, ChartColumn, ChartPie, Users, Filter, FileText } from 'lucide-react';
 import { ServicePageData } from '@/data/servicePagesData';
+import FunnelSection from '../FunnelSection';
 import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
 
 const icons = [ChartLine, ChartColumn, ChartPie, Users, Filter, FileText];
@@ -93,6 +94,8 @@ const DashboardLayout = ({ page }: { page: ServicePageData }) => (
                 </div>
             </div>
         </section>
+
+        <FunnelSection />
 
         <ProcessSection page={page} variant="path" />
         <CtaBand page={page} />

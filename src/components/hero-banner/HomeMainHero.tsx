@@ -147,19 +147,19 @@ const HomeMainHero = () => {
             }}
         >
             {/* ── Atmospheric glow blobs ── */}
-            <div style={{
+            <div className="liro-hero-blob liro-hero-blob-1" style={{
                 position: 'absolute', top: '-10%', left: '-5%',
                 width: '45vw', height: '45vw',
                 background: 'radial-gradient(circle, rgba(63,84,147,0.30) 0%, transparent 70%)',
                 borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
             }} />
-            <div style={{
+            <div className="liro-hero-blob liro-hero-blob-2" style={{
                 position: 'absolute', top: '5%', right: '0%',
                 width: '40vw', height: '40vw',
                 background: 'radial-gradient(circle, rgba(112,198,225,0.18) 0%, transparent 70%)',
                 borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
             }} />
-            <div style={{
+            <div className="liro-hero-blob liro-hero-blob-3" style={{
                 position: 'absolute', bottom: '10%', left: '30%',
                 width: '30vw', height: '30vw',
                 background: 'radial-gradient(circle, rgba(105,196,91,0.12) 0%, transparent 70%)',
@@ -212,7 +212,7 @@ const HomeMainHero = () => {
                                     <ButtonBlurFilter filterId="heroBtn1" />
                                 </span>
                                 <span className="tp-btn-black-filter d-inline-flex align-items-center" style={{ filter: "url(#heroBtn1)" }}>
-                                    <span className="tp-btn-black-text">Our Services</span>
+                                    <span className="tp-btn-black-text">Explore Our Services</span>
                                     <span className="tp-btn-black-circle">
                                         <ArrowSvg width="14" height="14" strokeWidth="2" />
                                     </span>
@@ -224,7 +224,7 @@ const HomeMainHero = () => {
                                     <ButtonBlurFilter filterId="heroBtn2" />
                                 </span>
                                 <span className="tp-btn-black-filter d-inline-flex align-items-center" style={{ filter: "url(#heroBtn2)" }}>
-                                    <span className="tp-btn-black-text">Let's Talk</span>
+                                    <span className="tp-btn-black-text">Book a Free Call</span>
                                     <span className="tp-btn-black-circle">
                                         <ArrowSvg width="14" height="14" strokeWidth="2" />
                                     </span>

@@ -6,6 +6,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ServicePageData } from '@/data/servicePagesData';
 import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
+import previewUx from '../../../../../public/assets/img/services/gen_web.png';
+import previewResponsive from '../../../../../public/assets/img/services/Webdesign.webp';
+import previewShop from '../../../../../public/assets/img/Portfolio - Banner Img/Website-Assets.jpg';
+import previewAccess from '../../../../../public/assets/img/services/gen_matte_web.png';
+import previewLanding from '../../../../../public/assets/img/services/digitalmarketing.webp';
+import previewCare from '../../../../../public/assets/img/services/service-process.webp';
+
+/** Preview shown when a "What we build" card is hovered, in offering order */
+const previews = [previewUx, previewResponsive, previewShop, previewAccess, previewLanding, previewCare];
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,8 +35,6 @@ const BrowserLayout = ({ page }: { page: ServicePageData }) => {
             },
         );
     });
-
-    const [first, ...rest] = page.offerings;
 
     return (
         <>
@@ -60,21 +67,27 @@ const BrowserLayout = ({ page }: { page: ServicePageData }) => {
             <section className="sd-section">
                 <div className="sd-container">
                     <SectionHead eyebrow="What we build" title={<>Design and code, <span className="sd-gradient-text">in sync</span></>} text={page.tagline} />
-                    <div className="sd-bento">
-                        {first && <div className="sd-bento-cell sd-bento-feature tp_fade_anim">
-                            <Image className="sd-img-cover" src={page.processIntro.image} alt={page.processIntro.imageAlt} sizes="(max-width: 991px) 100vw, 600px" />
-                            <div>
-                                <h3 className="sd-h3">{first.title}</h3>
-                                <p className="sd-text">{first.text}</p>
-                            </div>
-                        </div>}
-                        {rest.map((o, i) => (
-                            <div key={o.title} className={`sd-bento-cell tp_fade_anim ${i === 2 ? 'sd-bento-wide' : ''}`} data-delay={`.${(i % 3) + 2}`}>
-                                <span className="sd-bento-index">{String(i + 2).padStart(2, '0')}</span>
-                                <h3 className="sd-h3">{o.title}</h3>
-                                <p className="sd-text">{o.text}</p>
-                            </div>
-                        ))}
+                    <div className="wb-grid">
+                        {page.offerings.map((o, i) => {
+                            const preview = previews[i % previews.length]!;
+                            const slug = o.title.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                            return (
+                                <article key={o.title} className="wb-card" tabIndex={0}>
+                                    <div className="wb-bar" aria-hidden="true">
+                                        <span className="sd-dots"><i /><i /><i /></span>
+                                        <span className="wb-url">yourbrand.com/{slug}</span>
+                                    </div>
+                                    <div className="wb-view">
+                                        <Image className="sd-img-cover wb-preview" src={preview} alt="" sizes="(max-width: 767px) 100vw, 420px" />
+                                        <div className="wb-body">
+                                            <span className="wb-index">{String(i + 1).padStart(2, '0')}</span>
+                                            <h3 className="sd-h3">{o.title}</h3>
+                                            <p className="sd-text">{o.text}</p>
+                                        </div>
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
                 </div>
             </section>

@@ -524,3 +524,75 @@
     text-decoration: underline;
   }
 }
+
+/* ---------- Footer copyright bar: links + agency credit ---------- */
+.liro-copyright-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+
+  @media (max-width: 767px) {
+    align-items: flex-start;
+    margin-top: 16px;
+  }
+
+  .liro-copyright-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: right;
+
+    @media (max-width: 767px) {
+      text-align: left;
+    }
+  }
+
+  .liro-copyright-links a {
+    margin-left: 16px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: inherit;
+  }
+
+  .liro-credit {
+    font-size: 14px;
+    opacity: 0.85;
+  }
+}
+
+/* ---------- Client logo scroll ("Trusted by innovative brands"): white tiles in both themes ---------- */
+.des-brand-area .des-brand-item-inner {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(20, 20, 20, 0.08);
+}
+
+/* ---------- Service galleries: boxes follow the image size (no empty bands, no cropped posts) ---------- */
+.tp-pd-3-gallery-img.height,
+.tp-pd-3-gallery-img.small-img {
+  height: auto !important;
+}
+
+/* ---------- Branding page spacing ---------- */
+.liro-branding {
+  .tp-pd-3-overview-area {
+    padding-bottom: 60px !important;
+  }
+
+  .tp-pd-3-portfolio-area {
+    padding-top: 80px !important;
+    padding-bottom: 0 !important;
+  }
+
+  .tp-pd-3-portfolio-item {
+    margin-bottom: 80px !important;
+  }
+
+  .bf-section {
+    padding-top: 80px;
+  }
+}
+
+.liro-branding .tp-pd-3-portfolio-area + .tp-pd-3-gallery-area {
+  margin-top: 40px;
+}

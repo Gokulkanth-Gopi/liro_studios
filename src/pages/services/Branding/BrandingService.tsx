@@ -61,7 +61,7 @@ const BrandingService = () => {
             <div id="smooth-wrapper">
                 <div id="smooth-content">
                     {/* Main Content Sections */}
-                    <main>
+                    <main className="liro-branding">
                         <BrandingServiceOverview />
                         <BrandJournal />
                         <BrandingServiceGallery />
