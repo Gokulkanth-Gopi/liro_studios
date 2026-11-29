@@ -1284,12 +1284,12 @@ html.liro-theme-light .sd-page {
     aspect-ratio: 1;
     transform: translateX(-50%);
     border-radius: 50%;
-    border-top: 2px solid rgba(255, 190, 120, 0.9);
+    border-top: 2px solid rgba(140, 220, 130, 0.9);
     box-shadow:
-      0 -20px 60px rgba(255, 140, 60, 0.45),
-      0 -60px 160px rgba(123, 92, 255, 0.45),
-      inset 0 40px 120px rgba(255, 140, 60, 0.25);
-    background: radial-gradient(50% 20% at 50% 0%, rgba(255, 150, 80, 0.35), transparent 70%);
+      0 -20px 60px rgba(105, 196, 91, 0.45),
+      0 -60px 160px rgba(112, 198, 225, 0.45),
+      inset 0 40px 120px rgba(105, 196, 91, 0.25);
+    background: radial-gradient(50% 20% at 50% 0%, rgba(105, 196, 91, 0.35), transparent 70%);
   }
 
   &::after {
@@ -1363,7 +1363,7 @@ html.liro-theme-light .sd-page {
       inset: -1px;
       border-radius: inherit;
       padding: 1px;
-      background: linear-gradient(135deg, #ff9a4d, var(--sd-violet), var(--sd-cyan));
+      background: linear-gradient(135deg, var(--sd-green), var(--sd-cyan));
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
@@ -1379,7 +1379,7 @@ html.liro-theme-light .sd-page {
       width: 180px;
       height: 180px;
       border-radius: 50%;
-      background: radial-gradient(closest-side, rgba(255, 150, 80, 0.25), transparent);
+      background: radial-gradient(closest-side, rgba(112, 198, 225, 0.25), transparent);
       opacity: 0;
       transition: opacity 0.4s ease;
     }
@@ -1402,7 +1402,7 @@ html.liro-theme-light .sd-page {
       margin-bottom: 40px;
       background: var(--sd-surface);
       border: 1px solid var(--sd-line);
-      color: #ff9a4d;
+      color: var(--sd-green);
 
       svg {
         width: 22px;
