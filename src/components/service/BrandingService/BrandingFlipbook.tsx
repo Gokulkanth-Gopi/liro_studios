@@ -5,7 +5,7 @@
  * Desktop: an open book showing two pages; Next/Prev turns a real leaf over the
  * spine (front = current right page, back = next left page).
  * Mobile: one page at a time with a short slide.
- * Keyboard: ← / → when the book has focus.
+ * Keyboard: ← / → while the Previous or Next button has focus.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image, { StaticImageData } from "next/image";
@@ -72,6 +72,8 @@ const BrandingFlipbook = () => {
     [spread, turning, mobile],
   );
 
+  const bookClass = turning ? `bb-book is-turning-${turning}` : "bb-book";
+
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") { e.preventDefault(); go("next"); }
     if (e.key === "ArrowLeft") { e.preventDefault(); go("prev"); }
@@ -107,15 +109,10 @@ const BrandingFlipbook = () => {
         </div>
 
         {/* Desktop: open book */}
-        <div
-          className={`bb-book ${turning ? `is-turning-${turning}` : ""}`}
-          style={{ ["--turn-ms" as string]: `${TURN_MS}ms` }}
-          tabIndex={0}
-          role="group"
-          aria-roledescription="brand book"
-          aria-label={`Pages ${L + 1} to ${Math.min(L + 2, pages.length)} of ${pages.length}. Use the arrow keys to turn pages.`}
-          onKeyDown={onKey}
-        >
+        <figure className={bookClass} style={{ ["--turn-ms" as string]: `${TURN_MS}ms` }}>
+          <figcaption className="visually-hidden">
+            Brand book, pages {L + 1} to {Math.min(L + 2, pages.length)} of {pages.length}
+          </figcaption>
           <div className="bb-page bb-left">{page(underLeft)}</div>
           <div className="bb-page bb-right">{page(underRight)}</div>
           {turning && (
@@ -125,10 +122,13 @@ const BrandingFlipbook = () => {
             </div>
           )}
           <span className="bb-spine" aria-hidden="true" />
-        </div>
+        </figure>
 
         {/* Mobile: one page */}
-        <div className="bb-single" tabIndex={0} aria-label={`Page ${single + 1} of ${pages.length}`} onKeyDown={onKey}>
+        <figure className="bb-single">
+          <figcaption className="visually-hidden">
+            Brand book, page {single + 1} of {pages.length}
+          </figcaption>
           <div className="bb-single-track" style={{ transform: `translateX(${-single * 100}%)` }}>
             {pages.map((p, i) => (
               <div key={p.alt} className="bb-single-page" aria-hidden={i !== single}>
@@ -136,10 +136,11 @@ const BrandingFlipbook = () => {
               </div>
             ))}
           </div>
-        </div>
+        </figure>
 
+        {/* Arrow keys turn pages while either button has focus */}
         <div className="bb-controls">
-          <button type="button" className="bb-btn" onClick={() => go("prev")} disabled={atStart || !!turning} aria-label="Previous page">
+          <button type="button" className="bb-btn" onClick={() => go("prev")} onKeyDown={onKey} aria-disabled={atStart} aria-label="Previous page">
             <ChevronLeft />
           </button>
           <p className="bb-count" aria-live="polite">
@@ -150,7 +151,7 @@ const BrandingFlipbook = () => {
               Page {single + 1} <span>of {pages.length}</span>
             </span>
           </p>
-          <button type="button" className="bb-btn" onClick={() => go("next")} disabled={atEnd || !!turning} aria-label="Next page">
+          <button type="button" className="bb-btn" onClick={() => go("next")} onKeyDown={onKey} aria-disabled={atEnd} aria-label="Next page">
             <ChevronRight />
           </button>
         </div>

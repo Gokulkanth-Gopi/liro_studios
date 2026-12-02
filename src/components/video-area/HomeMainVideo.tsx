@@ -51,7 +51,8 @@ const HomeMainVideo = () => {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   // The theme is only known in the browser; don't download a video until it is.
-  const videoUrl = mounted ? THEME_VIDEOS[resolvedTheme === "light" ? "light" : "dark"] : null;
+  const themeVideo = resolvedTheme === "light" ? THEME_VIDEOS.light : THEME_VIDEOS.dark;
+  const videoUrl = mounted ? themeVideo : null;
   
   return (
     <section className="tp-video-area black-bg mt-120 fix">

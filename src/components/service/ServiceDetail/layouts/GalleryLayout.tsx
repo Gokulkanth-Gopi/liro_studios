@@ -31,8 +31,8 @@ const GalleryLayout = ({ page }: { page: ServicePageData }) => (
             <div className="sd-container">
                 <SectionHead eyebrow="What we shoot" title={<>Every format, <em style={{ fontFamily: 'var(--font-playfair-display), serif', fontWeight: 500 }}>one crew</em></>} text={page.tagline} />
             </div>
-            {/* Full-width film roll that scrolls on its own; hover or focus pauses it */}
-            <div className="sd-filmroll" tabIndex={0} aria-label="Services included. Hover or focus to pause.">
+            {/* Full-width film roll that scrolls on its own; hovering pauses it */}
+            <section className="sd-filmroll" aria-label="Services included">
                 <div className="sd-filmroll-track">
                     {[0, 1].map((copy) =>
                         page.offerings.map((o, i) => (
@@ -46,7 +46,7 @@ const GalleryLayout = ({ page }: { page: ServicePageData }) => (
                         )),
                     )}
                 </div>
-            </div>
+            </section>
         </section>
 
         <PhotoTicketSlider />

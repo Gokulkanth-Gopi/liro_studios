@@ -159,7 +159,6 @@ const MotionProcess = ({ page }: { page: ServicePageData }) => {
                                     muted
                                     playsInline
                                     preload="metadata"
-                                    aria-hidden={src !== activeSrc}
                                 />
                             ))}
                             <div className="mp-caption" aria-live="polite">

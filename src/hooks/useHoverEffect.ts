@@ -100,7 +100,8 @@ export const useHoverEffect = () => {
       await initializeHoverEffects();
     };
 
-    initHoverEffects();
+    // Fire-and-forget: setup errors are already handled inside initializeHoverEffects
+    void initHoverEffects();
 
     return () => {
       // Cleanup animations

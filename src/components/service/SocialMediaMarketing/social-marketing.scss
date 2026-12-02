@@ -251,11 +251,18 @@
     border-radius: 20px;
     background: var(--sd-card);
     border: 1px solid var(--sd-line);
-    transition: border-color 0.25s ease, transform 0.25s ease;
+    transition: border-color 0.25s ease;
 
     &:hover {
       border-color: rgba(105, 196, 91, 0.5);
-      transform: translateY(-3px);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: border-color 0.25s ease, transform 0.25s ease;
+
+      &:hover {
+        transform: translateY(-3px);
+      }
     }
   }
 
@@ -424,27 +431,36 @@
   border: 1px solid var(--sd-line);
   color: var(--sd-text);
   cursor: pointer;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease;
 
   .sm-campaign-media {
     position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
+  }
 
-    img {
+  /* lift + zoom only for visitors who haven't asked for reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    transition: border-color 0.25s ease, transform 0.25s ease;
+
+    .sm-campaign-media img {
       transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-3px);
+
+      img {
+        transform: scale(1.04);
+      }
     }
   }
 
   &:hover,
   &:focus-visible {
     border-color: rgba(105, 196, 91, 0.55);
-    transform: translateY(-3px);
     color: var(--sd-text);
-
-    img {
-      transform: scale(1.04);
-    }
 
     .sm-campaign-arrow {
       background: var(--sd-green);

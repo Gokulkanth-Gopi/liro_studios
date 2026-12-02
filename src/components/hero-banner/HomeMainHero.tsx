@@ -245,7 +245,8 @@ const HomeMainHero = () => {
                 style={{ position: "relative", width: "100%", height: "100vh", willChange: "transform" }}
             >
                 {/* Loading screen: the Liro Studios logo fills with ink */}
-                <div className="liro-loader" ref={loaderRef} role="status" aria-label="Loading Liro Studios">
+                <div className="liro-loader" ref={loaderRef}>
+                    <output className="visually-hidden">Loading Liro Studios</output>
                     <div className="liro-loader-mark">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img className="liro-loader-base" src={logo.src} alt="" width={logo.width} height={logo.height} />

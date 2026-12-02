@@ -116,7 +116,7 @@ export const ProcessSection = ({ page, variant = 'columns' }: Props & { variant?
 export const RelatedServices = ({ page }: Props) => <ExploreServices currentPath={page.path} />;
 
 /**
- * Offering card that reveals a photo on hover / keyboard focus.
+ * Offering card that reveals a photo on hover.
  * On touch screens the photo is shown as a header image instead.
  */
 export const HoverImageCard = ({
@@ -136,7 +136,7 @@ export const HoverImageCard = ({
     icon?: React.ReactNode;
     delay?: string;
 }) => (
-    <article className={`sd-hcard tp_fade_anim ${image ? 'has-media' : ''}`} data-delay={delay} tabIndex={image ? 0 : undefined}>
+    <article className={image ? 'sd-hcard tp_fade_anim has-media' : 'sd-hcard tp_fade_anim'} data-delay={delay}>
         {image && (
             <div className="sd-hcard-media">
                 <Image src={image} alt={alt ?? ''} className="sd-img-cover" sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 400px" />

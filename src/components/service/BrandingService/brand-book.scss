@@ -76,6 +76,7 @@ html.liro-theme-light .bb-area {
 /* ---------- Desktop: open book ---------- */
 .bb-book {
   position: relative;
+  margin-bottom: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: min(100%, 1040px);
@@ -212,6 +213,7 @@ html.liro-theme-light .bb-area {
 /* ---------- Mobile: single page ---------- */
 .bb-single {
   display: none;
+  margin: 0;
   overflow: hidden;
   border-radius: 10px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
@@ -257,12 +259,13 @@ html.liro-theme-light .bb-area {
     height: 22px;
   }
 
-  &:hover:not(:disabled) {
+  &:hover:not([aria-disabled="true"]) {
     border-color: var(--bb-accent);
     background: rgba(105, 196, 91, 0.12);
   }
 
-  &:disabled {
+  /* aria-disabled (not disabled) so keyboard focus stays put at the first/last page */
+  &[aria-disabled="true"] {
     opacity: 0.35;
     cursor: default;
   }
