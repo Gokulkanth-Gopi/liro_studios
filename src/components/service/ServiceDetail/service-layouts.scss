@@ -1918,9 +1918,9 @@ html.liro-theme-light .sd-page {
    Digital Marketing hero — work carousel sliding behind a phone
    ========================================================================== */
 .dm-hero {
-  /* Phone size follows the screen height so the whole hero fits in one view */
-  --phone-w: clamp(170px, calc((100vh - 430px) / 2.2), 236px);
-  --card-w: calc(var(--phone-w) * 0.9);
+  /* Phone size follows the screen height; larger phone and cards (client request) */
+  --phone-w: clamp(230px, calc((100vh - 340px) / 1.85), 330px);
+  --card-w: calc(var(--phone-w) * 0.96);
   --card-h: calc(var(--phone-w) * 19 / 9 * 0.76);
   --gap: 34px;
   --step: calc(var(--card-w) + var(--gap));
@@ -1942,7 +1942,7 @@ html.liro-theme-light .sd-page {
   }
 
   @media (max-width: 767px) {
-    --phone-w: 170px;
+    --phone-w: 210px;
     --gap: 18px;
     padding: 140px 0 70px;
   }

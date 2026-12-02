@@ -2,7 +2,8 @@
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { ServicePageData } from '@/data/servicePagesData';
-import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
+import { Crumb, HeroActions, SectionHead, RelatedServices, CtaBand } from '../ServiceSections';
+import MotionProcess from '../MotionProcess';
 
 /** Motion Graphics — cursor spotlight stage, kinetic marquee, outline grid. */
 const SpotlightLayout = ({ page }: { page: ServicePageData }) => {
@@ -92,7 +93,7 @@ const SpotlightLayout = ({ page }: { page: ServicePageData }) => {
                 </div>
             </section>
 
-            <ProcessSection page={page} variant="columns" />
+            <MotionProcess page={page} />
             <CtaBand page={page} />
             <RelatedServices page={page} />
         </>

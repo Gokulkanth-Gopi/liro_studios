@@ -11,6 +11,11 @@ import servicesFlow from "../../public/assets/img/services/image.png";
 import digitalGlow from "../../public/assets/img/services/gen_digital.png";
 import digitalMatte from "../../public/assets/img/services/gen_matte_digital.png";
 import processIso from "../../public/assets/img/services/service-process.webp";
+import webGen from "../../public/assets/img/services/gen_web.png";
+import webUi from "../../public/assets/img/project-img/pro.webp";
+import digitalExcellence from "../../public/assets/img/services/ban.png";
+import funnelImg from "../../public/assets/img/services/digitalmarketing.webp";
+import insightsImg from "../../public/assets/img/services/SocialMediaMarketing.webp";
 
 export type ServicePageSlug =
     | "content-production"
@@ -44,6 +49,8 @@ export interface ServicePageData {
     banner: { image: StaticImageData; alt: string };
     processIntro: { text: string; image: StaticImageData; imageAlt: string };
     offerings: { title: string; text: string }[];
+    /** Optional image per offering, revealed on hover (same order as offerings) */
+    offeringImages?: { image: StaticImageData; alt: string }[];
     process: { title: string; text: string }[];
 }
 
@@ -130,6 +137,14 @@ const servicePages: ServicePageData[] = [
             { title: "Web Accessibility", text: "WCAG-aligned experiences usable by everyone." },
             { title: "Landing Pages", text: "Campaign pages focused on a single, measurable conversion." },
             { title: "Care & Maintenance", text: "Updates, monitoring and improvements after launch." },
+        ],
+        offeringImages: [
+            { image: webUi, alt: "Luv Petz app and website UI designed by Liro Studios" },
+            { image: webDesk, alt: "Responsive website on desktop, tablet and phone" },
+            { image: socialFeeds, alt: "Product pages shown on mobile storefronts" },
+            { image: webGen, alt: "Accessible web interface components" },
+            { image: webMatte, alt: "Landing page layouts" },
+            { image: digitalExcellence, alt: "Live client websites and app screens" },
         ],
         process: [
             { title: "Research", text: "Goals, audience and competitor analysis to shape the brief." },
@@ -355,6 +370,14 @@ const servicePages: ServicePageData[] = [
             { title: "Customer Insights", text: "Segments, journeys and behaviour patterns uncovered." },
             { title: "Sales & Funnel Analysis", text: "Find where prospects drop off and how to fix it." },
             { title: "Monthly Reporting", text: "Clear reports with insights and next steps." },
+        ],
+        offeringImages: [
+            { image: digitalMatte, alt: "Tracking and data connections" },
+            { image: digitalGlow, alt: "Live marketing dashboard" },
+            { image: servicesFlow, alt: "Channels that drive revenue" },
+            { image: insightsImg, alt: "Customer segments and behaviour" },
+            { image: funnelImg, alt: "Sales funnel from first visit to purchase" },
+            { image: processIso, alt: "Monthly insight report" },
         ],
         process: [
             { title: "Assess", text: "Review data sources, tracking quality and business goals." },

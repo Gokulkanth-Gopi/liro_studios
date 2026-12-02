@@ -1,0 +1,225 @@
+/* "Explore more services" — bottom of every service page */
+.liro-explore {
+  --ex-text: #fff;
+  --ex-muted: rgba(255, 255, 255, 0.62);
+  --ex-line: rgba(255, 255, 255, 0.12);
+  --ex-card: rgba(255, 255, 255, 0.03);
+  --ex-card-hover: rgba(105, 196, 91, 0.08);
+  --ex-accent: #69c45b;
+
+  position: relative;
+  padding: 100px 0 120px;
+  color: var(--ex-text);
+
+  @media (max-width: 767px) {
+    padding: 64px 0 80px;
+  }
+}
+
+html.liro-theme-light .liro-explore {
+  --ex-text: #141414;
+  --ex-muted: rgba(20, 20, 20, 0.62);
+  --ex-line: rgba(20, 20, 20, 0.1);
+  --ex-card: #fff;
+  --ex-card-hover: rgba(63, 154, 51, 0.06);
+  --ex-accent: #2f7d25;
+}
+
+.liro-explore-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 24px;
+
+  @media (max-width: 575px) {
+    padding: 0 16px;
+  }
+}
+
+.liro-explore-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 44px;
+
+  @media (max-width: 767px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+}
+
+.liro-explore-eyebrow {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ex-accent);
+}
+
+.liro-explore-title {
+  margin: 0;
+  max-width: 640px;
+  font-size: clamp(28px, 3.6vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ex-text);
+
+  span {
+    color: var(--ex-muted);
+  }
+}
+
+.liro-explore-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid var(--ex-line);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ex-text);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--ex-accent);
+    background: var(--ex-card-hover);
+    color: var(--ex-text);
+  }
+}
+
+.liro-explore-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  /* 9 services: stay at 3 columns on tablets so no card sits alone */
+  @media (max-width: 991px) {
+    gap: 12px;
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Phones: one compact row per service */
+  @media (max-width: 575px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--ex-line);
+  }
+}
+
+.liro-explore-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 132px;
+  padding: 24px 64px 24px 24px;
+  border-radius: 18px;
+  border: 1px solid var(--ex-line);
+  background: var(--ex-card);
+  color: var(--ex-text);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--ex-accent);
+    background: var(--ex-card-hover);
+    transform: translateY(-3px);
+    color: var(--ex-text);
+
+    .liro-explore-arrow {
+      background: var(--ex-accent);
+      border-color: var(--ex-accent);
+      color: #0b0c0e;
+      transform: rotate(45deg);
+    }
+  }
+
+  @media (max-width: 575px) {
+    min-height: 0;
+    padding: 18px 56px 18px 0;
+    border: 0;
+    border-bottom: 1px solid var(--ex-line);
+    border-radius: 0;
+    background: transparent;
+
+    &:hover,
+    &:focus-visible {
+      background: transparent;
+      transform: none;
+    }
+  }
+}
+
+.liro-explore-name {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+
+  @media (max-width: 575px) {
+    font-size: 17px;
+  }
+}
+
+.liro-explore-blurb {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ex-muted);
+
+  @media (max-width: 575px) {
+    font-size: 14px;
+  }
+}
+
+.liro-explore-arrow {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--ex-line);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  @media (max-width: 575px) {
+    top: 50%;
+    right: 4px;
+    margin-top: -18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liro-explore-card,
+  .liro-explore-arrow {
+    transition: none;
+  }
+}

@@ -40,9 +40,8 @@ export default class WebGL {
             });
             t.push(h);
         });
-        Promise.all(t).then(() => {
-            e();
-        });
+        // Continue even if a texture fails to load, so the effect still starts
+        Promise.all(t).then(() => e(), () => e());
     }
     setupResize() {
         window.addEventListener("resize", this.resize.bind(this));

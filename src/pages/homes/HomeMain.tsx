@@ -82,10 +82,20 @@ const HomeMain = () => {
                 <div id="smooth-content">
                     {/* Main Content Sections */}
                     <main>
-                        <HomeMainHero />
-                        <HomeMainService />                        
-                        <HomeMainVideo />
-                        <HomeMainProject />
+                        {/* GSAP pins the hero and video sections by wrapping them in a
+                            "pin-spacer" element. The stable wrappers keep those moves out of
+                            React's way: lazily loaded neighbours (e.g. the services list on a
+                            slow connection) are inserted next to the wrapper, which React owns. */}
+                        <div className="liro-pin-host">
+                            <HomeMainHero />
+                        </div>
+                        <HomeMainService />
+                        <div className="liro-pin-host">
+                            <HomeMainVideo />
+                        </div>
+                        <div className="liro-pin-host">
+                            <HomeMainProject />
+                        </div>
                         <Suspense fallback={<div style={{ height: '300px' }} />}>
                             <DesignStudioBrand />
                         </Suspense>

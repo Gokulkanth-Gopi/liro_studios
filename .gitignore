@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 3D hero source project (dist/): dependencies and old local builds
+/dist/node_modules/
+/dist/dist/
+
+# local test-tool logs
+/.playwright-mcp/

@@ -1,0 +1,180 @@
+/* Site footer: one grid that reflows cleanly at every width. */
+
+.liro-footer {
+  padding: 100px 0 80px;
+
+  @media (max-width: 767px) {
+    padding: 72px 0 56px;
+  }
+}
+
+.liro-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px 48px;
+  align-items: start;
+
+  /* Tablet: statement on its own row, the three columns line up beneath */
+  @media (max-width: 1199px) {
+    /* contact column gets the most room so the email stays on one line */
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.3fr) minmax(0, 1fr);
+
+    .liro-footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 24px;
+
+    /* socials + legal span the full width on phones */
+    .liro-footer-col:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 420px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.liro-footer-statement {
+  margin: 0;
+  font-size: clamp(36px, 4.2vw, 48px) !important;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.liro-footer .ai-footer-widget-title-sm {
+  margin: 0 0 20px !important;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.liro-footer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a,
+  span {
+    font-size: 17px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.72);
+    transition: color 0.2s ease;
+    overflow-wrap: break-word;
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: #69c45b;
+  }
+}
+
+.liro-footer-contact a {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.liro-footer .ai-footer-social-container {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 22px !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+.liro-footer-legal {
+  margin-top: 26px;
+}
+
+/* ---------- Bottom bar ---------- */
+.liro-copyright {
+  padding: 28px 0;
+}
+
+.liro-copyright-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+
+  @media (max-width: 767px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.liro-copyright-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  a {
+    display: inline-block;
+    width: max-content;
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+.liro-copyright-bar .liro-credit {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+
+  a {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.25);
+    text-underline-offset: 4px;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: #69c45b;
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/* ---------- Light theme ---------- */
+html.liro-theme-light {
+  .liro-footer-list a,
+  .liro-footer-list span {
+    color: rgba(20, 20, 20, 0.7);
+  }
+
+  .liro-footer-contact a {
+    color: rgba(20, 20, 20, 0.85);
+  }
+
+  .liro-footer-list a:hover,
+  .liro-footer-list a:focus-visible {
+    color: #2f7d25;
+  }
+
+  .liro-copyright-bar .liro-credit {
+    color: rgba(20, 20, 20, 0.55);
+
+    a {
+      color: rgba(20, 20, 20, 0.85);
+      text-decoration-color: rgba(20, 20, 20, 0.25);
+
+      &:hover,
+      &:focus-visible {
+        color: #2f7d25;
+      }
+    }
+  }
+}

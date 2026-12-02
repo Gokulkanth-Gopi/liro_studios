@@ -11227,9 +11227,7 @@
     color: #121212 !important
 }
 :where(html.liro-theme-light) .hero-title-gradient {
-    color: transparent !important;
-    background-image: linear-gradient(to right, #69c45b, #70c6e1) !important;
-    -webkit-text-fill-color: transparent !important
+    color: #69c45b !important
 }
 :where(html.liro-theme-light) .hero-text-panel h1 {
     color: #121212 !important
@@ -11296,6 +11294,12 @@
 }
 :where(html.liro-theme-light) .liro-form-sent a {
     color: #69c45b !important
+}
+:where(html.liro-theme-light) .liro-video-placeholder {
+    background: #ebebeb
+}
+html:where(.liro-theme-light).liro-theme-light .liro-video-placeholder {
+    background: #121212
 }
 :where(html.liro-theme-light) .generic-title h2 {
     background: #121212;

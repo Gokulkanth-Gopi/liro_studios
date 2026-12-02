@@ -109,9 +109,9 @@ export const useSkewSlider = () => {
     }
 
     // Preload images
-    preloadImages('.slide__img').then(() => {
-      document.body.classList.remove('loading');
-    });
+    // Show the slider whether or not every image preloaded
+    const showSlider = () => document.body.classList.remove('loading');
+    preloadImages('.slide__img').then(showSlider, showSlider);
 
     // Initialize Observer
     const observer = Observer.create({

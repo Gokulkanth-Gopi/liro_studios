@@ -11,6 +11,7 @@ const useAutoPlayVideo = (videoSrc: string) => {
     if (!video) return;
 
     // Video Setup
+    video.defaultMuted = true;
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
@@ -54,7 +55,7 @@ const useAutoPlayVideo = (videoSrc: string) => {
       });
     };
 
-    const observer = new IntersectionObserver(observerCallback, { threshold: 0.5 });
+    const observer = new IntersectionObserver(observerCallback, { threshold: 0.15 });
     observer.observe(video);
 
     return () => {

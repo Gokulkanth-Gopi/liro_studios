@@ -288,7 +288,7 @@ export default function UnderConstruction() {
                                 justifyContent: 'center',
                                 opacity: visibleBlocks[i] ? 1 : 0,
                                 transform: visibleBlocks[i] ? 'translateY(0) scaleY(1)' : 'translateY(-8px) scaleY(0.7)',
-                                transition: 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                                transition: 'all 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
                                 overflow: 'hidden',
                                 position: 'relative',
                             }}>

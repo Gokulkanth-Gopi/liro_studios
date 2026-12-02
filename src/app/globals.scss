@@ -2,6 +2,11 @@
 @forward '../../public/assets/css/spacing.css';
 @forward '../../public/assets/scss/main.scss';
 
+/* Craft typography defaults: prevent widows / stragglers */
+p, h1, h2, h3, h4, h5, h6 {
+  text-wrap: pretty;
+}
+
 /* Video modal style */
 .video-modal-overlay {
   position: fixed;
@@ -309,11 +314,7 @@
 .hero-title-gradient {
   display: inline-block !important;
   font-style: normal !important;
-  color: transparent !important;
-  background-image: linear-gradient(to right, #69c45b, #70c6e1) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  background-clip: text !important;
+  color: #69c45b !important;
   padding-bottom: 0.18em !important;
   margin-bottom: -0.18em !important;
 }
@@ -523,4 +524,29 @@
     color: #69c45b !important;
     text-decoration: underline;
   }
+}
+
+/* ---------- Branding hero: title scales with the screen (it collided with the
+   paragraph at ~1024px and touched the edge on phones) ---------- */
+.tp-pd-3-overview-area {
+  @media (max-width: 767px) {
+    padding-top: 150px !important;
+  }
+
+  .tp-pd-3-title {
+    font-size: clamp(38px, 5.6vw, 80px) !important;
+    line-height: 1 !important;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Home showcase video: keeps the 16:9 space while the theme-matched video loads */
+.liro-video-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1b1b1b;
+}
+
+html.liro-theme-light .liro-video-placeholder {
+  background: #eeeeee;
 }

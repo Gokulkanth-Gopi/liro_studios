@@ -1,7 +1,7 @@
 "use client";
 import { ChartLine, ChartColumn, ChartPie, Users, Filter, FileText } from 'lucide-react';
 import { ServicePageData } from '@/data/servicePagesData';
-import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
+import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand, HoverImageCard } from '../ServiceSections';
 
 const icons = [ChartLine, ChartColumn, ChartPie, Users, Filter, FileText];
 const bars = [38, 62, 45, 80, 58, 92, 70];
@@ -74,20 +74,27 @@ const DashboardLayout = ({ page }: { page: ServicePageData }) => (
         <section className="sd-section">
             <div className="sd-container">
                 <SectionHead eyebrow="What we measure" title={<>From raw numbers to <span className="sd-gradient-text">clear actions</span></>} text={page.tagline} />
-                <div className="sd-tiles">
+                <div className="sd-hgrid">
                     {page.offerings.map((o, i) => {
                         const Icon = icons[i % icons.length] ?? icons[0]!;
                         return (
-                            <div key={o.title} className="sd-tile tp_fade_anim" data-delay={`.${(i % 3) + 2}`}>
-                                <div className="sd-tile-top">
-                                    <Icon />
-                                    <svg className="sd-spark" viewBox="0 0 80 26" aria-hidden="true">
-                                        <path d={sparks[i % sparks.length]} />
-                                    </svg>
-                                </div>
-                                <h3 className="sd-h3">{o.title}</h3>
-                                <p className="sd-text">{o.text}</p>
-                            </div>
+                            <HoverImageCard
+                                key={o.title}
+                                index={i}
+                                title={o.title}
+                                text={o.text}
+                                image={page.offeringImages?.[i]?.image}
+                                alt={page.offeringImages?.[i]?.alt}
+                                delay={`.${(i % 3) + 2}`}
+                                icon={
+                                    <span className="sd-tile-top">
+                                        <Icon />
+                                        <svg className="sd-spark" viewBox="0 0 80 26" aria-hidden="true">
+                                            <path d={sparks[i % sparks.length]} />
+                                        </svg>
+                                    </span>
+                                }
+                            />
                         );
                     })}
                 </div>

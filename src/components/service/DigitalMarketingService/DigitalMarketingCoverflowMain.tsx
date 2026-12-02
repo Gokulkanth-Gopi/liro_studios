@@ -146,7 +146,6 @@ const DigitalMarketingCoverflowMain = () => {
                                             style={{ width: "100%", height: "auto" }} 
                                             priority 
                                             alt={item.title}
-                                            quality={85}
                                         />
                                     </div>
                                 </SwiperSlide>
