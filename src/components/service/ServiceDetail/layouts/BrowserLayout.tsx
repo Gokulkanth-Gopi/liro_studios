@@ -5,7 +5,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ServicePageData } from '@/data/servicePagesData';
-import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
+import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand, HoverImageCard } from '../ServiceSections';
+import luvPetzUi from '../../../../../public/assets/img/project-img/pro.webp';
+import webDevices from '../../../../../public/assets/img/services/Webdesign.webp';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,8 +29,6 @@ const BrowserLayout = ({ page }: { page: ServicePageData }) => {
         );
     });
 
-    const [first, ...rest] = page.offerings;
-
     return (
         <>
             <section className="sd-browser-hero">
@@ -43,8 +43,27 @@ const BrowserLayout = ({ page }: { page: ServicePageData }) => {
                         <HeroActions page={page} />
                     </div>
 
-                    <div className="sd-browser-stage">
-                        <div className="sd-browser" ref={browserRef}>
+                    {/* Three site mock-ups: main window with two fanned behind it */}
+                    <div className="sd-browser-stage sd-browser-trio">
+                        <div className="sd-browser sd-browser-side sd-browser-left" aria-hidden="true">
+                            <div className="sd-browser-bar">
+                                <span className="sd-dots"><i /><i /><i /></span>
+                                <span className="sd-url">luvpetz.in</span>
+                            </div>
+                            <div className="sd-browser-view">
+                                <Image className="sd-img-cover" src={luvPetzUi} alt="" sizes="(max-width: 767px) 50vw, 520px" />
+                            </div>
+                        </div>
+                        <div className="sd-browser sd-browser-side sd-browser-right" aria-hidden="true">
+                            <div className="sd-browser-bar">
+                                <span className="sd-dots"><i /><i /><i /></span>
+                                <span className="sd-url">yourstore.com</span>
+                            </div>
+                            <div className="sd-browser-view">
+                                <Image className="sd-img-cover" src={webDevices} alt="" sizes="(max-width: 767px) 50vw, 520px" />
+                            </div>
+                        </div>
+                        <div className="sd-browser sd-browser-main" ref={browserRef}>
                             <div className="sd-browser-bar" aria-hidden="true">
                                 <span className="sd-dots"><i /><i /><i /></span>
                                 <span className="sd-url">yourbrand.com</span>
@@ -60,20 +79,17 @@ const BrowserLayout = ({ page }: { page: ServicePageData }) => {
             <section className="sd-section">
                 <div className="sd-container">
                     <SectionHead eyebrow="What we build" title={<>Design and code, <span className="sd-gradient-text">in sync</span></>} text={page.tagline} />
-                    <div className="sd-bento">
-                        {first && <div className="sd-bento-cell sd-bento-feature tp_fade_anim">
-                            <Image className="sd-img-cover" src={page.processIntro.image} alt={page.processIntro.imageAlt} sizes="(max-width: 991px) 100vw, 600px" />
-                            <div>
-                                <h3 className="sd-h3">{first.title}</h3>
-                                <p className="sd-text">{first.text}</p>
-                            </div>
-                        </div>}
-                        {rest.map((o, i) => (
-                            <div key={o.title} className={`sd-bento-cell tp_fade_anim ${i === 2 ? 'sd-bento-wide' : ''}`} data-delay={`.${(i % 3) + 2}`}>
-                                <span className="sd-bento-index">{String(i + 2).padStart(2, '0')}</span>
-                                <h3 className="sd-h3">{o.title}</h3>
-                                <p className="sd-text">{o.text}</p>
-                            </div>
+                    <div className="sd-hgrid">
+                        {page.offerings.map((o, i) => (
+                            <HoverImageCard
+                                key={o.title}
+                                index={i}
+                                title={o.title}
+                                text={o.text}
+                                image={page.offeringImages?.[i]?.image}
+                                alt={page.offeringImages?.[i]?.alt}
+                                delay={`.${(i % 3) + 2}`}
+                            />
                         ))}
                     </div>
                 </div>

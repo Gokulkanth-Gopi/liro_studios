@@ -1,34 +1,8 @@
 /* ==========================================================================
-   Theme switching
+   Theme (follows the device's light/dark setting)
    - Dark is the original design (html.liro-dark).
    - Light overrides live below under html.liro-theme-light.
    ========================================================================== */
-
-/* ---------- Theme toggle button ---------- */
-.liro-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-  cursor: pointer;
-  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
-
-  &:hover {
-    transform: rotate(15deg);
-    border-color: #69c45b;
-  }
-
-  &:focus-visible {
-    outline: 2px solid #69c45b;
-    outline-offset: 2px;
-  }
-}
 
 /* ---------- Logo swap ---------- */
 .liro-logo-on-light {
@@ -55,12 +29,6 @@ html.liro-theme-light {
   body {
     background-color: #fcfcfd !important;
   }
-
-  .liro-theme-toggle {
-    border-color: rgba(0, 0, 0, 0.2);
-    background: rgba(0, 0, 0, 0.04);
-    color: #141414;
-  }
 }
 
 /* ---------- Footer (base colours were inline) ---------- */
@@ -77,6 +45,56 @@ html.liro-theme-light {
   color: rgba(255, 255, 255, 0.6);
 }
 
+.liro-copyright-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  text-align: right;
+
+  p {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  @media (max-width: 767px) {
+    align-items: flex-start;
+    text-align: left;
+    margin-top: 20px;
+  }
+}
+
+.liro-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+
+  a {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.25);
+    text-underline-offset: 4px;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: #69c45b;
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+.liro-copyright-meta .liro-credit {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+
+  strong {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
 html.liro-theme-light {
   .liro-copyright {
     background-color: #f1f2f4;
@@ -86,6 +104,24 @@ html.liro-theme-light {
   .liro-copyright-text,
   .liro-footer-address {
     color: rgba(20, 20, 20, 0.7);
+  }
+
+  .liro-legal-links a {
+    color: rgba(20, 20, 20, 0.75);
+    text-decoration-color: rgba(20, 20, 20, 0.25);
+
+    &:hover,
+    &:focus-visible {
+      color: #2f7d25;
+    }
+  }
+
+  .liro-copyright-meta .liro-credit {
+    color: rgba(20, 20, 20, 0.55);
+
+    strong {
+      color: rgba(20, 20, 20, 0.85);
+    }
   }
 
   /* MainFooter injects these with !important */
@@ -106,10 +142,63 @@ html.liro-theme-light {
     color: #141414;
   }
 
+  /* Second band stays white (client request), with a hairline so it reads on the white page */
   .tp-brand-wrapper.white-bg {
-    background-color: #141414;
+    background-color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(18, 18, 18, 0.08);
 
     .tp-brand-title {
+      color: #141414 !important;
+    }
+  }
+
+  /* ---------- Client logo marquee: logos are designed on white, keep tiles white ---------- */
+  .des-brand-item-inner {
+    background-color: #fff !important;
+    box-shadow: 0 0 0 1px rgba(18, 18, 18, 0.07), 0 6px 18px rgba(30, 35, 70, 0.06);
+
+    img {
+      filter: none !important;
+    }
+  }
+
+  /* ---------- Pill buttons: the gooey SVG filter turned the flipped (dark) label and its
+     black text-shadow into a dark smudge. Keep the label white and crisp on the pill. ---------- */
+  .tp-btn-black .tp-btn-black-text,
+  .tp-btn-black.btn-red-bg .tp-btn-black-text,
+  .tp-btn-black .tp-btn-black-circle,
+  .tp-btn-black .tp-btn-black-circle svg {
+    color: #fff !important;
+    text-shadow: none !important;
+  }
+
+  .tp-contact-form-btn button,
+  .tp-contact-form-btn button span {
+    color: #fff !important;
+    text-shadow: none !important;
+  }
+
+  /* ---------- Contact "Get In Touch!" card: always the blue shape, so keep its text light.
+     Green-on-blue headline shimmered ("glow"); white reads cleanly. ---------- */
+  .tp-contact-main-funfact-wrap {
+    .ar-about-funfact-top-content h3 {
+      color: #fff !important;
+      text-shadow: none !important;
+    }
+
+    .ar-about-funfact-item-content p,
+    .ar-about-funfact-item-bottom p {
+      color: #a8e59f !important;
+    }
+
+    .tp-line-white,
+    .ar-about-funfact-item-bottom a {
+      color: #fff !important;
+      text-shadow: none !important;
+    }
+
+    .ar-about-funfact-item-icon span,
+    .ar-about-funfact-item-icon svg {
       color: #fff !important;
     }
   }

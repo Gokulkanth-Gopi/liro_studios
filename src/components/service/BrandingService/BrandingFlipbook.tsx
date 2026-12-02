@@ -1,166 +1,158 @@
 "use client";
-import { useState, useRef, useEffect, useMemo } from "react";
-import Image from "next/image";
-import insta1 from "../../../../public/assets/img/project-img/page01.webp";
-import insta2 from "../../../../public/assets/img/project-img/page02.webp";
-import insta3 from "../../../../public/assets/img/project-img/page03.webp";
-import insta4 from "../../../../public/assets/img/project-img/page04.webp";
-import insta5 from "../../../../public/assets/img/project-img/page05.webp";
-import insta6 from "../../../../public/assets/img/project-img/page06.webp";
-
 /**
- * Advanced Realistic Flipbook Component
- * Every sheet has a front and back page.
+ * Brand book viewer (last section of the Branding page).
+ *
+ * Desktop: an open book showing two pages; Next/Prev turns a real leaf over the
+ * spine (front = current right page, back = next left page).
+ * Mobile: one page at a time with a short slide.
+ * Keyboard: ← / → when the book has focus.
  */
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image, { StaticImageData } from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import page1 from "../../../../public/assets/img/project-img/page01.webp";
+import page2 from "../../../../public/assets/img/project-img/page02.webp";
+import page3 from "../../../../public/assets/img/project-img/page03.webp";
+import page4 from "../../../../public/assets/img/project-img/page04.webp";
+import page5 from "../../../../public/assets/img/project-img/page05.webp";
+import page6 from "../../../../public/assets/img/project-img/page06.webp";
+import "./brand-book.scss";
+
+const pages: { src: StaticImageData; alt: string }[] = [
+  { src: page1, alt: "Youth Republic Party brand book — cover" },
+  { src: page2, alt: "Logo variations: primary, secondary, emblem and word mark" },
+  { src: page3, alt: "Logo inspiration: the wolf and the raised fist" },
+  { src: page4, alt: "Mockups: staff kit, ID card and member card" },
+  { src: page5, alt: "Colour palette" },
+  { src: page6, alt: "Typography: Impact and Helvetica" },
+];
+
+const TURN_MS = 900;
+const spreads = Math.ceil(pages.length / 2);
+
 const BrandingFlipbook = () => {
-  const [mounted, setMounted] = useState(false);
-  const [currentSheetIndex, setCurrentSheetIndex] = useState(0);
-  const [flippedSheets, setFlippedSheets] = useState<number[]>([]);
-  const [isFlipping, setIsFlipping] = useState(false);
-  const [hasAutoOpened, setHasAutoOpened] = useState(false);
-
-  const sectionRef = useRef<HTMLElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  // 1 sheet = 2 pages. We have 8 images, so 4 sheets.
-  const sheets = useMemo(() => [
-    { id: "branding-sheet-1", front: insta1, back: insta2 },
-    { id: "branding-sheet-2", front: insta3, back: insta4 },
-    { id: "branding-sheet-3", front: insta5, back: insta6 },
-  ], []);
-
-  const flipNext = () => {
-    if (isFlipping || currentSheetIndex >= sheets.length) return;
-    setIsFlipping(true);
-    playFlipSound();
-    setFlippedSheets((prev) => [...prev, currentSheetIndex]);
-    setCurrentSheetIndex(currentSheetIndex + 1);
-    setTimeout(() => setIsFlipping(false), 800);
-  };
-
-  const flipBack = () => {
-    if (isFlipping || currentSheetIndex <= 0) return;
-    setIsFlipping(true);
-    playFlipSound();
-    const targetIndex = currentSheetIndex - 1;
-    setFlippedSheets((prev) => prev.filter(idx => idx !== targetIndex));
-    setCurrentSheetIndex(targetIndex);
-    setTimeout(() => setIsFlipping(false), 800);
-  };
-
-  const playFlipSound = () => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
-      audioRef.current.play().catch(() => { });
-    }
-  };
+  const [spread, setSpread] = useState(0); // desktop: index of the open spread
+  const [single, setSingle] = useState(0); // mobile: index of the page
+  const [turning, setTurning] = useState<null | "next" | "prev">(null);
+  const [mobile, setMobile] = useState(false);
+  const timer = useRef<number>(0);
 
   useEffect(() => {
-    setMounted(true);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry && entry.isIntersecting && !hasAutoOpened) {
-          setTimeout(() => {
-            flipNext();
-            setHasAutoOpened(true);
-          }, 800);
-        }
-      },
-      { threshold: 0.7 }
-    );
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => {
+      mq.removeEventListener("change", update);
+      clearTimeout(timer.current);
+    };
+  }, []);
 
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, [hasAutoOpened, currentSheetIndex, sheets.length]);
+  const reduced = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-  // Pre-hydration placeholder to avoid mismatch
-  if (!mounted) {
-    return (
-      <section ref={sectionRef} className="tp-flipbook-area pt-120 pb-120 bg-black overflow-hidden">
-        <div className="container">
-          <div className="flipbook-outer" style={{ minHeight: '625px' }}>
-            {/* Loading placeholder */}
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const go = useCallback(
+    (dir: "next" | "prev") => {
+      if (mobile) {
+        setSingle((i) => Math.max(0, Math.min(pages.length - 1, i + (dir === "next" ? 1 : -1))));
+        return;
+      }
+      if (turning) return;
+      const target = spread + (dir === "next" ? 1 : -1);
+      if (target < 0 || target >= spreads) return;
+      if (reduced()) {
+        setSpread(target);
+        return;
+      }
+      setTurning(dir);
+      timer.current = window.setTimeout(() => {
+        setSpread(target);
+        setTurning(null);
+      }, TURN_MS);
+    },
+    [spread, turning, mobile],
+  );
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); go("next"); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go("prev"); }
+  };
+
+  const L = spread * 2; // left page index of the open spread
+  // While turning, the pages underneath already show the destination side
+  const underLeft = turning === "prev" ? L - 2 : L;
+  const underRight = turning === "next" ? L + 3 : L + 1;
+  // The turning leaf: next = current right page over to next left page;
+  // prev = current left page back over to previous right page
+  const leafFront = turning === "next" ? L + 1 : L - 1;
+  const leafBack = turning === "next" ? L + 2 : L;
+
+  const page = (i: number, sizes = "(max-width: 1200px) 45vw, 520px") =>
+    pages[i] ? <Image src={pages[i].src} alt={pages[i].alt} sizes={sizes} className="bb-img" /> : <span className="bb-blank" />;
+
+  const atStart = mobile ? single === 0 : spread === 0;
+  const atEnd = mobile ? single === pages.length - 1 : spread === spreads - 1;
 
   return (
-    <section ref={sectionRef} className="tp-flipbook-area pt-120 pb-120 bg-black">
-      <audio ref={audioRef} src="/assets/audio/page-flip.mp3" preload="auto">
-        <track kind="captions" />
-      </audio>
+    <section className="bb-area" aria-labelledby="bb-title">
+      <div className="container container-1230">
+        <div className="bb-head">
+          <div>
+            <span className="bb-eyebrow">Brand book</span>
+            <h2 className="bb-title" id="bb-title">Youth Republic Party</h2>
+          </div>
+          <p className="bb-lead">
+            A complete identity system, from logo variations and inspiration to mockups, colour and type, delivered as a
+            brand book the client&apos;s team can use every day.
+          </p>
+        </div>
 
-      <div className="container">
-
-
-        <div className="flipbook-outer p-relative">
-          {/* Nav Arrows - Moved outside viewport for better responsiveness */}
-          <button className="book-nav prev" onClick={flipBack} disabled={currentSheetIndex === 0 || isFlipping}>‹</button>
-          <button className="book-nav next" onClick={flipNext} disabled={currentSheetIndex === sheets.length || isFlipping}>›</button>
-
-          <div className="flipbook-viewport">
-            <div className="book-actual">
-              {/* Spine */}
-              <div className="book-spine"></div>
-
-              {/* Individual Sheets */}
-              {sheets.map((sheet, idx) => (
-                <button
-                  key={sheet.id}
-                  type="button"
-                  className={`sheet ${flippedSheets.includes(idx) ? "flipped" : ""}`}
-                  style={{ zIndex: sheets.length - idx, background: 'transparent', border: 'none', padding: 0, outline: 'none', textAlign: 'left' }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (flippedSheets.includes(idx)) flipBack();
-                    else flipNext();
-                  }}
-                >
-                  <span className="face front">
-                    <Image src={sheet.front} alt={`Page ${idx * 2 + 1}`} style={{ height: '100%', width: '100%', objectFit: 'contain' }} />
-                    <span className="page-shadow"></span>
-                    <span className="page-corner"></span>
-                  </span>
-                  <span className="face back">
-                    <Image src={sheet.back} alt={`Page ${idx * 2 + 2}`} style={{ height: '100%', width: '100%', objectFit: 'contain' }} />
-                    <span className="page-shadow"></span>
-                  </span>
-                </button>
-              ))}
+        {/* Desktop: open book */}
+        <div
+          className={`bb-book ${turning ? `is-turning-${turning}` : ""}`}
+          style={{ ["--turn-ms" as string]: `${TURN_MS}ms` }}
+          tabIndex={0}
+          role="group"
+          aria-roledescription="brand book"
+          aria-label={`Pages ${L + 1} to ${Math.min(L + 2, pages.length)} of ${pages.length}. Use the arrow keys to turn pages.`}
+          onKeyDown={onKey}
+        >
+          <div className="bb-page bb-left">{page(underLeft)}</div>
+          <div className="bb-page bb-right">{page(underRight)}</div>
+          {turning && (
+            <div className={`bb-leaf bb-leaf-${turning}`} aria-hidden="true">
+              <div className="bb-leaf-face bb-leaf-front">{page(leafFront)}</div>
+              <div className="bb-leaf-face bb-leaf-back">{page(leafBack)}</div>
             </div>
-          </div>
+          )}
+          <span className="bb-spine" aria-hidden="true" />
+        </div>
 
-          {/* Indicators */}
-          <div className="book-dots mt-80">
-            {sheets.map((sheet, i) => (
-              <button
-                key={`indicator-${sheet.id}`}
-                type="button"
-                className={`dot ${i === currentSheetIndex ? "active" : ""}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isFlipping) return;
-                  if (i > currentSheetIndex) flipNext();
-                  if (i < currentSheetIndex) flipBack();
-                }}
-              />
+        {/* Mobile: one page */}
+        <div className="bb-single" tabIndex={0} aria-label={`Page ${single + 1} of ${pages.length}`} onKeyDown={onKey}>
+          <div className="bb-single-track" style={{ transform: `translateX(${-single * 100}%)` }}>
+            {pages.map((p, i) => (
+              <div key={p.alt} className="bb-single-page" aria-hidden={i !== single}>
+                <Image src={p.src} alt={p.alt} sizes="90vw" className="bb-img" />
+              </div>
             ))}
-            <button
-              key="indicator-branding-last"
-              type="button"
-              className={`dot ${sheets.length === currentSheetIndex ? "active" : ""}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isFlipping) return;
-                const lastIdx = sheets.length;
-                if (lastIdx > currentSheetIndex) flipNext();
-                if (lastIdx < currentSheetIndex) flipBack();
-              }}
-            />
           </div>
+        </div>
+
+        <div className="bb-controls">
+          <button type="button" className="bb-btn" onClick={() => go("prev")} disabled={atStart || !!turning} aria-label="Previous page">
+            <ChevronLeft />
+          </button>
+          <p className="bb-count" aria-live="polite">
+            <span className="bb-count-desktop">
+              Pages {L + 1}–{Math.min(L + 2, pages.length)} <span>of {pages.length}</span>
+            </span>
+            <span className="bb-count-mobile">
+              Page {single + 1} <span>of {pages.length}</span>
+            </span>
+          </p>
+          <button type="button" className="bb-btn" onClick={() => go("next")} disabled={atEnd || !!turning} aria-label="Next page">
+            <ChevronRight />
+          </button>
         </div>
       </div>
     </section>

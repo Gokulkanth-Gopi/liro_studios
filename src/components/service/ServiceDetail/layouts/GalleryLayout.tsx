@@ -27,19 +27,24 @@ const GalleryLayout = ({ page }: { page: ServicePageData }) => (
             </div>
         </section>
 
-        <section className="sd-section">
+        <section className="sd-section sd-filmroll-section">
             <div className="sd-container">
                 <SectionHead eyebrow="What we shoot" title={<>Every format, <em style={{ fontFamily: 'var(--font-playfair-display), serif', fontWeight: 500 }}>one crew</em></>} text={page.tagline} />
-                <div className="sd-filmstrip" tabIndex={0} aria-label="Services included, scroll horizontally">
-                    {page.offerings.map((o, i) => (
-                        <div key={o.title} className="sd-frame">
-                            <span className="sd-frame-num">{String(i + 1).padStart(2, '0')}</span>
-                            <div>
-                                <h3 className="sd-h3">{o.title}</h3>
-                                <p className="sd-text">{o.text}</p>
+            </div>
+            {/* Full-width film roll that scrolls on its own; hover or focus pauses it */}
+            <div className="sd-filmroll" tabIndex={0} aria-label="Services included. Hover or focus to pause.">
+                <div className="sd-filmroll-track">
+                    {[0, 1].map((copy) =>
+                        page.offerings.map((o, i) => (
+                            <div key={`${copy}-${o.title}`} className="sd-frame" aria-hidden={copy === 1}>
+                                <span className="sd-frame-num">{String(i + 1).padStart(2, '0')}</span>
+                                <div>
+                                    <h3 className="sd-h3">{o.title}</h3>
+                                    <p className="sd-text">{o.text}</p>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        )),
+                    )}
                 </div>
             </div>
         </section>

@@ -1,5 +1,4 @@
 import mobileMenuData from '@/data/header-menu/mobileMenuData';
-import serviceNav from '@/data/header-menu/serviceNav';
  
 import Link from 'next/link';
 
@@ -11,15 +10,6 @@ const MainMobileMenu = () => {
                     <Link href={menuItem.link} aria-label={`Navigate to our ${menuItem.title} page`}>
                         {menuItem.title}
                     </Link>
-                    {menuItem.link === '/service' && (
-                        <ul className="liro-mobile-sub">
-                            {serviceNav.slice(1).map((s) => (
-                                <li key={s.link}>
-                                    <Link href={s.link} prefetch={false}>{s.title}</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
                 </li>
              
             ))}

@@ -16,6 +16,7 @@ import BrandingServiceOverview from '@/components/service/BrandingService/Brandi
 import BrandingServiceGallery from '@/components/gallery/BrandingServiceGallery';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import HomeMainHeader from '@/layouts/headers/HomeMainHeader';
+import ExploreServices from '@/components/service/ExploreServices/ExploreServices';
 import MainFooter from '@/layouts/footers/MainFooter';
 import BrandingFlipbook from '@/components/service/BrandingService/BrandingFlipbook';
 import BrandJournal from '@/components/service/BrandingService/BrandJournal';
@@ -68,6 +69,7 @@ const BrandingService = () => {
                         <BrandingServicePortfolio />
                         <BrandingServiceGalleryTwo />
                         <BrandingFlipbook />
+                        <ExploreServices currentPath="/BrandingService" />
                     </main>
                     <MainFooter />
                 </div>

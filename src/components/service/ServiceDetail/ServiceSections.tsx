@@ -1,8 +1,10 @@
 "use client";
 import Link from 'next/link';
+import Image, { StaticImageData } from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
-import servicePages, { ServicePageData } from '@/data/servicePagesData';
+import { ServicePageData } from '@/data/servicePagesData';
+import ExploreServices from '@/components/service/ExploreServices/ExploreServices';
 
 /* Sections shared by the individual service page layouts. */
 
@@ -110,32 +112,45 @@ export const ProcessSection = ({ page, variant = 'columns' }: Props & { variant?
     </section>
 );
 
-const coreServices = [
-    { name: 'Digital Marketing', path: '/DigitalMarketingService' },
-    { name: 'Branding', path: '/BrandingService' },
-    { name: 'Social Media Marketing', path: '/SocialMediaMarketingService' },
-];
+/** "Explore more services" — every other service, shared with the custom service pages. */
+export const RelatedServices = ({ page }: Props) => <ExploreServices currentPath={page.path} />;
 
-export const RelatedServices = ({ page }: Props) => {
-    const others = [
-        ...coreServices,
-        ...servicePages.filter((p) => p.slug !== page.slug).map((p) => ({ name: p.name, path: p.path })),
-    ];
-    return (
-        <section className="sd-section" style={{ paddingTop: 0 }} aria-labelledby={`${page.slug}-related`}>
-            <div className="sd-container">
-                <span className="sd-eyebrow" id={`${page.slug}-related`}>Explore more services</span>
-                <ul className="sd-related">
-                    {others.map((s) => (
-                        <li key={s.path}>
-                            <Link href={s.path}>{s.name} <ArrowUpRight size={15} /></Link>
-                        </li>
-                    ))}
-                </ul>
+/**
+ * Offering card that reveals a photo on hover / keyboard focus.
+ * On touch screens the photo is shown as a header image instead.
+ */
+export const HoverImageCard = ({
+    index,
+    title,
+    text,
+    image,
+    alt,
+    icon,
+    delay,
+}: {
+    index: number;
+    title: string;
+    text: string;
+    image?: StaticImageData;
+    alt?: string;
+    icon?: React.ReactNode;
+    delay?: string;
+}) => (
+    <article className={`sd-hcard tp_fade_anim ${image ? 'has-media' : ''}`} data-delay={delay} tabIndex={image ? 0 : undefined}>
+        {image && (
+            <div className="sd-hcard-media">
+                <Image src={image} alt={alt ?? ''} className="sd-img-cover" sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 400px" />
             </div>
-        </section>
-    );
-};
+        )}
+        <div className="sd-hcard-body">
+            <div className="sd-hcard-top">
+                {icon ?? <span className="sd-hcard-num">{String(index + 1).padStart(2, '0')}</span>}
+            </div>
+            <h3 className="sd-h3">{title}</h3>
+            <p className="sd-text">{text}</p>
+        </div>
+    </article>
+);
 
 export const CtaBand = ({ page }: Props) => (
     <section className="sd-section">

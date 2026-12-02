@@ -114,7 +114,6 @@ spaceBetween={10}
                                 src={logo}
                                 alt="brand-logo"
                                 sizes="100px"
-                                quality={80}
                                 style={{ width: '100px', height: 'auto' }}
                             />
                         </div>

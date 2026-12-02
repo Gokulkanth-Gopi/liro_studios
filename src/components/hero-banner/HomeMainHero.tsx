@@ -1,299 +1,277 @@
-"use client"
-import imgBranding from "../../../public/assets/img/services/gen_matte_branding.png";
-import imgDigital from "../../../public/assets/img/services/gen_matte_digital.png";
-import imgSocial from "../../../public/assets/img/services/gen_matte_social.png";
-import imgContent from "../../../public/assets/img/services/gen_matte_content.png";
-import imgWeb from "../../../public/assets/img/services/gen_matte_web.png";
-import servicesData from "@/data/serviceData";
-import { ArrowSvg, ButtonBlurFilter } from "@/svg";
-import Link from "next/link";
-import Image from "next/image";
+"use client";
+
 import { useEffect, useRef } from "react";
-import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { useGSAP } from "@gsap/react";
+import logo from "../../../public/assets/img/logo/logo.png";
+import "./hero-loader.scss";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
-// Column image sets (duplicated for seamless loop)
-// Map matte images directly to the first 5 core services from serviceData
-const getMatteImage = (index: number) => {
-    switch (index) {
-        case 0: return imgDigital;
-        case 1: return imgBranding;
-        case 2: return imgSocial;
-        case 3: return imgContent;
-        case 4: return imgWeb;
-        default: return imgBranding;
-    }
+/** Scroll length of the 3D story (the hero stays on screen for this long), in viewport heights. */
+const HERO_SCROLL_VH = 5.5;
+const HERO_SRC = "/hero-3d/index.html";
+/** Give up waiting for the scene and reveal the page anyway after this long. */
+const LOADER_TIMEOUT_MS = 15000;
+
+export type HeroSceneState = {
+    /** Damped story progress reported by the 3D scene (0 → 1). */
+    progress: number;
+    /** Where the particle logo sits on screen (viewport px), once formed. */
+    rect: { left: number; top: number; width: number; height: number } | null;
 };
 
-const allServices = servicesData.slice(0, 5).map((service, index) => ({
-    id: `service-item-${service.id}`,
-    src: getMatteImage(index),
-    label: service.title
-}));
-
-const col1 = [
-    ...allServices.map(item => ({ ...item, uniqueId: `col1-1-${item.id}` })),
-    ...allServices.map(item => ({ ...item, uniqueId: `col1-2-${item.id}` }))
-];
-const col2 = [
-    ...allServices.slice(2).map(item => ({ ...item, uniqueId: `col2-1-${item.id}` })),
-    ...allServices.slice(0, 2).map(item => ({ ...item, uniqueId: `col2-2-${item.id}` })),
-    ...allServices.slice(2).map(item => ({ ...item, uniqueId: `col2-3-${item.id}` })),
-    ...allServices.slice(0, 2).map(item => ({ ...item, uniqueId: `col2-4-${item.id}` }))
-];
-const col3 = [
-    ...allServices.slice(4).map(item => ({ ...item, uniqueId: `col3-1-${item.id}` })),
-    ...allServices.slice(0, 4).map(item => ({ ...item, uniqueId: `col3-2-${item.id}` })),
-    ...allServices.slice(4).map(item => ({ ...item, uniqueId: `col3-3-${item.id}` })),
-    ...allServices.slice(0, 4).map(item => ({ ...item, uniqueId: `col3-4-${item.id}` }))
-];
-
+/**
+ * Pinned, scroll-driven 3D hero (built from /dist → /public/hero-3d), with an
+ * ink-fill logo loading screen in front of it until the scene is ready.
+ *
+ * Smoothness: the iframe never receives pointer/wheel events
+ * (pointer-events: none), so the page scrolls natively through ScrollSmoother.
+ * The scene damps progress once more and reports the damped value back, so the
+ * header's logo hand-off stays frame-locked to the 3D logo. The scene stops
+ * rendering while the hero is off screen, so the rest of the page scrolls freely.
+ */
 const HomeMainHero = () => {
-    const col1Ref = useRef<HTMLDivElement>(null);
-    const col2Ref = useRef<HTMLDivElement>(null);
-    const col3Ref = useRef<HTMLDivElement>(null);
     const heroRef = useRef<HTMLElement>(null);
-    const eyebrowRef = useRef<HTMLParagraphElement>(null);
-    const titleRef = useRef<HTMLHeadingElement>(null);
-    const ctaRef = useRef<HTMLDivElement>(null);
-    const imgPanelRef = useRef<HTMLDivElement>(null);
+    const stageRef = useRef<HTMLDivElement>(null);
+    const iframeRef = useRef<HTMLIFrameElement>(null);
+    const loaderRef = useRef<HTMLDivElement>(null);
+    const pctRef = useRef<HTMLSpanElement>(null);
 
-    // GSAP entrance animations
-    useGSAP(() => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-        tl.fromTo(eyebrowRef.current,
-            { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, duration: 0.8 }
-        );
-
-        const titleLines = titleRef.current?.querySelectorAll('span, em');
-        if (titleLines) {
-            tl.fromTo(titleLines,
-                { opacity: 0, y: 60, skewX: -8 },
-                { opacity: 1, y: 0, skewX: 0, duration: 1.1, stagger: 0.15 },
-                '-=0.4'
-            );
-        }
-
-        tl.fromTo(ctaRef.current,
-            { opacity: 0, y: 30 },
-            { opacity: 1, y: 0, duration: 0.9 },
-            '-=0.5'
-        );
-
-        // Image panel slides in from right on page load
-        tl.fromTo(imgPanelRef.current,
-            { opacity: 0, x: 60 },
-            { opacity: 1, x: 0, duration: 1.2, ease: 'power2.out' },
-            '-=1.0'
-        );
-    }, { scope: heroRef });
-
-    // Vertical/Horizontal infinite scroll per column (RAF loop)
+    // ---------- Loading screen: the logo fills with ink as the scene loads ----------
     useEffect(() => {
-        const makeLoop = (el: HTMLDivElement | null, speed: number, dir: 1 | -1) => {
-            if (!el) return () => { };
+        const loader = loaderRef.current;
+        const iframe = iframeRef.current;
+        if (!loader || !iframe) return;
 
-            let pos = 0;
-            let raf: number;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const t0 = performance.now();
+        let reported = 0; // real milestones from the scene (0 → 1)
+        let shown = 0; // what the ink shows, eased toward the target
+        let ready = false;
+        let finished = false;
+        let raf = 0;
+        let last = t0;
 
-            const tick = () => {
-                const isMobile = globalThis.innerWidth <= 991;
-                pos += speed * dir;
+        const html = document.documentElement;
+        html.classList.add("liro-hero-loading");
 
-                const size = isMobile ? el.scrollWidth : el.scrollHeight;
-                const half = size / 2;
-
-                if (dir === -1 && Math.abs(pos) >= half) pos = 0;
-                if (dir === 1 && pos >= 0) pos = -half;
-
-                if (isMobile) {
-                    el.style.transform = `translate3d(${pos}px, 0, 0)`;
-                } else {
-                    el.style.transform = `translate3d(0, ${pos}px, 0)`;
-                }
-                raf = requestAnimationFrame(tick);
-            };
-
-            // Set initial position to avoid flash
-            const isMobile = globalThis.innerWidth <= 991;
-            const size = isMobile ? el.scrollWidth : el.scrollHeight;
-            pos = dir === -1 ? 0 : -(size / 2);
-
-            raf = requestAnimationFrame(tick);
-            return () => cancelAnimationFrame(raf);
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            cancelAnimationFrame(raf);
+            loader.style.setProperty("--fill", "100%");
+            if (pctRef.current) pctRef.current.textContent = "100";
+            gsap.timeline({
+                delay: reduced ? 0 : 0.35,
+                onComplete: () => {
+                    loader.style.display = "none";
+                },
+            })
+                .to(loader.querySelector(".liro-loader-mark"), { scale: 1.04, duration: 0.35, ease: "power2.out" })
+                .to(loader, { autoAlpha: 0, duration: reduced ? 0.2 : 0.7, ease: "power2.inOut" }, reduced ? 0 : 0.15)
+                .add(() => {
+                    html.classList.remove("liro-hero-loading");
+                    ScrollSmoother.get()?.paused(false);
+                    iframe.contentWindow?.postMessage({ type: "START_INTRO" }, window.location.origin);
+                }, reduced ? 0 : 0.35);
         };
 
-        const c1 = makeLoop(col1Ref.current, 0.5, -1); // up/left
-        const c2 = makeLoop(col2Ref.current, 0.8, 1); // down/right
-        const c3 = makeLoop(col3Ref.current, 0.6, -1); // up/left
+        const tick = (now: number) => {
+            const dt = Math.min(0.1, (now - last) / 1000);
+            last = now;
+            // Hold scrolling still while the loader is up (the smoother may appear later)
+            ScrollSmoother.get()?.paused(true);
+            // Gentle creep so the ink never stalls, capped below the real milestones
+            const creep = 0.88 * (1 - Math.exp(-(now - t0) / 2600));
+            const target = ready ? 1 : Math.max(reported, Math.min(creep, Math.max(reported, 0.25) + 0.3));
+            shown += (target - shown) * Math.min(1, dt * (ready ? 6 : 2.5));
+            loader.style.setProperty("--fill", `${(shown * 100).toFixed(2)}%`);
+            if (pctRef.current) pctRef.current.textContent = String(Math.round(shown * 100));
+            if (ready && shown > 0.995) {
+                finish();
+                return;
+            }
+            raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
 
-        return () => { c1(); c2(); c3(); };
+        const onMessage = (e: MessageEvent) => {
+            if (e.origin !== window.location.origin || e.source !== iframe.contentWindow) return;
+            const d = e.data;
+            if (d?.type === "LOAD_PROGRESS" && typeof d.progress === "number") reported = Math.max(reported, d.progress);
+            else if (d?.type === "SCENE_READY") {
+                ready = true;
+                // a scene that (re)loads after the loader has gone can start straight away
+                if (finished) iframe.contentWindow?.postMessage({ type: "START_INTRO" }, window.location.origin);
+            }
+        };
+        const onFrameLoad = () => { reported = Math.max(reported, 0.45); };
+        window.addEventListener("message", onMessage);
+        iframe.addEventListener("load", onFrameLoad);
+        const timeout = window.setTimeout(() => { ready = true; }, LOADER_TIMEOUT_MS);
+
+        return () => {
+            cancelAnimationFrame(raf);
+            clearTimeout(timeout);
+            window.removeEventListener("message", onMessage);
+            iframe.removeEventListener("load", onFrameLoad);
+            html.classList.remove("liro-hero-loading");
+            ScrollSmoother.get()?.paused(false);
+        };
     }, []);
+
+    // ---------- Scroll story ----------
+    useGSAP(() => {
+        const hero = heroRef.current;
+        const iframe = iframeRef.current;
+        if (!hero || !iframe) return;
+
+        const post = (msg: Record<string, unknown>) =>
+            iframe.contentWindow?.postMessage(msg, window.location.origin);
+
+        const stage = stageRef.current;
+        if (!stage) return;
+
+        // "Pin" without moving anything in the DOM: the section is as tall as the
+        // story, and the screen-sized stage inside it is shifted down by exactly the
+        // distance scrolled, so it stays in view. (A GSAP pin re-parents the element on
+        // every refresh, and re-parenting an iframe makes the browser reload it.)
+        const size = () => {
+            hero.style.height = `${Math.round(window.innerHeight * (1 + HERO_SCROLL_VH))}px`;
+            stage.style.height = `${window.innerHeight}px`;
+        };
+        size();
+        ScrollTrigger.addEventListener("refreshInit", size);
+
+        const trigger = ScrollTrigger.create({
+            trigger: hero,
+            start: "top top",
+            end: "bottom bottom",
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+                gsap.set(stage, { y: (self.end - self.start) * self.progress, force3D: true });
+                post({ type: "SCROLL_PROGRESS", progress: self.progress });
+            },
+            onRefresh: (self) => {
+                gsap.set(stage, { y: (self.end - self.start) * self.progress, force3D: true });
+                post({ type: "SCROLL_PROGRESS", progress: self.progress });
+            },
+        });
+
+        if (!iframe.getAttribute("src")) iframe.setAttribute("src", HERO_SRC);
+
+        // Only render the 3D scene while any part of the hero is on screen
+        const visibility = ScrollTrigger.create({
+            trigger: hero,
+            start: "top bottom",
+            end: "bottom top",
+            onToggle: (self) => post({ type: "HERO_VISIBLE", visible: self.isActive }),
+        });
+
+        const onMessage = (e: MessageEvent) => {
+            if (e.origin !== window.location.origin || e.source !== iframe.contentWindow) return;
+            const d = e.data;
+            if (d?.type === "SCENE_STATE" && typeof d.progress === "number") {
+                // Convert the rect from iframe space to viewport space.
+                const box = iframe.getBoundingClientRect();
+                const rect = d.rect
+                    ? { left: box.left + d.rect.left, top: box.top + d.rect.top, width: d.rect.width, height: d.rect.height }
+                    : null;
+                window.dispatchEvent(
+                    new CustomEvent<HeroSceneState>("hero-scene-state", { detail: { progress: d.progress, rect } })
+                );
+            } else if (d?.type === "HERO_READY" || d?.type === "SCENE_READY") {
+                post({ type: "SCROLL_PROGRESS", progress: trigger.progress });
+                post({ type: "HERO_VISIBLE", visible: visibility.isActive || trigger.progress < 1 });
+            }
+        };
+
+        // Mouse parallax for the scene (the iframe itself ignores the pointer).
+        let raf = 0;
+        let px = 0;
+        let py = 0;
+        const onPointer = (e: PointerEvent) => {
+            px = (e.clientX / window.innerWidth) * 2 - 1;
+            py = -((e.clientY / window.innerHeight) * 2 - 1);
+            if (!raf) {
+                raf = requestAnimationFrame(() => {
+                    raf = 0;
+                    post({ type: "POINTER", x: px, y: py });
+                });
+            }
+        };
+
+        // The header asks the scene to fade its particle logo while docking.
+        const onDock = (e: Event) => {
+            post({ type: "LOGO_DOCK", docked: (e as CustomEvent<{ docked: boolean }>).detail.docked });
+        };
+
+        window.addEventListener("message", onMessage);
+        window.addEventListener("pointermove", onPointer, { passive: true });
+        window.addEventListener("hero-logo-dock", onDock);
+        ScrollTrigger.refresh();
+
+        return () => {
+            ScrollTrigger.removeEventListener("refreshInit", size);
+            trigger.kill();
+            visibility.kill();
+            cancelAnimationFrame(raf);
+            window.removeEventListener("message", onMessage);
+            window.removeEventListener("pointermove", onPointer);
+            window.removeEventListener("hero-logo-dock", onDock);
+        };
+    }, { scope: heroRef });
 
     return (
         <section
             ref={heroRef}
-            className="tp-hero-area p-relative fix z-index-1 liro-home-hero"
+            className="tp-hero-3d-wrap"
+            aria-label="Liro Studios — from the shoot set to your brand"
             style={{
-                overflow: 'hidden',
-                minHeight: '100vh',
-                display: 'flex',
-                alignItems: 'stretch',
+                position: "relative",
+                width: "100%",
+                height: `${(1 + HERO_SCROLL_VH) * 100}vh`,
+                backgroundColor: "#060608",
+                overflow: "hidden",
+                zIndex: 5,
             }}
         >
-            {/* ── Atmospheric glow blobs ── */}
-            <div style={{
-                position: 'absolute', top: '-10%', left: '-5%',
-                width: '45vw', height: '45vw',
-                background: 'radial-gradient(circle, rgba(63,84,147,0.30) 0%, transparent 70%)',
-                borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
-            }} />
-            <div style={{
-                position: 'absolute', top: '5%', right: '0%',
-                width: '40vw', height: '40vw',
-                background: 'radial-gradient(circle, rgba(112,198,225,0.18) 0%, transparent 70%)',
-                borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
-            }} />
-            <div style={{
-                position: 'absolute', bottom: '10%', left: '30%',
-                width: '30vw', height: '30vw',
-                background: 'radial-gradient(circle, rgba(105,196,91,0.12) 0%, transparent 70%)',
-                borderRadius: '50%', pointerEvents: 'none', zIndex: 0,
-            }} />
-
-            {/* ── Split layout: TEXT LEFT | IMAGE COLUMNS RIGHT ── */}
-            <div className="hero-split-layout">
-                {/* ── LEFT PANEL: text content ── */}
-                <div className="hero-text-panel">
-                    {/* Eyebrow */}
-                    <p ref={eyebrowRef} style={{
-                        fontSize: '0.78rem',
-                        letterSpacing: '3.5px',
-                        textTransform: 'uppercase',
-                        color: 'rgba(112,198,225,0.8)',
-                        marginBottom: '22px',
-                        fontFamily: 'var(--font-inter), sans-serif',
-                        display: 'flex', alignItems: 'center', gap: '12px',
-                        opacity: 0,
-                    }}>
-                        <span style={{ display: 'inline-block', width: '36px', height: '1px', background: 'linear-gradient(to right, #69c45b, #70c6e1)', verticalAlign: 'middle' }} /> Creative Digital Agency
+            <div
+                ref={stageRef}
+                className="tp-hero-3d-stage"
+                style={{ position: "relative", width: "100%", height: "100vh", willChange: "transform" }}
+            >
+                {/* Loading screen: the Liro Studios logo fills with ink */}
+                <div className="liro-loader" ref={loaderRef} role="status" aria-label="Loading Liro Studios">
+                    <div className="liro-loader-mark">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img className="liro-loader-base" src={logo.src} alt="" width={logo.width} height={logo.height} />
+                        <div className="liro-loader-ink" aria-hidden="true">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={logo.src} alt="" width={logo.width} height={logo.height} />
+                        </div>
+                    </div>
+                    <p className="liro-loader-pct" aria-hidden="true">
+                        <span ref={pctRef}>0</span>%
                     </p>
-
-                    {/* Main headline */}
-                    <h1 ref={titleRef}>
-                        <span style={{ display: 'block' }}>360°</span>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.4em', flexWrap: 'wrap' }}>
-                            <em className="hero-title-gradient">Degree</em>
-                            <span>Marketing</span>
-                        </span>
-                    </h1>
-
-                    {/* Description + CTAs */}
-                    <div ref={ctaRef} style={{ opacity: 0 }}>
-                        <p className="liro-home-hero-text" style={{
-                            fontSize: '1rem',
-                            lineHeight: 1.75,
-                            marginBottom: '32px',
-                            fontFamily: 'var(--font-inter), sans-serif',
-                            fontWeight: 300,
-                            maxWidth: '480px',
-                        }}>
-                            Liro Studios is the ultimate creative partner for ambitious brands — blending strategy, design &amp; performance.
-                        </p>
-
-                        <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <Link href="/service" className="tp-btn-black btn-red-bg" style={{ textDecoration: 'none', position: 'relative' }}>
-                                <span className="tp-btn-black-filter-blur">
-                                    <ButtonBlurFilter filterId="heroBtn1" />
-                                </span>
-                                <span className="tp-btn-black-filter d-inline-flex align-items-center" style={{ filter: "url(#heroBtn1)" }}>
-                                    <span className="tp-btn-black-text">Our Services</span>
-                                    <span className="tp-btn-black-circle">
-                                        <ArrowSvg width="14" height="14" strokeWidth="2" />
-                                    </span>
-                                </span>
-                            </Link>
-
-                            <Link href="/contact" className="tp-btn-black btn-transparent-bg" style={{ textDecoration: 'none', position: 'relative' }}>
-                                <span className="tp-btn-black-filter-blur">
-                                    <ButtonBlurFilter filterId="heroBtn2" />
-                                </span>
-                                <span className="tp-btn-black-filter d-inline-flex align-items-center" style={{ filter: "url(#heroBtn2)" }}>
-                                    <span className="tp-btn-black-text">Let's Talk</span>
-                                    <span className="tp-btn-black-circle">
-                                        <ArrowSvg width="14" height="14" strokeWidth="2" />
-                                    </span>
-                                </span>
-                            </Link>
-                        </div>
-                    </div>
                 </div>
-
-                {/* ── RIGHT PANEL: 3 vertical scrolling image columns ── */}
-                <div ref={imgPanelRef} className="hero-image-panel" style={{ opacity: 0 }}>
-                    {/* Top & bottom fades */}
-                    <div className="hero-fade-1" />
-                    <div className="hero-fade-2" />
-
-                    {/* Column 1 — scrolls UP slowly */}
-                    <div className="hero-col-wrapper">
-                        <div ref={col1Ref} className="hero-scroll-col">
-                            {col1.map((item, index) => (
-                                <div key={item.uniqueId} className="hero-img-item hero-img-item-1">
-                                    <Image src={typeof item.src === 'string' ? item.src : item.src.src} alt={item.label} fill sizes="(max-width: 991px) 40vw, 15vw" style={{ objectFit: 'cover' }} priority={index < 2} />
-                                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 55%)' }} />
-                                    <span style={{
-                                        position: 'absolute', bottom: '10px', left: '12px',
-                                        color: '#69c45b', fontSize: '0.62rem',
-                                        letterSpacing: '1.5px', textTransform: 'uppercase',
-                                        fontFamily: 'var(--font-inter), sans-serif',
-                                    }}>{item.label}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Column 2 — scrolls DOWN faster */}
-                    <div className="hero-col-wrapper mobile-hide">
-                        <div ref={col2Ref} className="hero-scroll-col">
-                            {col2.map((item, index) => (
-                                <div key={item.uniqueId} className="hero-img-item hero-img-item-2">
-                                    <Image src={typeof item.src === 'string' ? item.src : item.src.src} alt={item.label} fill sizes="(max-width: 991px) 40vw, 15vw" style={{ objectFit: 'cover' }} priority={index < 2} />
-                                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 55%)' }} />
-                                    <span style={{
-                                        position: 'absolute', bottom: '10px', left: '12px',
-                                        color: '#70c6e1', fontSize: '0.62rem',
-                                        letterSpacing: '1.5px', textTransform: 'uppercase',
-                                        fontFamily: 'var(--font-inter), sans-serif',
-                                    }}>{item.label}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Column 3 — scrolls UP medium */}
-                    <div className="hero-col-wrapper mobile-hide">
-                        <div ref={col3Ref} className="hero-scroll-col">
-                            {col3.map((item, index) => (
-                                <div key={item.uniqueId} className="hero-img-item hero-img-item-3">
-                                    <Image src={typeof item.src === 'string' ? item.src : item.src.src} alt={item.label} fill sizes="(max-width: 991px) 40vw, 15vw" style={{ objectFit: 'cover' }} priority={index < 2} />
-                                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 55%)' }} />
-                                    <span style={{
-                                        position: 'absolute', bottom: '10px', left: '12px',
-                                        color: 'rgba(255,255,255,0.7)', fontSize: '0.62rem',
-                                        letterSpacing: '1.5px', textTransform: 'uppercase',
-                                        fontFamily: 'var(--font-inter), sans-serif',
-                                    }}>{item.label}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+                <iframe
+                    ref={iframeRef}
+                    title="Liro Studios 3D Hero Experience"
+                    tabIndex={-1}
+                    style={{
+                        width: "100%",
+                        height: "100%",
+                        border: "none",
+                        display: "block",
+                        backgroundColor: "#060608",
+                        pointerEvents: "none",
+                    }}
+                    allow="accelerometer; autoplay; gyroscope"
+                />
             </div>
         </section>
     );

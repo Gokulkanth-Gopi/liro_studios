@@ -1,0 +1,302 @@
+/* Brand book viewer — Branding page */
+.bb-area {
+  --bb-text: #fff;
+  --bb-muted: rgba(255, 255, 255, 0.65);
+  --bb-line: rgba(255, 255, 255, 0.14);
+  --bb-accent: #69c45b;
+
+  padding: 120px 0 140px;
+
+  @media (max-width: 767px) {
+    padding: 80px 0 96px;
+  }
+}
+
+html.liro-theme-light .bb-area {
+  --bb-text: #141414;
+  --bb-muted: rgba(20, 20, 20, 0.62);
+  --bb-line: rgba(20, 20, 20, 0.14);
+  --bb-accent: #2f7d25;
+}
+
+.bb-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
+  margin-bottom: 56px;
+
+  @media (max-width: 991px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+}
+
+.bb-eyebrow {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bb-accent);
+}
+
+.bb-title {
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--bb-text);
+}
+
+.bb-lead {
+  margin: 0;
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--bb-muted);
+}
+
+.bb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bb-blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #15161a;
+}
+
+/* ---------- Desktop: open book ---------- */
+.bb-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  aspect-ratio: 1280 / 800; /* two 640×800 pages */
+  perspective: 2600px;
+  border-radius: 6px;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  outline-offset: 8px;
+
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.bb-page {
+  position: relative;
+  overflow: hidden;
+  background: #0f1013;
+}
+
+.bb-left {
+  border-radius: 6px 0 0 6px;
+}
+
+.bb-right {
+  border-radius: 0 6px 6px 0;
+}
+
+/* soft fold shading on both pages near the spine */
+.bb-left::after,
+.bb-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bb-left::after {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 14%);
+}
+
+.bb-right::after {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 14%);
+}
+
+.bb-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-1px);
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 4;
+}
+
+/* the turning leaf sits over one half and rotates around the spine */
+.bb-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 3;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.bb-leaf-next {
+  left: 50%;
+  transform-origin: left center;
+  animation: bb-turn-next var(--turn-ms) cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+.bb-leaf-prev {
+  left: 0;
+  transform-origin: right center;
+  animation: bb-turn-prev var(--turn-ms) cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+.bb-leaf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: #0f1013;
+}
+
+.bb-leaf-back {
+  transform: rotateY(180deg);
+}
+
+/* shading sweeps across the leaf as it lifts */
+.bb-leaf-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+  animation: bb-shade var(--turn-ms) ease-in-out forwards;
+}
+
+@keyframes bb-turn-next {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes bb-turn-prev {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes bb-shade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Mobile: single page ---------- */
+.bb-single {
+  display: none;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+
+  @media (max-width: 767px) {
+    display: block;
+  }
+}
+
+.bb-single-track {
+  display: flex;
+  transition: transform 0.45s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.bb-single-page {
+  flex: 0 0 100%;
+  aspect-ratio: 640 / 800;
+}
+
+/* ---------- Controls ---------- */
+.bb-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 36px;
+}
+
+.bb-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--bb-line);
+  background: transparent;
+  color: var(--bb-text);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--bb-accent);
+    background: rgba(105, 196, 91, 0.12);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.bb-count {
+  min-width: 150px;
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bb-text);
+
+  span span {
+    color: var(--bb-muted);
+  }
+}
+
+.bb-count-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bb-count-desktop {
+    display: none;
+  }
+
+  .bb-count-mobile {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-single-track {
+    transition: none;
+  }
+}

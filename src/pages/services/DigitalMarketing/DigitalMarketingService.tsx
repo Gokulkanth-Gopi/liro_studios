@@ -10,6 +10,7 @@ import DigitalMarketingServiceGallery from '@/components/gallery/DigitalMarketin
 import DigitalMarketingHero from '@/components/service/DigitalMarketingService/DigitalMarketingHero';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import HomeMainHeader from '@/layouts/headers/HomeMainHeader';
+import ExploreServices from '@/components/service/ExploreServices/ExploreServices';
 import MainFooter from '@/layouts/footers/MainFooter';
 
 
@@ -59,6 +60,7 @@ const DigitalMarketingService = () => {
                         <DigitalMarketingServiceGallery />
                         <DigitalMarketingServicePortfolio />
                         <DigitalMarketingServiceGalleryTwo />
+                        <ExploreServices currentPath="/DigitalMarketingService" />
                     </main>
                     <MainFooter />
                 </div>

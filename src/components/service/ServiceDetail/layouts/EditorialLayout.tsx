@@ -2,8 +2,6 @@
 import Image from 'next/image';
 import { ServicePageData } from '@/data/servicePagesData';
 import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
-import { Clapperboard, Megaphone } from 'lucide-react';
-import PhoneShowcase from '@/components/shared/PhoneShowcase/PhoneShowcase';
 import { contentWork } from '@/data/showcaseData';
 
 /** Content Production — giant background word, card fan, editorial list. */
@@ -46,17 +44,29 @@ const EditorialLayout = ({ page }: { page: ServicePageData }) => (
             </div>
         </section>
 
-        <PhoneShowcase
-            eyebrow="Content in action"
-            title={<>Content made for <span className="sd-gradient-text">every screen</span></>}
-            lead="Campaign visuals, mockups and print we've produced, from billboards to app screens."
-            cta={{ label: page.overview.ctaLabel, href: '/contact' }}
-            badges={[
-                { icon: Clapperboard, title: 'Production', sub: 'Shoot, edit & design' },
-                { icon: Megaphone, title: 'Distribution', sub: 'Every channel' },
-            ]}
-            posts={contentWork}
-        />
+        {/* Recent work (static grid; the scrolling phone lives on the Digital Marketing page) */}
+        <section className="sd-section">
+            <div className="sd-container">
+                <SectionHead
+                    eyebrow="Content in action"
+                    title={<>Content made for <span className="sd-gradient-text">every screen</span></>}
+                    text="Campaign visuals, mockups and print we've produced, from billboards to app screens."
+                />
+                <ul className="sd-workgrid">
+                    {contentWork.slice(0, 6).map((w, i) => (
+                        <li key={w.alt} className="tp_fade_anim" data-delay={`.${(i % 3) + 2}`}>
+                            <figure>
+                                <Image className="sd-img-cover" src={w.src} alt={w.alt} sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 400px" />
+                                <figcaption>
+                                    <b>{w.alt}</b>
+                                    <span>{w.tags}</span>
+                                </figcaption>
+                            </figure>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
 
         <section className="sd-section">
             <div className="sd-container">

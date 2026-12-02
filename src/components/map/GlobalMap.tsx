@@ -30,7 +30,7 @@ const GlobalMap = () => {
         <section className="world-map-main-con py-16">
             <div className="container mx-auto px-4">
                 <div className="generic-title text-center mb-12">
-                    <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400" suppressHydrationWarning={true}>
+                    <h2 className="text-4xl md:text-5xl font-bold mb-4 text-white" suppressHydrationWarning={true}>
                         Global Digital Network
                     </h2>
                     <p className="text-lg" style={{ color: '#69c45b', opacity: 1, fontWeight: 500 }} suppressHydrationWarning={true}>
