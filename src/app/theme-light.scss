@@ -45,25 +45,6 @@ html.liro-theme-light {
   color: rgba(255, 255, 255, 0.6);
 }
 
-.liro-copyright-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  text-align: right;
-
-  p {
-    margin: 0;
-    font-size: 15px;
-  }
-
-  @media (max-width: 767px) {
-    align-items: flex-start;
-    text-align: left;
-    margin-top: 20px;
-  }
-}
-
 .liro-legal-links {
   display: flex;
   flex-wrap: wrap;
@@ -82,16 +63,6 @@ html.liro-theme-light {
       color: #69c45b;
       text-decoration-color: currentColor;
     }
-  }
-}
-
-.liro-copyright-meta .liro-credit {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
-
-  strong {
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.8);
   }
 }
 
@@ -116,13 +87,6 @@ html.liro-theme-light {
     }
   }
 
-  .liro-copyright-meta .liro-credit {
-    color: rgba(20, 20, 20, 0.55);
-
-    strong {
-      color: rgba(20, 20, 20, 0.85);
-    }
-  }
 
   /* MainFooter injects these with !important */
   .ai-footer-area .ai-footer-widget-title-sm {
