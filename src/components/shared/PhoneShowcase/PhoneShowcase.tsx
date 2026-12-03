@@ -134,6 +134,7 @@ const PhoneShowcase = ({ variant = 'section', eyebrow, title, lead, cta, badges,
                                 src={p.src}
                                 alt=""
                                 className={`sd-img-cover dm-phone-shot ${i === activeIndex ? 'is-active' : ''}`}
+                                priority={i === 0}
                                 sizes="260px"
                             />
                         ))}

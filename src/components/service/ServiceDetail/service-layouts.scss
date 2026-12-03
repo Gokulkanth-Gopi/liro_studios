@@ -495,6 +495,11 @@ html.liro-theme-light .sd-page {
     white-space: nowrap;
     pointer-events: none;
     user-select: none;
+
+    /* decorative only: drawn by CSS so it isn't read or contrast-checked as text */
+    &::before {
+      content: attr(data-word);
+    }
   }
 
   .sd-editorial-grid {
@@ -2182,12 +2187,13 @@ html.liro-theme-light .sd-page {
 
 /* Solid violet call-to-action, as in the reference */
 .dm-hero .sd-btn-primary {
-  background: #7b5cff;
+  /* #6a4bf0 keeps white text above 4.5:1 (#7b5cff was 4.4:1) */
+  background: #6a4bf0;
   color: #fff;
 
   &:hover {
     color: #fff;
-    background: #6a4bf0;
+    background: #5a3be0;
     box-shadow: none;
   }
 }

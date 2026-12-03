@@ -537,3 +537,10 @@ button {
     animation: none;
   }
 }
+
+/* Phones: brand blue backdrop instead of black (matches the scene background) */
+@media (max-width: 767px) {
+  :root {
+    --black: #17264f;
+  }
+}

@@ -10,7 +10,7 @@ const DigitalMarketingHero = () => (
         eyebrow="Digital Marketing"
         title={<>Grow faster with <span className="sd-gradient-text">data-driven</span> marketing</>}
         lead="SEO, paid ads, conversion optimisation and email automation, planned and run as one system, so you can focus on running the business."
-        cta={{ label: 'Book a Strategy Call', href: '/contact', ariaLabel: 'Book a free digital marketing strategy call' }}
+        cta={{ label: 'Book a Strategy Call', href: '/contact', ariaLabel: 'Book a Strategy Call for digital marketing' }}
         badges={[
             { icon: TrendingUp, title: 'Organic reach', sub: 'SEO & content' },
             { icon: Target, title: 'Qualified leads', sub: 'PPC & CRO' },

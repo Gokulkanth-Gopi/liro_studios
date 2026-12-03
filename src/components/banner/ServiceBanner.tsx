@@ -7,7 +7,7 @@ const ServiceFourBanner = () => {
     return (
         <div className="tp-service-4-banner-area p-relative">
             <div className="tp-service-4-bg-shape">
-                <Image src={serviceBg} alt="Liro Studios Service Background" loading="lazy" />
+                <Image src={serviceBg} alt="Liro Studios Service Background" priority />
             </div>
             <div className="container container-1320">
                 <div className="row">

@@ -47,7 +47,7 @@ const SpotlightLayout = ({ page }: { page: ServicePageData }) => {
             <section className="sd-spotlight-hero">
                 <div className="sd-stage" ref={stageRef} onPointerMove={onMove} onPointerLeave={onLeave}>
                     <div className="sd-stage-ghost" aria-hidden="true">
-                        <Image className="sd-img-cover" src={page.banner.image} alt="" sizes="100vw" />
+                        <Image className="sd-img-cover" src={page.banner.image} alt="" sizes="100vw" priority />
                     </div>
                     <div className="sd-stage-img">
                         <Image className="sd-img-cover" src={page.banner.image} alt={page.banner.alt} priority sizes="100vw" />

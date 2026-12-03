@@ -12,7 +12,7 @@ const DigitalMarketingServiceOverview = () => {
                         <div className="tp-pd-3-overview-left tp_fade_anim" data-delay=".3">
                             <span className="tp-pd-3-subtitle">Scalable ROI</span>
                             <h2 className="tp-pd-3-title">Transforming Clicks Into Market Dominance</h2>
-                            <Link className="tp-btn-border" href="/contact" aria-label="Get a Free Digital Marketing Strategy Consultation">
+                            <Link className="tp-btn-border" href="/contact" aria-label="Get a Free Strategy consultation for digital marketing">
                                 Get a Free Strategy{' '}
                                 <span><ArrowSvg /></span>
                             </Link>

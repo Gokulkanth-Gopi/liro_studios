@@ -12,7 +12,7 @@ const BrandingServiceOverview = () => {
                         <div className="tp-pd-3-overview-left tp_fade_anim" data-delay=".3">
                             <span className="tp-pd-3-subtitle">Brand Identity</span>
                             <h1 className="tp-pd-3-title">Transforming Vision Into Iconic Legacies</h1>
-                            <Link className="tp-btn-border" href="/contact" aria-label="Get a Free Digital Marketing Strategy Consultation">
+                            <Link className="tp-btn-border" href="/contact" aria-label="Start Your Brand: contact Liro Studios">
                                 Start Your Brand{' '}
                                 <span><ArrowSvg /></span>
                             </Link>

@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Sparkles } from '@react-three/drei'
 import { CameraModel } from './CameraModel'
-import { scroll, pointer, range, easeInOut } from '../store'
+import { scroll, pointer, range, easeInOut, isMobile } from '../store'
 
 const FLOOR_Y = -2.6
 
@@ -11,7 +11,9 @@ const FLOOR_Y = -2.6
 function useCycGeometry() {
   return useMemo(() => {
     const L = 34
-    const g = new THREE.PlaneGeometry(36, L, 1, 120)
+    // Phones pull the camera back to fit the narrow screen, so the sheet is made
+    // much wider there to keep its side edges out of view against the brand blue.
+    const g = new THREE.PlaneGeometry(isMobile() ? 110 : 36, L, 1, 120)
     const pos = g.attributes.position
     const floorLen = 15
     const r = 4.5
@@ -138,7 +140,7 @@ export function Studio() {
 
       {/* seamless backdrop */}
       <mesh geometry={cyc} receiveShadow>
-        <meshStandardMaterial color="#d6c9b6" roughness={0.96} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={isMobile() ? '#c3c9dc' : '#d6c9b6'} roughness={0.96} side={THREE.DoubleSide} />
       </mesh>
 
       {/* hero camera on tripod */}

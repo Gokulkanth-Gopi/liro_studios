@@ -1,3 +1,25 @@
+/* Home 3D hero: backdrop colour (black on desktop, deep brand blue on phones) */
+.tp-hero-3d-wrap {
+  --liro-hero-bg: #060608;
+
+  background-color: var(--liro-hero-bg);
+
+  @media (max-width: 767px) {
+    --liro-hero-bg: #17264f;
+  }
+
+  iframe {
+    background-color: var(--liro-hero-bg);
+  }
+}
+
+/* The stage always covers the full screen, even when a phone's address bar
+   hides (100lvh), so no band shows below the scene. */
+.tp-hero-3d-stage {
+  height: 100vh;
+  height: 100lvh;
+}
+
 /* Home loading screen: the Liro Studios logo fills with ink (bottom → top). */
 .liro-loader {
   --fill: 0%;
@@ -11,7 +33,7 @@
   align-items: center;
   justify-content: center;
   gap: 28px;
-  background: #060608;
+  background: var(--liro-hero-bg);
 }
 
 html.liro-hero-loading {

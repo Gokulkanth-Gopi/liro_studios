@@ -141,7 +141,6 @@ const HomeMainHero = () => {
         // every refresh, and re-parenting an iframe makes the browser reload it.)
         const size = () => {
             hero.style.height = `${Math.round(window.innerHeight * (1 + HERO_SCROLL_VH))}px`;
-            stage.style.height = `${window.innerHeight}px`;
         };
         size();
         ScrollTrigger.addEventListener("refreshInit", size);
@@ -234,15 +233,17 @@ const HomeMainHero = () => {
                 position: "relative",
                 width: "100%",
                 height: `${(1 + HERO_SCROLL_VH) * 100}vh`,
-                backgroundColor: "#060608",
                 overflow: "hidden",
                 zIndex: 5,
             }}
         >
+            {/* The visible headline lives inside the 3D scene (an iframe), so the page's
+                own h1 is here for search engines and screen readers. */}
+            <h1 className="visually-hidden">Liro Studios: 360° digital marketing and creative agency in Salem, Tamil Nadu</h1>
             <div
                 ref={stageRef}
                 className="tp-hero-3d-stage"
-                style={{ position: "relative", width: "100%", height: "100vh", willChange: "transform" }}
+                style={{ position: "relative", width: "100%", willChange: "transform" }}
             >
                 {/* Loading screen: the Liro Studios logo fills with ink */}
                 <div className="liro-loader" ref={loaderRef}>
@@ -268,7 +269,6 @@ const HomeMainHero = () => {
                         height: "100%",
                         border: "none",
                         display: "block",
-                        backgroundColor: "#060608",
                         pointerEvents: "none",
                     }}
                     allow="accelerometer; autoplay; gyroscope"

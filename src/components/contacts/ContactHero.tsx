@@ -73,7 +73,7 @@ const ContactHero = () => {
                                                 <span><MessageIcon /></span>
                                             </div>
                                             <div className="ar-about-funfact-item-content">
-                                                <Link className="tp-line-white" href="https://wa.me/+918778796477" target="_blank" rel="noopener noreferrer" aria-label="Start a WhatsApp Chat with Liro Studios">Start Chat</Link>
+                                                <Link className="tp-line-white" href="https://wa.me/+918778796477" target="_blank" rel="noopener noreferrer" aria-label="Start Chat with Liro Studios on WhatsApp">Start Chat</Link>
                                             </div>
                                         </div>
                                     </div>

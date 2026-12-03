@@ -167,6 +167,8 @@ export function Experience({ onReady, active = true }) {
   // Resolution adapts to the device: drop toward 1x when frames run slow,
   // climb back toward 1.5x when there is headroom.
   const mobile = isMobile()
+  // Phones: deep Liro brand blue instead of black (desktop keeps the black studio)
+  const bg = mobile ? '#17264f' : '#0a0a0a'
   // 1x pixels: the scene is soft and glowing, so extra resolution mostly cost frame rate
   const maxDpr = 1
   const [dpr, setDpr] = useState(maxDpr)
@@ -179,11 +181,11 @@ export function Experience({ onReady, active = true }) {
       camera={{ fov: 35, position: [0, 0.55, 10.5], near: 0.05, far: 120 }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping
-        gl.setClearColor('#0a0a0a')
+        gl.setClearColor(bg)
       }}
     >
-      <color attach="background" args={['#0a0a0a']} />
-      <fog attach="fog" args={['#0a0a0a', 12, 34]} />
+      <color attach="background" args={[bg]} />
+      <fog attach="fog" args={[bg, 12, 34]} />
       <Suspense fallback={null}>
         <StudioEnvironment />
         <CameraRig />

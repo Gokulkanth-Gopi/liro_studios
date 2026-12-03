@@ -8,7 +8,7 @@ import { contentWork } from '@/data/showcaseData';
 const EditorialLayout = ({ page }: { page: ServicePageData }) => (
     <>
         <section className="sd-editorial-hero">
-            <span className="sd-bgword" aria-hidden="true">{page.bgWord}</span>
+            <span className="sd-bgword" aria-hidden="true" data-word={page.bgWord} />
             <div className="sd-container">
                 <Crumb page={page} />
                 <div className="sd-editorial-grid">
