@@ -12,6 +12,7 @@ import "@/components/service/ServiceDetail/service-review.scss";
 import ThemeProvider from "@/provider/ThemeProvider";
 import { siteConfig } from "@/config/site";
 import SkipLink from "@/components/shared/SkipLink/SkipLink";
+import RouteScrollReset from "@/components/shared/RouteScrollReset/RouteScrollReset";
 import dynamic from "next/dynamic";
 
 // Lazy load GlobalVideoModal
@@ -95,6 +96,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         <SkipLink />
+        <RouteScrollReset />
         <ThemeProvider>
           <AppProvider>
             <Wrapper>
