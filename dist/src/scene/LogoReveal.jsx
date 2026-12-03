@@ -22,7 +22,7 @@ export function LogoReveal({ labScale = 1 }) {
   const [target] = useState(() => new THREE.Object3D())
 
   const { geometry, material } = useMemo(() => {
-    const N = isMobile() ? 9000 : 16000
+    const N = isMobile() ? 6000 : 11000
     const { positions: ends, colors: rgb } = sampleRealLogo(N)
     // starts: spread over the edit-lab panels, weighted by area
     const panels = PANELS
@@ -53,7 +53,7 @@ export function LogoReveal({ labScale = 1 }) {
     g.setAttribute('aColor', new THREE.BufferAttribute(colors, 3))
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 12)
     const m = makeParticleMaterial()
-    m.uniforms.uSize.value = isMobile() ? 12 : 10.5
+    m.uniforms.uSize.value = isMobile() ? 13.5 : 12.5
     return { geometry: g, material: m }
   }, [assets])
 

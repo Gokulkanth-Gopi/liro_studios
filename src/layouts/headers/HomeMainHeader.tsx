@@ -89,11 +89,10 @@ const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: st
 
             gsap.set(staticLogo, { opacity: 0 });
             gsap.set(dockingDark, { opacity: 0 });
-            const glow = 'drop-shadow(0 0 22px rgba(105, 196, 91, 0.55)) drop-shadow(0 0 8px rgba(112, 198, 225, 0.45))';
-            const noGlow = 'drop-shadow(0 0 0px rgba(105, 196, 91, 0)) drop-shadow(0 0 0px rgba(112, 198, 225, 0))';
-            gsap.set(docking, { x: rect.left, y: rect.top, width: rect.width, autoAlpha: 0, scale: 0.97, filter: noGlow, force3D: true });
+            gsap.set(docking, { x: rect.left, y: rect.top, width: rect.width, autoAlpha: 0, scale: 0.97, force3D: true });
 
-            // 1) the crisp Liro Studios logo settles over the formed particle logo
+            // 1) the crisp Liro Studios logo settles over the formed particle logo (no animated
+            //    CSS filter here: animating a glow filter repainted every frame)
             // 2) it holds, fully formed, for a beat
             // 3) then glides into the navbar while the navbar slides in
             const HOLD = 1.15;
@@ -101,12 +100,11 @@ const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: st
                 .timeline({
                     onComplete: () => {
                         gsap.set(staticLogo, { opacity: 1 });
-                        gsap.set(docking, { autoAlpha: 0, clearProps: 'filter,scale' });
+                        gsap.set(docking, { autoAlpha: 0, clearProps: 'scale' });
                     },
                 })
-                .to(docking, { autoAlpha: 1, scale: 1, filter: glow, duration: 0.6, ease: 'power2.out' }, 0)
+                .to(docking, { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.out' }, 0)
                 .call(() => { announce(true); }, undefined, 0.2) // particles fade out under the crisp logo
-                .to(docking, { filter: noGlow, duration: 0.8, ease: 'power1.inOut' }, HOLD - 0.2)
                 .to(docking, { x: slot.left, y: slot.top - shift, width: slot.width, duration: 1.1, ease: 'power3.inOut' }, HOLD)
                 .to(header, { autoAlpha: 1, y: 0, duration: 0.75, ease: 'power3.out' }, HOLD + 0.45);
             if (isLight) tl.to(dockingDark, { opacity: 1, duration: 0.5, ease: 'none' }, HOLD + 0.6);

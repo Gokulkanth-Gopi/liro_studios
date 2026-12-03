@@ -5,7 +5,7 @@ import Lenis from 'lenis'
 import { Experience } from './scene/Experience'
 import { Overlay } from './components/Overlay'
 import { BRAND, CHAPTERS, STORY_LENGTH } from './config'
-import { scroll, pointer, dom, dock } from './store'
+import { scroll, pointer, dom, dock, render } from './store'
 import { loadRealLogo } from './lib/textures'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -149,7 +149,7 @@ export default function App() {
     report(1)
     window.parent.postMessage({ type: 'SCENE_READY' }, '*')
     let started = false
-    const start = () => { if (!started) { started = true; tl.play() } }
+    const start = () => { if (!started) { started = true; render.started = true; tl.play() } }
     const onMsg = (e) => e.data?.type === 'START_INTRO' && start()
     window.addEventListener('message', onMsg)
     const fallback = setTimeout(start, 4000)
@@ -188,9 +188,11 @@ export default function App() {
       if (!d || typeof d !== 'object') return
       if (d.type === 'SCROLL_PROGRESS' && typeof d.progress === 'number') {
         scroll.target = Math.max(0, Math.min(1, d.progress))
+        render.busyUntil = performance.now() + 150
       } else if (d.type === 'POINTER' && typeof d.x === 'number') {
         pointer.x = d.x
         pointer.y = d.y
+        render.busyUntil = performance.now() + 150
       } else if (d.type === 'LOGO_DOCK') {
         dock.target = d.docked ? 1 : 0
       } else if (d.type === 'HERO_VISIBLE') {

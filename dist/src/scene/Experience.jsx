@@ -9,13 +9,13 @@ import { ScreenCamera, SCREEN_Z } from './ScreenCamera'
 import { EditLab } from './EditLab'
 import { LogoReveal } from './LogoReveal'
 import { Effects } from './Effects'
-import { scroll, pointer, dom, logoRect, range, clamp } from '../store'
+import { scroll, pointer, dom, dock, render, logoRect, range, clamp, isMobile } from '../store'
 import { getAssets } from '../lib/assets'
 
 // HDRI-style studio environment built from light panels (no network fetch).
 function StudioEnvironment() {
   return (
-    <Environment resolution={256} frames={1} environmentIntensity={0.85}>
+    <Environment resolution={isMobile() ? 128 : 256} frames={1} environmentIntensity={0.85}>
       <group rotation={[-Math.PI / 3, 0, 1]}>
         <Lightformer form="rect" intensity={4} color="#f0fbf0" position={[0, 5, -9]} scale={[10, 10, 1]} />
         <Lightformer form="rect" intensity={2} position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[20, 0.5, 1]} />
@@ -99,22 +99,81 @@ function Reporter() {
   return null
 }
 
-function Ready({ onReady }) {
+// Requests frames only when needed: every display frame while the camera, pointer
+// or logo hand-off is still moving, otherwise ~30fps for ambient motion.
+function Ticker() {
+  const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
-    const id = requestAnimationFrame(() => onReady?.())
-    return () => cancelAnimationFrame(id)
-  }, [onReady])
+    let raf = 0
+    let last = 0
+    const loop = (t) => {
+      raf = requestAnimationFrame(loop)
+      if (!render.started) return
+      const busy =
+        t < render.busyUntil ||
+        Math.abs(scroll.progress - scroll.target) > 1e-4 ||
+        Math.abs(pointer.sx - pointer.x) > 2e-3 ||
+        Math.abs(pointer.sy - pointer.y) > 2e-3 ||
+        Math.abs(dock.value - dock.target) > 2e-3
+      if (busy || t - last >= 33) {
+        last = t
+        invalidate()
+      }
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [invalidate])
+  return null
+}
+
+// On phones, compile every material in the story (including the scenes that
+// start hidden) while the loading screen is still up. Otherwise each scene
+// compiles the first time the camera reaches it, which froze slow phones.
+function Ready({ onReady }) {
+  const { gl, scene, camera } = useThree()
+  const readyRef = useRef(onReady)
+  readyRef.current = onReady
+  useEffect(() => {
+    let cancelled = false
+    let raf = 0
+    // Laptops/desktops compile fast enough on the fly; only phones pre-compile.
+    if (!isMobile()) {
+      raf = requestAnimationFrame(() => readyRef.current?.())
+      return () => cancelAnimationFrame(raf)
+    }
+    if (embedded) window.parent.postMessage({ type: 'LOAD_PROGRESS', progress: 0.8 }, '*')
+    const shown = []
+    scene.traverse((o) => {
+      if (!o.visible) {
+        o.visible = true
+        shown.push(o)
+      }
+    })
+    const done = () => {
+      shown.forEach((o) => (o.visible = false)) // the frame loop sets the real visibility
+      if (!cancelled) raf = requestAnimationFrame(() => readyRef.current?.())
+    }
+    const compile = gl.compileAsync ? gl.compileAsync(scene, camera) : Promise.resolve(gl.compile(scene, camera))
+    Promise.race([compile, new Promise((r) => setTimeout(r, 5000))]).then(done, done)
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
+    }
+  }, [gl, scene, camera])
   return null
 }
 
 export function Experience({ onReady, active = true }) {
   // Resolution adapts to the device: drop toward 1x when frames run slow,
   // climb back toward 1.5x when there is headroom.
-  const [dpr, setDpr] = useState(1.5)
+  const mobile = isMobile()
+  // 1x pixels: the scene is soft and glowing, so extra resolution mostly cost frame rate
+  const maxDpr = 1
+  const [dpr, setDpr] = useState(maxDpr)
   return (
     <Canvas
-      frameloop={active ? 'always' : 'never'}
-      shadows
+      frameloop={active ? 'demand' : 'never'}
+      shadows={!mobile}
       dpr={dpr}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
       camera={{ fov: 35, position: [0, 0.55, 10.5], near: 0.05, far: 120 }}
@@ -142,12 +201,14 @@ export function Experience({ onReady, active = true }) {
             </Stage>
           )}
         </Responsive>
-        <Effects />
+        {/* Post-processing is the heaviest part to build and draw: skip it on phones */}
+        {!mobile && <Effects />}
         <Reporter />
+        <Ticker />
         <Ready onReady={onReady} />
       </Suspense>
       <PerformanceMonitor
-        onIncline={() => setDpr((d) => Math.min(1.5, d + 0.25))}
+        onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
         onDecline={() => setDpr((d) => Math.max(1, d - 0.25))}
         flipflops={4}
         onFallback={() => setDpr(1)}

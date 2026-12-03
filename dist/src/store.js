@@ -11,6 +11,11 @@ export const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
 
 export const dom = { flash: null, tl: null }
 
+// On-demand rendering: the scene draws only while something changes (scroll,
+// pointer, logo hand-off), plus gentle 30fps ambient motion when idle.
+// `started` stays false behind the host's loading screen, so nothing is drawn there.
+export const render = { started: typeof window === 'undefined' || window.self === window.top, busyUntil: 0 }
+
 // Logo hand-off with the host page: when the host starts docking the logo into
 // its navbar it sends LOGO_DOCK, and the particle logo fades out underneath.
 export const dock = { target: 0, value: 0 }

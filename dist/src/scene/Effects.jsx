@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { EffectComposer, Bloom, ChromaticAberration, Vignette, Noise, ToneMapping } from '@react-three/postprocessing'
 import { BlendFunction, ToneMappingMode } from 'postprocessing'
-import { scroll, bump, range } from '../store'
+import { scroll, bump, range, isMobile } from '../store'
 
 const BASE = new THREE.Vector2(0.0004, 0.0004)
 
@@ -23,7 +23,7 @@ export function Effects() {
   })
 
   return (
-    <EffectComposer multisampling={2}>
+    <EffectComposer multisampling={0}>
       <Bloom ref={bloom} mipmapBlur luminanceThreshold={0.9} luminanceSmoothing={0.2} intensity={0.8} radius={0.75} />
       <ChromaticAberration ref={ca} offset={BASE} radialModulation modulationOffset={0.25} blendFunction={BlendFunction.NORMAL} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

@@ -21,7 +21,8 @@ export default function useScrollSmooth() {
       });
 
       ScrollSmoother.create({
-        smooth: 2,
+        // 1s catch-up (was 2s, which felt like lag on every page)
+        smooth: 1,
         effects: true,
         smoothTouch: 0.1,
         normalizeScroll: false,

@@ -451,7 +451,7 @@ REAL_LOGO.worldH = REAL_LOGO.worldW / REAL_LOGO.aspect
 
 // Positions + colours sampled from the logo's opaque pixels, centred on 0,0.
 export function sampleRealLogo(count) {
-  const W = 1400
+  const W = 1100
   const H = Math.round(W / REAL_LOGO.aspect)
   const [c, g] = makeCanvas(W, H)
   if (realLogo) {

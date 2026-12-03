@@ -7,7 +7,8 @@ let cache = null
 
 export function getAssets() {
   if (cache) return cache
-  const photoCanvas = drawPhoto()
+  // 1350x900 (was 1800x1200): ~45% fewer pixels to paint at startup, same look on screen
+  const photoCanvas = drawPhoto(1350, 900)
   const photo = toTexture(photoCanvas)
   const hist = photoHistogram(photoCanvas)
 
