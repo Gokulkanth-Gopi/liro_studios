@@ -1,5 +1,6 @@
 "use client";
 
+import SceneCanvas from '@/components/shared/SceneCanvas/SceneCanvas';
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import type { GlobeScene } from "./globeScene";
@@ -104,7 +105,7 @@ const GlobalMap = () => {
             if (!current()) return;
             console.warn("Street map unavailable", err);
             setFailed(true);
-            close();
+            await close();
         }
     };
 
@@ -158,11 +159,31 @@ const GlobalMap = () => {
         if (document.activeElement === document.body) openRef.current?.focus({ preventScroll: true });
     }, [mode]);
 
-    // the scene is made once, but must always call the latest version
+    // the scene and the listeners are made once, but must always call the latest version
     const openLatest = useRef(open);
+    const closeLatest = useRef(close);
+    const prepareLatest = useRef(prepare);
     useEffect(() => {
         openLatest.current = open;
+        closeLatest.current = close;
+        prepareLatest.current = prepare;
     });
+
+    useEffect(() => {
+        const stage = stageRef.current;
+        if (!stage) return;
+        // fetch the map code before the tap, so the dive does not wait for it
+        const enter = () => prepareLatest.current();
+        const key = (e: KeyboardEvent) => {
+            if (e.key === "Escape") void closeLatest.current();
+        };
+        stage.addEventListener("pointerenter", enter);
+        stage.addEventListener("keydown", key);
+        return () => {
+            stage.removeEventListener("pointerenter", enter);
+            stage.removeEventListener("keydown", key);
+        };
+    }, []);
 
     useEffect(() => {
         const stage = stageRef.current;
@@ -205,7 +226,7 @@ const GlobalMap = () => {
         const near = new IntersectionObserver(([entry]) => {
             if (!entry?.isIntersecting) return;
             near.disconnect();
-            load();
+            void load();
         }, { rootMargin: "800px 0px" });
         const watcher = new IntersectionObserver(([entry]) => {
             onScreen = entry?.isIntersecting ?? false;
@@ -265,11 +286,8 @@ const GlobalMap = () => {
                 <div
                     ref={stageRef}
                     className={`liro-globe-stage is-${mode} ${ready ? "is-ready" : ""}`}
-                    // fetch the map code before the tap, so the dive does not wait for it
-                    onPointerEnter={prepare}
-                    onKeyDown={(e) => e.key === "Escape" && close()}
                 >
-                    <canvas ref={canvasRef} aria-hidden="true" />
+                    <SceneCanvas ref={canvasRef} className="liro-globe-canvas" />
                     <div ref={pinsRef} className="liro-globe-pins" aria-hidden="true" />
                     <span ref={hubRef} className="liro-globe-label" aria-hidden="true">Salem</span>
                     <span ref={placeRef} className="liro-globe-label" aria-hidden="true">{chosen?.name}</span>

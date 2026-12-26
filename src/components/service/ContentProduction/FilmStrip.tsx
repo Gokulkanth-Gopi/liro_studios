@@ -36,13 +36,16 @@ const FilmStrip = ({ head, items }: { head: React.ReactNode; items: { title: str
         const view = viewRef.current;
         const track = trackRef.current;
         if (!pin || !view || !track) return;
+        // Scrolled by hand, the strip needs a tab stop so the arrow keys work. Driven by the page, it does not.
+        view.tabIndex = 0;
         const mm = gsap.matchMedia();
         mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
             const distance = () => Math.max(0, track.scrollWidth - view.clientWidth);
             view.classList.add('is-driven');
+            view.removeAttribute('tabindex');
             const tween = gsap.to(track, { x: () => -distance(), ease: 'none', paused: true });
             const trigger = ScrollTrigger.create({ trigger: pin, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: true, animation: tween, invalidateOnRefresh: true });
-            return () => { trigger.kill(); view.classList.remove('is-driven'); };
+            return () => { trigger.kill(); view.classList.remove('is-driven'); view.tabIndex = 0; };
         });
         return () => mm.revert();
     }, { scope: pinRef });
@@ -50,7 +53,7 @@ const FilmStrip = ({ head, items }: { head: React.ReactNode; items: { title: str
     return (
         <div className="cp-reel" ref={pinRef}>
             <div className="sd-container">{head}</div>
-            <div className="cp-strip-view" ref={viewRef} tabIndex={0} role="group" aria-label="Our content services">
+            <div className="cp-strip-view" ref={viewRef} role="group" aria-label="Our content services">
                 <ol className="cp-strip" ref={trackRef}>
                     {items.map((o, i) => (
                         <li key={o.title}>

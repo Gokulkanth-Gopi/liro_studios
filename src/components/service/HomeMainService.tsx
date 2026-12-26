@@ -1,5 +1,6 @@
 "use client";
 
+import SceneCanvas from '@/components/shared/SceneCanvas/SceneCanvas';
 import { useEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
@@ -91,7 +92,7 @@ const HomeMainService = () => {
                                 <p>{s.text}</p>
                             </div>
                             <Image src={s.image} alt="" sizes="(max-width: 767px) 90vw, (max-width: 1199px) 50vw, 600px" />
-                            <canvas aria-hidden="true" />
+                            <SceneCanvas />
                         </li>
                     ))}
                 </ul>

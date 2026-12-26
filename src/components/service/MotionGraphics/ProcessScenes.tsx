@@ -4,7 +4,7 @@ import LiroMark, { LEAF, LEAF_LINE, MarkDefs, MarkShapes, STEM } from './LiroMar
 
 const Concept = () => (
     <div className="ms-concept">
-        <svg viewBox="-160 -60 960 1000" fill="none" stroke="currentColor">
+        <svg aria-hidden="true" viewBox="-160 -60 960 1000" fill="none" stroke="currentColor">
             <g className="ms-rules"><circle cx="18" cy="136" r="113" /><circle cx="234" cy="622" r="235" /><circle cx="236" cy="618" r="108" /><path d="M-160 23H800M-160 860H800M0-60V940M126-60V940" /></g>
             <path className="ms-pencil" d={STEM} pathLength={1} />
             <path className="ms-pencil" d={LEAF_LINE} pathLength={1} />
@@ -24,7 +24,7 @@ const Storyboard = () => (
 const Animate = () => {
     const id = useId();
     return (
-        <svg className="ms-animate" viewBox="-260 -200 1160 1130">
+        <svg aria-hidden="true" className="ms-animate" viewBox="-260 -200 1160 1130">
             <MarkDefs id={id} />
             <path className="ms-arc" d="M500 640A440 440 0 0 0 330 0" fill="none" />
             {[74, 52, 32, 15].map((r, i) => <path key={r} d={LEAF} fill={`url(#${id}l)`} opacity={0.14 + i * 0.12} transform={`rotate(${r} 118 400)`} />)}

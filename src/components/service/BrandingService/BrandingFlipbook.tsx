@@ -8,6 +8,7 @@
  * With reduced motion or without 3D graphics the flat pages below stay.
  * Keyboard: ← / → while the Previous or Next button has focus.
  */
+import SceneCanvas from '@/components/shared/SceneCanvas/SceneCanvas';
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import { useTheme } from "next-themes";
@@ -163,7 +164,7 @@ const BrandingFlipbook = () => {
             {page(first)}
             {last > first && page(last)}
           </figure>
-          <canvas ref={canvasRef} className={`bb-canvas ${atStart ? "" : "has-prev"}`} aria-hidden="true" />
+          <SceneCanvas ref={canvasRef} className={`bb-canvas ${atStart ? "" : "has-prev"}`} />
         </div>
 
         <div className="bb-chapters" role="group" aria-label="Chapters">

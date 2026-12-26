@@ -410,7 +410,7 @@ export const createGlobeScene = (canvas: HTMLCanvasElement, options: Options): G
         const touched = ray.intersectObject(ball)[0];
         if (!touched) return;
         const at = globe.worldToLocal(touched.point.clone());
-        onOpen([HUB, ...PLACES].reduce((a, b) => (onGlobe(b).distanceTo(at) < onGlobe(a).distanceTo(at) ? b : a)));
+        onOpen(PLACES.reduce((a, b) => (onGlobe(b).distanceTo(at) < onGlobe(a).distanceTo(at) ? b : a), HUB));
     };
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);

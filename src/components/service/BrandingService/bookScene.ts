@@ -215,7 +215,7 @@ export const createBookScene = async (canvas: HTMLCanvasElement, options: Option
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
-        const stage = canvas.parentElement!;
+        const stage = canvas.closest<HTMLElement>(".bb-stage")!;
         room = h / stage.clientHeight;
         camera.setViewOffset(w, h, 0, canvas.offsetTop + (h - stage.clientHeight) / 2, w, h);
         wake();

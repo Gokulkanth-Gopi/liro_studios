@@ -1,5 +1,6 @@
 "use client";
 
+import SceneCanvas from '@/components/shared/SceneCanvas/SceneCanvas';
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -179,7 +180,7 @@ const HomeMainHero = () => {
     return (
         <section ref={heroRef} className="liro-hero">
             <div ref={stageRef} className="liro-hero-stage">
-                <canvas ref={canvasRef} className={`liro-hero-canvas ${ready ? "is-ready" : ""}`} aria-hidden="true" />
+                <SceneCanvas ref={canvasRef} className={`liro-hero-canvas ${ready ? "is-ready" : ""}`} />
                 <div className={`liro-hero-scrim ${active === 1 || active === 2 ? "is-active" : ""}`} aria-hidden="true" />
                 <div className="container container-1250 liro-hero-inner">
                     <div className={panelClass(0)}>

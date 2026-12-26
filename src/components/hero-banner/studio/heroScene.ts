@@ -502,7 +502,7 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
             stop();
             // Three.js still looks at the materials while shaders are being built, so
             // leaving the page in that moment must not take them away
-            compiling.catch(() => {}).then(() => {
+            void compiling.catch(() => {}).then(() => {
                 shotTarget.dispose();
                 surfaces.dispose();
                 baker.dispose();

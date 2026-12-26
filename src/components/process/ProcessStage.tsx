@@ -1,5 +1,6 @@
 "use client";
 
+import SceneCanvas from '@/components/shared/SceneCanvas/SceneCanvas';
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import flow from "../../../public/assets/img/service-page/process.webp";
@@ -75,7 +76,7 @@ const ProcessStage = ({ onStep }: { onStep: (reached: number) => void }) => {
             <ThemedImage
                 image={{ image: flow, dark: flowDark, alt: "Four rising steps: research charts under a magnifying glass, a roadmap with pins, a page design on a tablet, and a rocket launching from a laptop" }}
                 sizes="(max-width: 991px) 100vw, 720px" />
-            <canvas ref={canvasRef} aria-hidden="true" />
+            <SceneCanvas ref={canvasRef} />
         </div>
     );
 };

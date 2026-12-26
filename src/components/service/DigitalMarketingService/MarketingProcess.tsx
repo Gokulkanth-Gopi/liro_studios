@@ -29,7 +29,7 @@ const Launch = () => (
 
 const Improve = () => (
     <div className="mk-doc mk-doc-improve">
-        <svg viewBox="0 0 320 170" fill="none" preserveAspectRatio="none">
+        <svg aria-hidden="true" viewBox="0 0 320 170" fill="none" preserveAspectRatio="none">
             <path d="M0 40H320M0 90H320M0 140H320" stroke="#e6e9ec" />
             <path className="is-cost" d="M4 62C60 66 90 84 140 92S250 118 316 122" stroke="#9aa1a9" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <path className="is-sales" d="M4 136C50 132 80 118 120 112S200 78 240 52 290 24 316 18" stroke="#3f9d31" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />

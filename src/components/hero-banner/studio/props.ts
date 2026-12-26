@@ -164,7 +164,8 @@ export const buildSideboard = (kit: Kit) => {
         g.add(s);
     });
     // books lying down, a candle on top
-    ([[0.05, BRAND.sky, 0.1], [0.04, "#ece5d6", -0.08], [0.032, BRAND.indigo, 0.2]] as [number, string, number][]).reduce((y, [t, c, a]) => {
+    let y = 0.58;
+    ([[0.05, BRAND.sky, 0.1], [0.04, "#ece5d6", -0.08], [0.032, BRAND.indigo, 0.2]] as [number, string, number][]).forEach(([t, c, a]) => {
         const holder = new THREE.Group();
         const b = buildBook(t, 0.26, 0.19, matte(c, 0.7), paper);
         b.rotation.z = Math.PI / 2;
@@ -173,8 +174,8 @@ export const buildSideboard = (kit: Kit) => {
         holder.rotation.y = a;
         holder.position.set(0.79, y, 0);
         g.add(holder);
-        return y + t;
-    }, 0.58);
+        y += t;
+    });
     g.add(mesh(turned([[0, 0], [0.034, 0], [0.037, 0.005], [0.037, 0.07], [0.034, 0.072], [0.032, 0.055], [0, 0.055]], 36), ceramic, 0.79, 0.702, 0), rod([0.79, 0.755, 0], [0.791, 0.772, 0], 0.0015, dark));
     g.add(cord([[-0.72, 0.62, -0.1], [-0.55, 0.585, -0.17], [-0.2, 0.585, -0.19], [0.3, 0.585, -0.18], [0.52, 0.62, -0.1]], dark, 0.004));
     return g;
