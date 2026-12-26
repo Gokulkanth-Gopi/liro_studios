@@ -1,0 +1,14 @@
+/* The glow behind the services title: brand blue instead of the template's purple. */
+.tp-service-4-bg-shape img {
+  filter: hue-rotate(-38deg) saturate(0.85);
+}
+
+/* Softer on white, so the text over it stays readable. */
+html.liro-theme-light .tp-service-4-bg-shape img {
+  opacity: 0.35;
+}
+
+/* The picture drifts while scrolling; let the page colour show under it, not a dark strip. */
+.tp-service-4-banner-area .ar-banner-wrap {
+  background-color: transparent;
+}

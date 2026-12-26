@@ -1,83 +1,104 @@
-import { Fragment } from 'react';
-import { ArrowSvg, ButtonBlurFilter } from '@/svg';
-import servicesData from '@/data/serviceData';
-import Image from 'next/image';
+"use client";
+
+import SceneCanvas from '@/components/shared/SceneCanvas/SceneCanvas';
+import { useEffect, useRef, useState } from "react";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import megaphone from "../../../public/assets/img/services-3d/megaphone.webp";
+import brandkit from "../../../public/assets/img/services-3d/brandkit.webp";
+import phone from "../../../public/assets/img/services-3d/phone.webp";
+import camera from "../../../public/assets/img/services-3d/camera.webp";
+import browser from "../../../public/assets/img/services-3d/browser.webp";
+import type { TileScene } from "./tileScene";
+import type { TileName } from "./tiles";
+import "./home-services.scss";
 
+const SERVICES: { title: string; text: string; href: string; image: StaticImageData; tone: string; tile: TileName }[] = [
+    { title: "Digital marketing", text: "SEO, paid ads and campaigns planned around revenue.", href: "/services/digital-marketing", image: megaphone, tone: "sky", tile: "marketing" },
+    { title: "Branding", text: "Logos, colours and guidelines people remember you by.", href: "/services/branding", image: brandkit, tone: "leaf", tile: "branding" },
+    { title: "Social media", text: "Strategy, posts and community on every platform.", href: "/services/social-media-marketing", image: phone, tone: "indigo", tile: "social" },
+    { title: "Content production", text: "Video, photos and copy, all made in-house.", href: "/services/content-production", image: camera, tone: "blue", tile: "content" },
+    { title: "Web design", text: "Fast websites built to turn visitors into customers.", href: "/services/web-design", image: browser, tone: "mint", tile: "web" },
+];
 
+/**
+ * Services: each tile holds a small 3D story that loops (see tiles.ts). The still picture
+ * shows first and stays for visitors who prefer reduced motion or have no 3D graphics.
+ */
 const HomeMainService = () => {
+    const gridRef = useRef<HTMLUListElement>(null);
+    const [live, setLive] = useState<boolean[]>([]);
 
-  return (
-    <div id="down" className="tp-service-area pt-120">
-      <div className="container-fluid p-0">
-        <div className="row gx-0">
-          <div className="col-12">
-            <div className="tp-service-title-box">
-              <h2 className="tp-section-subtitle pre">Services</h2>
-            </div>
-          </div>
-        </div>
-        <div className="tp-service-pin">
-          {servicesData.slice(0, 5).map((service) => {
-            return (
-              <div key={service.id} className="tp-service-item tp-service-panel">
-                <div className="row">
-                  <div className="col-xxl-3 col-xl-2 col-lg-1 col-md-1">
-                    <div className="tp-service-number">
-                      <span>0{service.id}.</span>
-                    </div>
-                  </div>
-                  <div className="col-xxl-5 col-xl-6 col-lg-7 col-md-7">
-                    <div className="tp-service-content">
-                      <h3 className="tp-section-title">
-                        <Link className="tp_text_invert" href={service.link}>
-                          {service.title}
-                        </Link>
-                      </h3>
-                      <p>
-                        {service.description?.split('\n').map((line, i, arr) => (
-                          <Fragment key={`desc-${service.id}-${line}`}>
-                            {line}
-                            {i !== arr.length - 1 && <br />}
-                          </Fragment>
-                        ))}
-                      </p>
-                      <div className="tp-service-btn">
-                        <Link href={service.link} className="tp-btn-black btn-red-bg">
-                          <span className="tp-btn-black-filter-blur">
-                            <ButtonBlurFilter filterId={`buttonFilter${service.id + 1}`} />
-                          </span>
-                          <span className="tp-btn-black-filter d-inline-flex align-items-center"
-                            style={{ filter: `url(#buttonFilter${service.id + 1})` }}>
-                            <span className="tp-btn-black-text">See Our Services</span>
-                            <span className="tp-btn-black-circle">
-                              <ArrowSvg />
-                            </span>
-                          </span>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-xxl-4 col-xl-4 col-lg-4 col-md-4">
-                    <div className="tp-service-thumb text-end">
-                      {service.image && <Image
-                        className="tp_fade_anim"
-                        data-fade-from="right"
-                        data-delay=".2"
-                        src={service.image}
-                        alt={`${service.title} image`}
-                        priority={service.id === 1}
-                      />}
-                    </div>
-                  </div>
+    useEffect(() => {
+        const grid = gridRef.current;
+        if (!grid || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const canvases = [...grid.querySelectorAll("canvas")];
+        let scene: TileScene | null = null;
+        let cancelled = false;
+        const seen = canvases.map(() => false);
+
+        const watcher = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                const i = canvases.indexOf(e.target as HTMLCanvasElement);
+                seen[i] = e.isIntersecting;
+                scene?.setVisible(i, e.isIntersecting);
+            });
+        });
+        const onHide = () => scene?.setAwake(!document.hidden);
+
+        const near = new IntersectionObserver(([entry]) => {
+            if (!entry?.isIntersecting) return;
+            near.disconnect();
+            import("./tileScene")
+                .then(({ createTileScene }) =>
+                    createTileScene(
+                        SERVICES.map((s, i) => ({ name: s.tile, canvas: canvases[i]! })),
+                        (i) => setLive((was) => SERVICES.map((_, k) => k === i || !!was[k]))
+                    )
+                )
+                .then((made) => {
+                    if (cancelled) return made.dispose();
+                    scene = made;
+                    seen.forEach((v, i) => made.setVisible(i, v));
+                    onHide();
+                })
+                .catch((err) => console.warn("Animated service tiles unavailable, keeping the pictures", err));
+        }, { rootMargin: "900px 0px" });
+
+        canvases.forEach((c) => watcher.observe(c));
+        near.observe(grid);
+        document.addEventListener("visibilitychange", onHide);
+        return () => {
+            cancelled = true;
+            near.disconnect();
+            watcher.disconnect();
+            document.removeEventListener("visibilitychange", onHide);
+            scene?.dispose();
+        };
+    }, []);
+
+    return (
+        <section id="down" className="liro-services">
+            <div className="container container-1250">
+                <div className="liro-services-head">
+                    <h2>Everything your brand needs, made under one roof</h2>
+                    <Link href="/services">View all services</Link>
                 </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </div>
-  );
+                <ul ref={gridRef} className="liro-services-grid">
+                    {SERVICES.map((s, i) => (
+                        <li key={s.href} className={`liro-service-card is-${s.tone} ${live[i] ? "is-live" : ""}`}>
+                            <div className="liro-service-copy">
+                                <h3><Link href={s.href}>{s.title}</Link></h3>
+                                <p>{s.text}</p>
+                            </div>
+                            <Image src={s.image} alt="" sizes="(max-width: 767px) 90vw, (max-width: 1199px) 50vw, 600px" />
+                            <SceneCanvas />
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    );
 };
 
 export default HomeMainService;

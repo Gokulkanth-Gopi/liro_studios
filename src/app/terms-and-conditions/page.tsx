@@ -1,15 +1,16 @@
-import { Metadata } from 'next';
 import LegalPageMain from '@/components/legal/LegalPageMain';
+import JsonLd from '@/components/seo/JsonLd';
+import { pageGraph } from '@/components/seo/structuredData';
+import { pageMetadata } from '@/config/seo';
 import { termsAndConditions } from '@/data/legalPages';
-import { ogImage } from '@/config/site';
 
-export const metadata: Metadata = {
-    title: 'Terms & Conditions - Liro Studios',
-    description: termsAndConditions.description,
-    alternates: { canonical: '/terms-and-conditions' },
-    openGraph: { images: [ogImage], siteName: 'Liro Studios', type: 'website', url: '/terms-and-conditions', title: 'Terms & Conditions - Liro Studios', description: termsAndConditions.description },
-};
+export const metadata = pageMetadata('/terms-and-conditions');
 
 export default function Page() {
-    return <LegalPageMain page={termsAndConditions} />;
+    return (
+        <>
+            <JsonLd data={pageGraph('/terms-and-conditions')} />
+            <LegalPageMain page={termsAndConditions} />
+        </>
+    );
 }

@@ -34,8 +34,8 @@ const MainFooter = () => {
                             <h3 className="ai-footer-widget-title-sm">Menu</h3>
                             <ul className="liro-footer-list">
                                 <li><Link href="/">Home</Link></li>
-                                <li><Link href="/service">Services</Link></li>
-                                <li><Link href="/faq-light">FAQ</Link></li>
+                                <li><Link href="/services">Services</Link></li>
+                                <li><Link href="/faq">FAQ</Link></li>
                                 <li><Link href="/contact">Contact</Link></li>
                             </ul>
                         </div>

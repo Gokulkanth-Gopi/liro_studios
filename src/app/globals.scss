@@ -21,6 +21,20 @@ p, h1, h2, h3, h4, h5, h6 {
   align-items: center;
 }
 
+/* Page margin: grows with the screen, so content never sits against its edge.
+   The container keeps its own 15px padding, which rows rely on. */
+:root {
+  --page-margin: clamp(24px, 7.5vw, 120px);
+}
+
+.container {
+  width: calc(100% - 2 * (var(--page-margin) - 15px));
+
+  .container {
+    width: 100%;
+  }
+}
+
 .video-modal-container {
   width: 90%;
   max-width: 1200px;
@@ -549,4 +563,10 @@ p, h1, h2, h3, h4, h5, h6 {
 
 html.liro-theme-light .liro-video-placeholder {
   background: #eeeeee;
+}
+
+/* The arrow follows the text colour (white on dark, dark on light), so the old
+   colour-flipping filter must not run on it */
+.ar-about-us-4-title-box .ar-about-us-4-icon.liro-text-white {
+  filter: none !important;
 }

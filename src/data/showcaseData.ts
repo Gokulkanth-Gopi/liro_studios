@@ -17,11 +17,6 @@ import shireenMockups from "../../public/assets/img/project-img/589205019_179332
 import hasthamLogo from "../../public/assets/img/project-img/554673526_17925445116135974_8111112567276349090_n..webp";
 import hasthamPack from "../../public/assets/img/project-img/553655567_17925445164135974_1548929835760114199_n..webp";
 import hasthamMockup from "../../public/assets/img/project-img/554174193_17925445155135974_7722113763933838037_n..webp";
-import constructionMark from "../../public/assets/img/project-img/554346572_17925538818135974_6897109342145764914_n..webp";
-import eventLogo from "../../public/assets/img/project-img/565179605_17927490558135974_6922303293602208378_n..webp";
-import yrpLogos from "../../public/assets/img/project-img/page02.webp";
-import ragaa from "../../public/assets/img/project-img/559999512_17926259754135974_3698384162028531287_n..webp";
-import decors from "../../public/assets/img/project-img/570539572_17928297654135974_2066992651350879606_n..webp";
 
 export interface ShowcasePost {
     src: StaticImageData;
@@ -57,18 +52,4 @@ export const contentWork: ShowcasePost[] = [
     p(saleBillboard, "Sale billboard creative", "#ads #ooh"),
     p(eventCards, "Event Stories print content", "#print #design"),
     p(construction, "Construction campaign visual", "#campaign #visual"),
-];
-
-/** Branding page — brand journal (3D page stack) */
-export const brandWork: ShowcasePost[] = [
-    p(hasthamLogo, "Hastham Naturals logo", "Organic wellness brand · Logo & identity"),
-    p(eventLogo, "Event Stories identity", "Wedding planner · Logo & identity"),
-    p(nextGen, "NextGen Robotics Academy identity", "Robotics academy · Logo & identity"),
-    p(yrpLogos, "Youth Republic Party logo variations", "Political youth movement · Logo system"),
-    p(shireen, "Shireen Glitz brand mark", "Fashion boutique · Brand mark"),
-    p(ragaa, "Ragaa logo system", "Indian art form · Logo system"),
-    p(decors, "Decors & Events logo variants", "Event decor · Logo variants"),
-    p(constructionMark, "Construction brand mark", "Construction company · Brand mark"),
-    p(luvPetz, "Luv Petz brand identity", "Pet care brand · Identity"),
-    p(eventCards, "Event Stories stationery", "Wedding planner · Stationery"),
 ];

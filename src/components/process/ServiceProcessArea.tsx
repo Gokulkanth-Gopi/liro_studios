@@ -1,9 +1,37 @@
-import serviceThumb from '../../../public/assets/img/services/service-4-thumb-1.png';
+"use client";
+
+import ProcessStage from './ProcessStage';
+import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useRef } from 'react';
+import './service-process.scss';
 import { ServiceShapeIcon } from '@/svg/ServiesIcons';
-import Image from 'next/image';
  
 
 const ServiceProcessArea = () => {
+    const steps = useRef<HTMLDivElement>(null);
+
+    /** On wide screens the 3D story beside the list says which steps are lit. */
+    const led = useRef(false);
+    const light = (reached: number) => steps.current?.querySelectorAll('.tp-service-4-process-list').forEach((step, i) => step.classList.toggle('is-reached', i < reached));
+    const showStep = (reached: number) => {
+        if (!window.matchMedia('(min-width: 992px)').matches) return;
+        led.current = true;
+        light(reached);
+    };
+
+    // Until then, and on phones, each step lights up as it is scrolled to.
+    useGSAP(() => {
+        const all = [...(steps.current?.querySelectorAll('.tp-service-4-process-list') ?? [])];
+        all.forEach((step, i) => {
+            ScrollTrigger.create({
+                trigger: step,
+                start: 'top 68%',
+                onEnter: () => !led.current && light(i + 1),
+                onLeaveBack: () => !led.current && light(i),
+            });
+        });
+    }, { scope: steps });
 
     return (
         <div className="tp-service-4-process-ptb pt-100 pb-100">
@@ -29,7 +57,7 @@ const ServiceProcessArea = () => {
                 </div>
                 <div className="row">
                     <div className="col-lg-4">
-                        <div className="tp-service-4-process-wrap">
+                        <div className="tp-service-4-process-wrap" ref={steps}>
                             <div className="tp-service-4-process-list">
                                 <span>01</span>
                                 <p>Strategic Discovery <br />
@@ -59,7 +87,7 @@ const ServiceProcessArea = () => {
                                 solutions that grow with your business.</p>
                             <div className="tp-service-4-process-thumb fix">
                                 <div className="tp_img_reveal">
-                                    <Image src={serviceThumb} alt="service thumb" />
+                                    <ProcessStage onStep={showStep} />
                                 </div>
                             </div>
                             {/* <div className="tp-service-4-process-video">

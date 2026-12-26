@@ -1,0 +1,15 @@
+/* Step number: white on a brand blue circle, the same in both themes. */
+.liro-work-number {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 45px;
+  border-radius: 50%;
+  background-color: #3f5493;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

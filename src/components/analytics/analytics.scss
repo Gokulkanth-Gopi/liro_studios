@@ -1,0 +1,39 @@
+.liro-consent {
+  position: fixed;
+  z-index: 9999;
+  left: 16px;
+  bottom: 16px;
+  max-width: min(400px, calc(100vw - 32px));
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  background: #15161a;
+  color: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+
+  p {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  a {
+    color: #8fd3ea;
+    text-decoration: underline;
+  }
+
+  div {
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    flex: 1;
+    min-height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 15px;
+  }
+}

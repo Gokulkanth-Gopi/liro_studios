@@ -52,7 +52,7 @@ const ServiceDetailMain = ({ slug }: { slug: ServicePageSlug }) => {
             <HomeMainHeader />
             <div id="smooth-wrapper">
                 <div id="smooth-content">
-                    <main className={`sd-page sd-layout-${page.layout}`}>
+                    <main id="main" className={`sd-page sd-layout-${page.layout}`}>
                         <Layout page={page} />
                     </main>
                     <MainFooter />

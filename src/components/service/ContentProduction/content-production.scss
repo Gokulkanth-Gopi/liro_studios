@@ -1,0 +1,455 @@
+/* Content Production page. Uses the --sd-* tokens from .sd-page. */
+
+/* ---------- Hero: always dark, in both themes ---------- */
+.cp-hero {
+  --sd-text: #fff;
+  --sd-muted: rgba(255, 255, 255, 0.8);
+  --sd-line: rgba(255, 255, 255, 0.2);
+  --sd-surface: rgba(255, 255, 255, 0.08);
+  --sd-cyan: #70c6e1;
+
+  position: relative;
+  display: flex;
+  min-height: min(100vh, 960px);
+  padding: 130px 0 0;
+  background: #07100b;
+  color: #fff;
+
+  > .sd-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .sd-h1 {
+    max-width: 10ch;
+    margin-bottom: 22px;
+    font-size: clamp(42px, min(5.6vw, 9vh), 88px);
+    line-height: 1.02;
+  }
+
+  .sd-lead {
+    max-width: 460px;
+  }
+
+  @media (max-width: 991px) {
+    display: block;
+    min-height: 0;
+  }
+}
+
+/* The hero stays dark in the light theme, so the header over it turns white until it sticks */
+html.liro-theme-light:has(.cp-hero) .tp-header-area:not(.header-sticky) {
+  .liro-logo-on-dark {
+    display: block !important;
+  }
+
+  .liro-logo-on-light {
+    display: none !important;
+  }
+
+  .tp-header-menu nav > ul > li > a {
+    color: #fff !important;
+  }
+
+  .liro-theme-toggle {
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+  }
+
+  .tp-header-bar button i {
+    background-color: #fff;
+  }
+}
+
+.cp-hero-photo {
+  position: absolute;
+  inset: 0;
+
+  img {
+    object-position: 100% 50%;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(7, 16, 11, 0.92) 12%, rgba(7, 16, 11, 0.55) 42%, transparent 62%),
+      linear-gradient(0deg, rgba(7, 16, 11, 0.9), transparent 28%);
+  }
+
+  @media (max-width: 991px) {
+    position: relative;
+    inset: auto;
+    height: 74vw;
+    margin-top: -40px;
+
+    img {
+      object-position: 88% 50%;
+    }
+
+    &::after {
+      background: linear-gradient(0deg, #07100b, transparent 40%);
+    }
+  }
+}
+
+.cp-hero-copy {
+  margin: auto 0;
+  padding: 10px 0 48px;
+
+  @media (max-width: 991px) {
+    padding: 0 0 40px;
+  }
+}
+
+.cp-glance {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 26px 0 34px;
+  border-top: 1px solid var(--sd-line);
+
+  dt {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--sd-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #fff;
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- One photo, four crops ---------- */
+.cp-formats {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 56px;
+  align-items: center;
+
+  @media (max-width: 991px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+.cp-format-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 991px) {
+    order: 2;
+  }
+
+  li + li {
+    border-top: 1px solid var(--sd-line);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    padding: 22px 4px;
+    border: 0;
+    background: none;
+    color: var(--sd-muted);
+    text-align: left;
+    transition: color 0.3s ease;
+
+    &:hover,
+    &[aria-pressed="true"] {
+      color: var(--sd-text);
+    }
+
+    &[aria-pressed="true"] {
+      svg,
+      em {
+        color: var(--sd-green);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sd-green);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+  }
+
+  b {
+    display: block;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--sd-muted);
+  }
+
+  em {
+    margin-left: auto;
+    font-size: 16px;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.cp-frame-stage {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #07100b;
+
+  @media (max-width: 575px) {
+    border-radius: 18px;
+  }
+}
+
+.cp-frame-dim {
+  opacity: 0.32;
+  filter: grayscale(0.7);
+}
+
+.cp-frame-crop {
+  position: absolute;
+  inset: 0;
+  transition: clip-path 0.8s cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.cp-frame-line {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  transition: inset 0.8s cubic-bezier(0.65, 0, 0.2, 1);
+
+  i {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(7, 16, 11, 0.78);
+    color: #fff;
+    font-size: 14px;
+    font-style: normal;
+    line-height: 1.3;
+
+    /* Too big for the narrow crops on a phone; the list shows the ratio */
+    @media (max-width: 575px) {
+      display: none;
+    }
+  }
+}
+
+/* ---------- Film strip ---------- */
+.cp-reel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 100px 0 40px;
+  background: var(--sd-bg);
+
+  .sd-head {
+    margin-bottom: 36px;
+  }
+
+  @media (min-width: 992px) {
+    min-height: 100vh;
+  }
+
+  @media (max-width: 991px) {
+    padding: 40px 0;
+  }
+}
+
+.cp-strip-view {
+  --edge: max(24px, calc((100vw - 1212px) / 2));
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 24px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.is-driven {
+    overflow: visible;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sd-green);
+    outline-offset: -2px;
+  }
+}
+
+.cp-strip {
+  --cell-h: clamp(230px, calc(100vh - 500px), 430px);
+  display: flex;
+  gap: 0;
+  width: max-content;
+  margin: 0;
+  padding: 0 var(--edge);
+  list-style: none;
+
+  > li {
+    flex-shrink: 0;
+    width: calc(var(--cell-h) * 1.5);
+    scroll-snap-align: start;
+
+    @media (max-width: 991px) {
+      width: min(82vw, 520px);
+    }
+  }
+
+  .sd-h3 {
+    margin: 20px 0 6px;
+    padding-right: 28px;
+    font-size: 24px;
+  }
+
+  .sd-text {
+    max-width: 44ch;
+    padding-right: 28px;
+  }
+}
+
+/* A black film frame with a row of holes above and below the picture */
+.cp-cell {
+  margin-right: -1px; /* hides the hairline between frames */
+  padding: 30px 7px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, var(--sd-bg) 9px 23px, transparent 23px 32px) 0 9px / 32px 12px round no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, var(--sd-bg) 9px 23px, transparent 23px 32px) 0 calc(100% - 9px) / 32px 12px round no-repeat,
+    #1d1f22;
+
+  img {
+    height: var(--cell-h);
+    border-radius: 8px;
+
+    @media (max-width: 991px) {
+      height: auto;
+      aspect-ratio: 3 / 2;
+    }
+  }
+}
+
+.cp-strip > li:first-child .cp-cell {
+  border-radius: 14px 0 0 14px;
+}
+
+.cp-strip > li:last-child .cp-cell {
+  border-radius: 0 14px 14px 0;
+}
+
+/* ---------- Process as a clapperboard ---------- */
+.cp-process {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 72px;
+  align-items: center;
+
+  .sd-h2 {
+    margin-bottom: 22px;
+  }
+
+  @media (max-width: 991px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+.cp-slate {
+  --sd-text: #fff;
+
+  overflow: hidden;
+  border: 1px solid var(--sd-line);
+  border-radius: 22px;
+  background: #16181b;
+  color: #fff;
+
+  ol {
+    margin: 0;
+    padding: 6px 36px;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    padding: 24px 0;
+
+    & + li {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    > span {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    b {
+      display: block;
+      font-size: 44px;
+      font-weight: 600;
+      line-height: 1;
+      color: #fff;
+    }
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  @media (max-width: 575px) {
+    ol {
+      padding: 4px 20px;
+    }
+
+    li {
+      grid-template-columns: 72px minmax(0, 1fr);
+    }
+  }
+}
+
+.cp-clap {
+  display: block;
+  height: 46px;
+  background: repeating-linear-gradient(115deg, #f4f4f2 0 46px, #16181b 46px 92px);
+  border-bottom: 4px solid #0b0c0e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-frame-crop,
+  .cp-frame-line {
+    transition: none;
+  }
+}

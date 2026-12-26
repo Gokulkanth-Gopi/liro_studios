@@ -1,21 +1,22 @@
-import port1 from '../../../public/assets/img/project-img/project-gal-14.webp';
-import port2 from '../../../public/assets/img/project-img/project-gal-16.webp';
+import ragaa from '../../../public/assets/img/client-projects/ragaa.webp';
+import shireenGlitz from '../../../public/assets/img/client-projects/shireen-glitz.webp';
 import Image from 'next/image';
+import './branding-gallery.scss';
 
 
 const BrandingServiceGalleryTwo = () => {
     return (
-        <div className="tp-pd-3-gallery-area">
+        <div className="tp-pd-3-gallery-area liro-branding-gallery">
             <div className="container-fluid">
                 <div className="row gx-20">
                     <div className="col-lg-6">
                         <div className="tp-pd-3-gallery-img medium-img mb-20">
-                            <Image data-speed=".8" style={{ width: "100%", height: "auto" }} src={port1} alt="Branding Case Study - Premium Visual Identity" />
+                            <Image data-speed=".8" src={ragaa} alt="Ragaa: logo on a stage with a veena and mridangam" sizes="(max-width: 991px) 96vw, 50vw" />
                         </div>
                     </div>
                     <div className="col-lg-6">
                         <div className="tp-pd-3-gallery-img medium-img mb-20">
-                            <Image data-speed="1.1" style={{ width: "100%", height: "auto" }} src={port2} alt="Branding Case Study - Iconic Market Presence" />
+                            <Image data-speed=".8" src={shireenGlitz} alt="Shireen Glitz: logo on a boutique shopping bag" sizes="(max-width: 991px) 96vw, 50vw" />
                         </div>
                     </div>
                 </div>

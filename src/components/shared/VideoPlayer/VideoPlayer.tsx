@@ -8,11 +8,10 @@ const VideoPlayer = ({ videoUrl, videoTag }: { videoUrl: string, videoTag?: stri
     return (
         <video
             ref={videoRef}
-            autoPlay
             muted
             loop
             playsInline
-            preload="auto"
+            preload="none"
         >
             <source src={videoUrl} type="video/mp4" />
             {videoTag}

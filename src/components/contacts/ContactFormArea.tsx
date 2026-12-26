@@ -61,6 +61,7 @@ const ContactFormArea = () => {
         const body = encodeURIComponent(buildMessage(formData));
         globalThis.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
         setSent(true);
+        globalThis.dispatchEvent(new CustomEvent('liro:lead'));
     };
 
     const whatsappHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(buildMessage(formData))}`;
@@ -90,7 +91,7 @@ const ContactFormArea = () => {
                         <div className="tp-contact-form-heading tp_fade_anim mb-50 liro-text-white">
                             <div className="ar-about-us-4-title-box d-flex align-items-center mb-15">
                                 <span className="tp-section-subtitle pre liro-text-white">Contact Us</span>
-                                <div className="ar-about-us-4-icon">
+                                <div className="ar-about-us-4-icon liro-text-white">
                                     <ArrowTwenty />
                                 </div>
                             </div>

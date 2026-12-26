@@ -1,0 +1,17 @@
+/* Branding page client work */
+.liro-branding-gallery .tp-pd-3-gallery-img {
+  img {
+    width: 100%;
+    height: auto;
+  }
+
+  /* the picture sets the height, so no empty space is left under it */
+  &.is-whole {
+    height: auto;
+  }
+
+  /* one column: let the picture, not a fixed box, set the height */
+  @media (max-width: 991px) {
+    height: auto;
+  }
+}

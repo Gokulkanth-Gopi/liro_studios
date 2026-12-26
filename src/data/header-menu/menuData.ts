@@ -11,7 +11,7 @@ const headerMenuData = [
     active: true,
     hasDropdown: false,
     title: "Services",
-    link: "/service",
+    link: "/services",
   },
 
   {

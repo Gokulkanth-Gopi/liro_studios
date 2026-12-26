@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import serviceBg from "../../../../public/assets/img/misc/bg-wrap-2.png"
+import serviceBg from "../../../../public/assets/img/misc/bg-wrap-2.webp"
 import { ServicesDT } from "@/types/service-d-t";
 import { ArrowSvg } from "@/svg";
 import Image from 'next/image';
@@ -15,7 +15,7 @@ const InnerServiceFourItem = ({ service }: ServicePropsDT) => {
     return (
         <div key={service.id} className="dgm-service-item p-relative tp_fade_anim">
             <div className="dgm-service-bg">
-                <Image src={serviceBg} alt="service-bg" />
+                <Image src={serviceBg} alt="" sizes="(max-width: 1400px) 100vw, 1320px" style={{ objectFit: "cover" }} />
             </div>
             <div className="row align-items-center">
                 <div className="col-lg-5">

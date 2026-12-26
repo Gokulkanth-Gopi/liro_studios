@@ -4,6 +4,7 @@ import Image, { StaticImageData } from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ServicePageData } from '@/data/servicePagesData';
+import ServiceFaq from '@/components/service/ServiceFaq/ServiceFaq';
 import ExploreServices from '@/components/service/ExploreServices/ExploreServices';
 
 /* Sections shared by the individual service page layouts. */
@@ -12,7 +13,7 @@ type Props = { page: ServicePageData };
 
 export const Crumb = ({ page }: Props) => (
     <nav className="sd-crumb" aria-label="Breadcrumb">
-        <Link href="/service">Our Services</Link> / <span>{page.name}</span>
+        <Link href="/services">Our Services</Link> / <span>{page.name}</span>
     </nav>
 );
 
@@ -112,8 +113,13 @@ export const ProcessSection = ({ page, variant = 'columns' }: Props & { variant?
     </section>
 );
 
-/** "Explore more services" — every other service, shared with the custom service pages. */
-export const RelatedServices = ({ page }: Props) => <ExploreServices currentPath={page.path} />;
+/** Questions and answers, then every other service. Shared with the custom service pages. */
+export const RelatedServices = ({ page }: Props) => (
+    <>
+        <ServiceFaq path={page.path} />
+        <ExploreServices currentPath={page.path} />
+    </>
+);
 
 /**
  * Offering card that reveals a photo on hover.
@@ -163,7 +169,7 @@ export const CtaBand = ({ page }: Props) => (
                     <Link className="sd-btn sd-btn-primary" href="/contact">
                         Start a project <ArrowUpRight />
                     </Link>
-                    <Link className="sd-btn sd-btn-ghost" href="/service">
+                    <Link className="sd-btn sd-btn-ghost" href="/services">
                         All services
                     </Link>
                 </div>

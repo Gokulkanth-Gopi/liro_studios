@@ -10,7 +10,7 @@ import serviceNav from '@/data/header-menu/serviceNav';
 import './explore-services.scss';
 
 const ExploreServices = ({ currentPath }: { currentPath: string }) => {
-    const others = serviceNav.filter((s) => s.link !== '/service' && s.link !== currentPath);
+    const others = serviceNav.filter((s) => s.link !== '/services' && s.link !== currentPath);
 
     return (
         <section className="liro-explore" aria-labelledby="liro-explore-title">
@@ -22,7 +22,7 @@ const ExploreServices = ({ currentPath }: { currentPath: string }) => {
                             Everything your brand needs, <span>under one roof</span>
                         </h2>
                     </div>
-                    <Link className="liro-explore-all" href="/service">
+                    <Link className="liro-explore-all" href="/services">
                         View all services <ArrowUpRight aria-hidden="true" />
                     </Link>
                 </div>

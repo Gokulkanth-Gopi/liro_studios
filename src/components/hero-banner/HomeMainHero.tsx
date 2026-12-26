@@ -1,278 +1,217 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import SceneCanvas from '@/components/shared/SceneCanvas/SceneCanvas';
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useTheme } from "next-themes";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import logo from "../../../public/assets/img/logo/logo.png";
-import "./hero-loader.scss";
+import { HERO_READY } from "@/components/shared/Preloader/Preloader";
+import type { HeroScene } from "./studio/heroScene";
+import { STEPS } from "./studio/steps";
+import "./home-hero.scss";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
-/** Scroll length of the 3D story (the hero stays on screen for this long), in viewport heights. */
-const HERO_SCROLL_VH = 5.5;
-const HERO_SRC = "/hero-3d/index.html";
-/** Give up waiting for the scene and reveal the page anyway after this long. */
-const LOADER_TIMEOUT_MS = 15000;
+/** Text for each step after the opening view, in the order of STEPS. */
+const PANELS = [
+    { title: "It starts on set", text: "Product shoots, brand films and reels, lit and directed by our own crew.", href: "/services/photography-videography", link: "Photography and video" },
+    { title: "Every frame in focus", text: "The right lens, light and angle for what your brand has to say.", href: "/services/digital-marketing", link: "Digital marketing" },
+    { title: "The shot, as it lands", text: "High-definition photo and video that tell your story clearly.", href: "/services/content-production", link: "Content production" },
+    { title: "Refined at the desk", text: "Colour grading, motion graphics and sound design on every edit.", href: "/services/motion-graphics", link: "Motion graphics" },
+    { title: "Your brand, ready to grow", text: "Branding, social media, ads and websites from the same team.", href: "/services/branding", link: "Branding" },
+];
 
-export type HeroSceneState = {
-    /** Damped story progress reported by the 3D scene (0 → 1). */
-    progress: number;
-    /** Where the particle logo sits on screen (viewport px), once formed. */
-    rect: { left: number; top: number; width: number; height: number } | null;
-};
+/** Extra scroll distance for the story, in screens. */
+const JOURNEY_SCREENS = 7;
 
 /**
- * Pinned, scroll-driven 3D hero (built from /dist → /public/hero-3d), with an
- * ink-fill logo loading screen in front of it until the scene is ready.
+ * Home hero: a live 3D story told by scrolling. It opens on the whole studio, circles the
+ * camera and dives into its lens, comes out as the photo on the camera's screen, opens that
+ * photo in the edit lab, and ends on the logo. Each step has its own text (see steps.ts).
+ * The scene follows the site theme: daylight in light mode, lamps on in dark mode.
  *
- * Smoothness: the iframe never receives pointer/wheel events
- * (pointer-events: none), so the page scrolls natively through ScrollSmoother.
- * The scene damps progress once more and reports the damped value back, so the
- * header's logo hand-off stays frame-locked to the 3D logo. The scene stops
- * rendering while the hero is off screen, so the rest of the page scrolls freely.
+ * The text never waits for the 3D; Three.js loads afterwards and the room furnishes
+ * itself. Rendering stops while the hero is off screen or the tab is hidden.
+ * With reduced motion the hero is a single still screen.
  */
 const HomeMainHero = () => {
     const heroRef = useRef<HTMLElement>(null);
     const stageRef = useRef<HTMLDivElement>(null);
-    const iframeRef = useRef<HTMLIFrameElement>(null);
-    const loaderRef = useRef<HTMLDivElement>(null);
-    const pctRef = useRef<HTMLSpanElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const sceneRef = useRef<HeroScene | null>(null);
+    const progressRef = useRef(0);
+    const railRef = useRef<HTMLElement>(null);
+    const triggerRef = useRef<ScrollTrigger | null>(null);
+    const [ready, setReady] = useState(false);
+    const [active, setActive] = useState(0);
+    const { resolvedTheme } = useTheme();
 
-    // ---------- Loading screen: the logo fills with ink as the scene loads ----------
     useEffect(() => {
-        const loader = loaderRef.current;
-        const iframe = iframeRef.current;
-        if (!loader || !iframe) return;
+        if (resolvedTheme) sceneRef.current?.setDark(resolvedTheme === "dark");
+    }, [resolvedTheme, ready]);
 
+    useEffect(() => {
+        const hero = heroRef.current;
+        const canvas = canvasRef.current;
+        if (!hero || !canvas) return;
+
+        let scene: HeroScene | null = null;
+        let cancelled = false;
+        let onScreen = true;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const t0 = performance.now();
-        let reported = 0; // real milestones from the scene (0 → 1)
-        let shown = 0; // what the ink shows, eased toward the target
-        let ready = false;
-        let finished = false;
-        let raf = 0;
-        let last = t0;
 
-        const html = document.documentElement;
-        html.classList.add("liro-hero-loading");
+        const sync = () => scene?.setVisible(onScreen && !document.hidden);
+        const resizer = new ResizeObserver(() => scene?.resize());
+        const watcher = new IntersectionObserver(([entry]) => {
+            onScreen = entry?.isIntersecting ?? true;
+            sync();
+        });
+        const onPointer = (e: PointerEvent) => {
+            if (e.pointerType !== "mouse") return;
+            scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+        };
 
-        const finish = () => {
-            if (finished) return;
-            finished = true;
-            cancelAnimationFrame(raf);
-            loader.style.setProperty("--fill", "100%");
-            if (pctRef.current) pctRef.current.textContent = "100";
-            gsap.timeline({
-                delay: reduced ? 0 : 0.35,
-                onComplete: () => {
-                    loader.style.display = "none";
-                },
+        // The 3D scene is heavy: let the text, styles and fonts finish first
+        const load = () => import("./studio/heroScene")
+            .then(async ({ createHeroScene }) => {
+                if (cancelled) return;
+                const dark = document.documentElement.classList.contains("liro-dark");
+                const made = await createHeroScene(canvas, { reducedMotion: reduced, dark });
+                if (cancelled) {
+                    made.dispose();
+                    return;
+                }
+                scene = made;
+                scene.setProgress(progressRef.current);
+                sceneRef.current = scene;
+                sync();
+                resizer.observe(canvas);
+                watcher.observe(hero);
+                setReady(true);
+                window.dispatchEvent(new Event(HERO_READY));
             })
-                .to(loader.querySelector(".liro-loader-mark"), { scale: 1.04, duration: 0.35, ease: "power2.out" })
-                .to(loader, { autoAlpha: 0, duration: reduced ? 0.2 : 0.7, ease: "power2.inOut" }, reduced ? 0 : 0.15)
-                .add(() => {
-                    html.classList.remove("liro-hero-loading");
-                    ScrollSmoother.get()?.paused(false);
-                    iframe.contentWindow?.postMessage({ type: "START_INTRO" }, window.location.origin);
-                }, reduced ? 0 : 0.35);
+            .catch((err) => {
+                // No WebGL: the hero still works as text on its backdrop
+                console.warn("3D hero unavailable", err);
+                window.dispatchEvent(new Event(HERO_READY));
+            });
+        let timer = 0;
+        const soon = () => {
+            timer = window.setTimeout(() => !cancelled && load(), 250);
         };
-
-        const tick = (now: number) => {
-            const dt = Math.min(0.1, (now - last) / 1000);
-            last = now;
-            // Hold scrolling still while the loader is up (the smoother may appear later)
-            ScrollSmoother.get()?.paused(true);
-            // Gentle creep so the ink never stalls, capped below the real milestones
-            const creep = 0.88 * (1 - Math.exp(-(now - t0) / 2600));
-            const target = ready ? 1 : Math.max(reported, Math.min(creep, Math.max(reported, 0.25) + 0.3));
-            shown += (target - shown) * Math.min(1, dt * (ready ? 6 : 2.5));
-            loader.style.setProperty("--fill", `${(shown * 100).toFixed(2)}%`);
-            if (pctRef.current) pctRef.current.textContent = String(Math.round(shown * 100));
-            if (ready && shown > 0.995) {
-                finish();
-                return;
-            }
-            raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-
-        const onMessage = (e: MessageEvent) => {
-            if (e.origin !== window.location.origin || e.source !== iframe.contentWindow) return;
-            const d = e.data;
-            if (d?.type === "LOAD_PROGRESS" && typeof d.progress === "number") reported = Math.max(reported, d.progress);
-            else if (d?.type === "SCENE_READY") {
-                ready = true;
-                // a scene that (re)loads after the loader has gone can start straight away
-                if (finished) iframe.contentWindow?.postMessage({ type: "START_INTRO" }, window.location.origin);
-            }
-        };
-        const onFrameLoad = () => { reported = Math.max(reported, 0.45); };
-        window.addEventListener("message", onMessage);
-        iframe.addEventListener("load", onFrameLoad);
-        const timeout = window.setTimeout(() => { ready = true; }, LOADER_TIMEOUT_MS);
+        if (document.readyState === "complete") soon();
+        else window.addEventListener("load", soon, { once: true });
+        window.addEventListener("pointermove", onPointer, { passive: true });
+        document.addEventListener("visibilitychange", sync);
 
         return () => {
-            cancelAnimationFrame(raf);
-            clearTimeout(timeout);
-            window.removeEventListener("message", onMessage);
-            iframe.removeEventListener("load", onFrameLoad);
-            html.classList.remove("liro-hero-loading");
-            ScrollSmoother.get()?.paused(false);
+            cancelled = true;
+            window.clearTimeout(timer);
+            window.removeEventListener("load", soon);
+            resizer.disconnect();
+            watcher.disconnect();
+            window.removeEventListener("pointermove", onPointer);
+            document.removeEventListener("visibilitychange", sync);
+            scene?.dispose();
+            sceneRef.current = null;
         };
     }, []);
 
-    // ---------- Scroll story ----------
+    // The section is taller than the screen and the stage slides down inside it, so it
+    // appears pinned. (position: sticky does not work inside ScrollSmoother, and a GSAP
+    // pin would move the canvas around in the DOM.)
     useGSAP(() => {
         const hero = heroRef.current;
-        const iframe = iframeRef.current;
-        if (!hero || !iframe) return;
-
-        const post = (msg: Record<string, unknown>) =>
-            iframe.contentWindow?.postMessage(msg, window.location.origin);
-
         const stage = stageRef.current;
-        if (!stage) return;
-
-        // "Pin" without moving anything in the DOM: the section is as tall as the
-        // story, and the screen-sized stage inside it is shifted down by exactly the
-        // distance scrolled, so it stays in view. (A GSAP pin re-parents the element on
-        // every refresh, and re-parenting an iframe makes the browser reload it.)
-        const size = () => {
-            hero.style.height = `${Math.round(window.innerHeight * (1 + HERO_SCROLL_VH))}px`;
-            stage.style.height = `${window.innerHeight}px`;
-        };
-        size();
-        ScrollTrigger.addEventListener("refreshInit", size);
-
-        const trigger = ScrollTrigger.create({
-            trigger: hero,
-            start: "top top",
-            end: "bottom bottom",
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
+        if (!hero || !stage) return;
+        const mm = gsap.matchMedia();
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+            const size = () => {
+                hero.style.height = `${Math.round(stage.offsetHeight + window.innerHeight * JOURNEY_SCREENS)}px`;
+            };
+            size();
+            ScrollTrigger.addEventListener("refreshInit", size);
+            const follow = (self: ScrollTrigger) => {
                 gsap.set(stage, { y: (self.end - self.start) * self.progress, force3D: true });
-                post({ type: "SCROLL_PROGRESS", progress: self.progress });
-            },
-            onRefresh: (self) => {
-                gsap.set(stage, { y: (self.end - self.start) * self.progress, force3D: true });
-                post({ type: "SCROLL_PROGRESS", progress: self.progress });
-            },
-        });
-
-        if (!iframe.getAttribute("src")) iframe.setAttribute("src", HERO_SRC);
-
-        // Only render the 3D scene while any part of the hero is on screen
-        const visibility = ScrollTrigger.create({
-            trigger: hero,
-            start: "top bottom",
-            end: "bottom top",
-            onToggle: (self) => post({ type: "HERO_VISIBLE", visible: self.isActive }),
-        });
-
-        const onMessage = (e: MessageEvent) => {
-            if (e.origin !== window.location.origin || e.source !== iframe.contentWindow) return;
-            const d = e.data;
-            if (d?.type === "SCENE_STATE" && typeof d.progress === "number") {
-                // Convert the rect from iframe space to viewport space.
-                const box = iframe.getBoundingClientRect();
-                const rect = d.rect
-                    ? { left: box.left + d.rect.left, top: box.top + d.rect.top, width: d.rect.width, height: d.rect.height }
-                    : null;
-                window.dispatchEvent(
-                    new CustomEvent<HeroSceneState>("hero-scene-state", { detail: { progress: d.progress, rect } })
-                );
-            } else if (d?.type === "HERO_READY" || d?.type === "SCENE_READY") {
-                post({ type: "SCROLL_PROGRESS", progress: trigger.progress });
-                post({ type: "HERO_VISIBLE", visible: visibility.isActive || trigger.progress < 1 });
-            }
-        };
-
-        // Mouse parallax for the scene (the iframe itself ignores the pointer).
-        let raf = 0;
-        let px = 0;
-        let py = 0;
-        const onPointer = (e: PointerEvent) => {
-            px = (e.clientX / window.innerWidth) * 2 - 1;
-            py = -((e.clientY / window.innerHeight) * 2 - 1);
-            if (!raf) {
-                raf = requestAnimationFrame(() => {
-                    raf = 0;
-                    post({ type: "POINTER", x: px, y: py });
+                progressRef.current = self.progress;
+                sceneRef.current?.setProgress(self.progress);
+                // no text while the camera travels between two steps
+                setActive(STEPS.findIndex((s) => self.progress >= s.from && self.progress <= s.to));
+                railRef.current?.querySelectorAll<HTMLElement>("[data-fill]").forEach((el, i) => {
+                    const a = STEPS[i]?.rest ?? 0;
+                    const b = STEPS[i + 1]?.rest ?? 1;
+                    el.style.transform = `scaleX(${gsap.utils.clamp(0, 1, (self.progress - a) / (b - a || 1))})`;
                 });
-            }
-        };
-
-        // The header asks the scene to fade its particle logo while docking.
-        const onDock = (e: Event) => {
-            post({ type: "LOGO_DOCK", docked: (e as CustomEvent<{ docked: boolean }>).detail.docked });
-        };
-
-        window.addEventListener("message", onMessage);
-        window.addEventListener("pointermove", onPointer, { passive: true });
-        window.addEventListener("hero-logo-dock", onDock);
-        ScrollTrigger.refresh();
-
-        return () => {
-            ScrollTrigger.removeEventListener("refreshInit", size);
-            trigger.kill();
-            visibility.kill();
-            cancelAnimationFrame(raf);
-            window.removeEventListener("message", onMessage);
-            window.removeEventListener("pointermove", onPointer);
-            window.removeEventListener("hero-logo-dock", onDock);
-        };
+            };
+            const trigger = ScrollTrigger.create({
+                trigger: hero,
+                start: "top top",
+                end: () => `+=${hero.offsetHeight - stage.offsetHeight}`,
+                invalidateOnRefresh: true,
+                onUpdate: follow,
+                onRefresh: follow,
+            });
+            triggerRef.current = trigger;
+            ScrollTrigger.refresh();
+            return () => {
+                triggerRef.current = null;
+                ScrollTrigger.removeEventListener("refreshInit", size);
+                trigger.kill();
+                hero.style.height = "";
+                gsap.set(stage, { clearProps: "transform" });
+            };
+        });
     }, { scope: heroRef });
 
+    const goTo = (rest: number) => {
+        const t = triggerRef.current;
+        if (!t) return;
+        const y = t.start + (t.end - t.start) * rest;
+        const smoother = ScrollSmoother.get();
+        if (smoother) smoother.scrollTo(y, true);
+        else window.scrollTo({ top: y, behavior: "smooth" });
+    };
+
+    const panelClass = (i: number) => `liro-hero-copy ${active === i ? "is-active" : ""}`;
+
     return (
-        <section
-            ref={heroRef}
-            className="tp-hero-3d-wrap"
-            aria-label="Liro Studios — from the shoot set to your brand"
-            style={{
-                position: "relative",
-                width: "100%",
-                height: `${(1 + HERO_SCROLL_VH) * 100}vh`,
-                backgroundColor: "#060608",
-                overflow: "hidden",
-                zIndex: 5,
-            }}
-        >
-            <div
-                ref={stageRef}
-                className="tp-hero-3d-stage"
-                style={{ position: "relative", width: "100%", height: "100vh", willChange: "transform" }}
-            >
-                {/* Loading screen: the Liro Studios logo fills with ink */}
-                <div className="liro-loader" ref={loaderRef}>
-                    <output className="visually-hidden">Loading Liro Studios</output>
-                    <div className="liro-loader-mark">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img className="liro-loader-base" src={logo.src} alt="" width={logo.width} height={logo.height} />
-                        <div className="liro-loader-ink" aria-hidden="true">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={logo.src} alt="" width={logo.width} height={logo.height} />
+        <section ref={heroRef} className="liro-hero">
+            <div ref={stageRef} className="liro-hero-stage">
+                <SceneCanvas ref={canvasRef} className={`liro-hero-canvas ${ready ? "is-ready" : ""}`} />
+                <div className={`liro-hero-scrim ${active === 1 || active === 2 ? "is-active" : ""}`} aria-hidden="true" />
+                <div className="container container-1250 liro-hero-inner">
+                    <div className={panelClass(0)}>
+                        <h1 className="liro-hero-title">We help brands grow digitally.</h1>
+                        <p className="liro-hero-text">
+                            Branding, social media, video and web design from one creative team in Salem, Tamil Nadu.
+                        </p>
+                        <div className="liro-hero-actions">
+                            <Link href="/contact" className="liro-hero-btn">Get a free consultation</Link>
+                            <Link href="/services" className="liro-hero-link">See our services</Link>
                         </div>
                     </div>
-                    <p className="liro-loader-pct" aria-hidden="true">
-                        <span ref={pctRef}>0</span>%
-                    </p>
+                    {PANELS.map((p, i) => (
+                        <div key={p.href} className={`${panelClass(i + 1)} liro-hero-stop`}>
+                            <h2 className="liro-hero-title">{p.title}</h2>
+                            <p className="liro-hero-text">{p.text}</p>
+                            <div className="liro-hero-actions">
+                                {i === PANELS.length - 1 && <Link href="/contact" className="liro-hero-btn">Get a free consultation</Link>}
+                                <Link href={p.href} className="liro-hero-link">{p.link}</Link>
+                            </div>
+                        </div>
+                    ))}
+                    <nav ref={railRef} className="liro-hero-rail" aria-label="Story steps">
+                        {STEPS.map((s, i) => (
+                            <button key={s.name} type="button" onClick={() => goTo(s.rest)} aria-current={active === i ? "step" : undefined}>
+                                {i < STEPS.length - 1 && <span className="liro-hero-track"><span data-fill /></span>}
+                                {s.name}
+                            </button>
+                        ))}
+                    </nav>
                 </div>
-                <iframe
-                    ref={iframeRef}
-                    title="Liro Studios 3D Hero Experience"
-                    tabIndex={-1}
-                    style={{
-                        width: "100%",
-                        height: "100%",
-                        border: "none",
-                        display: "block",
-                        backgroundColor: "#060608",
-                        pointerEvents: "none",
-                    }}
-                    allow="accelerometer; autoplay; gyroscope"
-                />
             </div>
         </section>
     );

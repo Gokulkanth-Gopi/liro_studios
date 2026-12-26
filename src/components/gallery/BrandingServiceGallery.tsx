@@ -1,38 +1,34 @@
-
 import Image from 'next/image';
+import './branding-gallery.scss';
 
-// Image import - using real Liro Studios portfolio work
-import port1 from '../../../public/assets/img/project-img/project-gal-01.webp';
-import port2 from '../../../public/assets/img/project-img/project-gal-04.webp';
-import port3 from '../../../public/assets/img/project-img/project-gal-06.webp';
-import port4 from '../../../public/assets/img/project-img/Grid Tumblr Banner.png';
+import hastham from '../../../public/assets/img/client-projects/hastham-naturals.webp';
+import sdDecors from '../../../public/assets/img/client-projects/sd-decors.webp';
+import nurMaa from '../../../public/assets/img/client-projects/nur-maa.webp';
+import vedhusKit from '../../../public/assets/img/client-projects/vedhus-brand-kit.webp';
+
+const work = [
+    { img: hastham, alt: "Hastham Naturals: logo on oil, honey and dry fruit packaging" },
+    { img: sdDecors, alt: "SD Decors & Events: gold monogram on an event backdrop" },
+    { img: nurMaa, alt: "Nur-Maa: lotus logo on a cream jar and soap" },
+];
 
 const BrandingServiceGallery = () => {
-    // Data array
-    const galleryData = [
-        { id: 1, img: port1, col: 'col-lg-4', extraClass: 'small-img mb-20', alt: "Bespoke Branding - Signature Logo Identity" },
-        { id: 2, img: port2, col: 'col-lg-4', extraClass: 'small-img mb-20', alt: "Bespoke Branding - Visual Communication System" },
-        { id: 3, img: port3, col: 'col-lg-4', extraClass: 'small-img mb-20', alt: "Bespoke Branding - Iconic Brand Presence" },
-        { id: 4, img: port4, col: 'col-lg-12', extraClass: 'height mb-20', alt: "Bespoke Branding - Infinite Brand Equity Showcase" },
-    ];
-
     return (
-        <div className="tp-pd-3-gallery-area">
+        <div className="tp-pd-3-gallery-area liro-branding-gallery">
             <div className="container container-1800">
                 <div className="row gx-20">
-                    {galleryData.map((item) => (
-                        <div key={item.id} className={item.col}>
-                            <div className={`tp-pd-3-gallery-img ${item.extraClass}`}>
-                                <Image
-                                    style={{ width: "100%", height: "auto" }}
-                                    src={item.img}
-                                    alt={item.alt}
-                                    data-speed=".8"
-                                    className="w-100"
-                                />
+                    {work.map((item) => (
+                        <div key={item.alt} className="col-lg-4">
+                            <div className="tp-pd-3-gallery-img small-img mb-20">
+                                <Image src={item.img} alt={item.alt} data-speed=".8" sizes="(max-width: 991px) 92vw, 33vw" />
                             </div>
                         </div>
                     ))}
+                    <div className="col-lg-12">
+                        <div className="tp-pd-3-gallery-img is-whole mb-20">
+                            <Image src={vedhusKit} alt="Vedhu's Organic brand kit: bag, gift box, hair oil, soaps, cards and notebook" sizes="92vw" />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

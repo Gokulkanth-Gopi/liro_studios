@@ -58,7 +58,7 @@ const FeedLayout = ({ page }: { page: ServicePageData }) => (
         <section className="sd-section">
             <div className="sd-container">
                 <SectionHead eyebrow="What we optimize" title={<>Built to be <span className="sd-gradient-text">seen</span></>} text={`${page.tagline} Swipe through what's included.`} />
-                <div className="sd-posts" tabIndex={0} aria-label="Services included, scroll horizontally">
+                <div className="sd-posts" tabIndex={0} role="group" aria-label="Services included, scroll horizontally">
                     {page.offerings.map((o, i) => (
                         <article key={o.title} className="sd-post">
                             <div className="sd-post-head">

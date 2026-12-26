@@ -1,0 +1,9 @@
+.liro-themed-img {
+  width: 100%;
+  height: auto;
+}
+
+html.liro-theme-light .liro-themed-img.is-dark,
+html:not(.liro-theme-light) .liro-themed-img.is-light {
+  display: none;
+}

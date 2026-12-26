@@ -1,41 +1,20 @@
-import { projectsData } from '@/data/projectData';
+import { homeProjects } from '@/data/featuredProjects';
 import { ArrowSvg } from '@/svg';
 import Image from 'next/image';
 import Link from 'next/link';
 
-const ProjectItem = () => {
-
-  // Split projects into two columns
-  const leftColumnProjects = projectsData.slice(0, 6).filter((_, index) => index % 2 === 0);
-  const rightColumnProjects = projectsData.slice(0, 6).filter((_, index) => index % 2 !== 0);
-
-  return (
-    <div className="row gx-135">
-      {/* Left Column */}
-      <div className="col-md-6">
-        {leftColumnProjects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-          />
-        ))}
+const ProjectItem = () => (
+  <div className="row gx-135 justify-content-center">
+    {homeProjects.map((project) => (
+      <div key={project.id} className="col-md-6">
+        <ProjectCard project={project} />
       </div>
-
-      {/* Right Column */}
-      <div className="col-md-6">
-        {rightColumnProjects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-          />
-        ))}
-      </div>
-    </div>
-  );
-};
+    ))}
+  </div>
+);
 
 interface ProjectCardProps {
-  project: typeof projectsData[0];
+  project: typeof homeProjects[0];
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
@@ -51,6 +30,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
           <Image
             style={{ width: "100%", height: "auto" }}
             src={project.image}
+            sizes="(max-width: 767px) 100vw, 50vw"
             alt={`${project.title} project image`}
           />
           <div className="tp-project-overlay">

@@ -16,34 +16,22 @@ $font-url: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..
 // Platform
 @font-face {
   font-family: 'Platform';
-  src: url('../../fonts/Platform-Light.eot');
-  src: local('Platform Light'), local('Platform-Light'),
-  url('../../fonts/Platform-Light.eot?#iefix') format('embedded-opentype'),
-  url('../../fonts/Platform-Light.woff2') format('woff2'),
-  url('../../fonts/Platform-Light.woff') format('woff'),
-  url('../../fonts/Platform-Light.ttf') format('truetype');
+  src: url('../../fonts/Platform-Light.woff2') format('woff2');
+  font-display: swap;
   font-weight: 300;
   font-style: normal;
 }
 @font-face {
   font-family: 'Platform';
-  src: url('../../fonts/Platform-Regular.eot');
-  src: local('Platform Regular'), local('Platform-Regular'),
-  url('../../fonts/Platform-Regular.eot?#iefix') format('embedded-opentype'),
-  url('../../fonts/Platform-Regular.woff2') format('woff2'),
-  url('../../fonts/Platform-Regular.woff') format('woff'),
-  url('../../fonts/Platform-Regular.ttf') format('truetype');
+  src: url('../../fonts/Platform-Regular.woff2') format('woff2');
+  font-display: swap;
   font-weight: normal;
   font-style: normal;
 }
 @font-face {
   font-family: 'Platform';
-  src: url('../../fonts/Platform-Medium.eot');
-  src: local('Platform Medium'), local('Platform-Medium'),
-  url('../../fonts/Platform-Medium.eot?#iefix') format('embedded-opentype'),
-  url('../../fonts/Platform-Medium.woff2') format('woff2'),
-  url('../../fonts/Platform-Medium.woff') format('woff'),
-  url('../../fonts/Platform-Medium.ttf') format('truetype');
+  src: url('../../fonts/Platform-Medium.woff2') format('woff2');
+  font-display: swap;
   font-weight: 500;
   font-style: normal;
 }
@@ -51,31 +39,26 @@ $font-url: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..
 // MangoGrotesque
 @font-face {
     font-family: 'MangoGrotesque';
-    src: url('../../fonts/MangoGrotesque-Bold.woff') format('woff'),
-         url('../../fonts/MangoGrotesque-Bold.woff2') format('woff2'),
-         url('../../fonts/MangoGrotesque-Bold.ttf') format('truetype');
+    src: url('../../fonts/MangoGrotesque-Bold.woff2') format('woff2');
+    font-display: swap;
     font-style: normal;
     font-weight: bold;
     text-rendering: optimizeLegibility;
 } 
 
-
 @font-face {
     font-family: 'MangoGrotesqueLight';
-    src: url('../../fonts/MangoGrotesque-Light.woff') format('woff'),
-         url('../../fonts/MangoGrotesque-Light.woff2') format('woff2'),
-         url('../../fonts/MangoGrotesque-Light.ttf') format('truetype');
+    src: url('../../fonts/MangoGrotesque-Light.woff2') format('woff2');
+    font-display: swap;
     font-weight: normal;
     font-style: normal;
     text-rendering: optimizeLegibility;
 } 
 
-
 @font-face {
     font-family: 'MangoGrotesqueMed';
-    src: url('../../fonts/MangoGrotesque-Medium.woff') format('woff'),
-         url('../../fonts/MangoGrotesque-Medium.woff2') format('woff2'),
-         url('../../fonts/MangoGrotesque-Medium.ttf') format('truetype');
+    src: url('../../fonts/MangoGrotesque-Medium.woff2') format('woff2');
+    font-display: swap;
     font-style: normal;
     font-weight: normal;
     text-rendering: optimizeLegibility;
@@ -83,9 +66,8 @@ $font-url: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..
 
 @font-face {
     font-family: 'MangoGrotesqueSemBd';
-    src: url('../../fonts/MangoGrotesque-SemiBold.woff') format('woff'),
-         url('../../fonts/MangoGrotesque-SemiBold.woff2') format('woff2'),
-         url('../../fonts/MangoGrotesque-SemiBold.ttf') format('truetype');
+    src: url('../../fonts/MangoGrotesque-SemiBold.woff2') format('woff2');
+    font-display: swap;
     font-style: normal;
     font-weight: normal;
     text-rendering: optimizeLegibility;
@@ -93,9 +75,8 @@ $font-url: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..
 
 @font-face {
     font-family: 'MangoGrotesque';
-    src: url('../../fonts/MangoGrotesque-Regular.woff') format('woff'),
-         url('../../fonts/MangoGrotesque-Regular.woff2') format('woff2'), 
-         url('../../fonts/MangoGrotesque-Regular.ttf') format('truetype');
+    src: url('../../fonts/MangoGrotesque-Regular.woff2') format('woff2');
+    font-display: swap;
     font-style: normal;
     font-weight: normal;
     text-rendering: optimizeLegibility;
@@ -103,9 +84,8 @@ $font-url: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..
 
 @font-face {
     font-family: 'MangoGrotesqueThin';
-    src: url('../../fonts/MangoGrotesque-Thin.woff') format('woff'),
-         url('../../fonts/MangoGrotesque-Thin.woff2') format('woff2'),
-         url('../../fonts/MangoGrotesque-Thin.ttf') format('truetype');
+    src: url('../../fonts/MangoGrotesque-Thin.woff2') format('woff2');
+    font-display: swap;
     font-style: normal;
     font-weight: normal;
     text-rendering: optimizeLegibility;
@@ -113,6 +93,7 @@ $font-url: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..
 @font-face {
     font-family: 'dirtyline-36daysoftype-2022';
     src: url('../../fonts/dirtyline-36daysoftype-2022.otf');
+    font-display: swap;
     font-style: normal;
     font-weight: normal;
     text-rendering: optimizeLegibility;
@@ -121,50 +102,39 @@ $font-url: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..
 // ClashDisplay-Light
   @font-face {
     font-family: 'ClashDisplay-Light';
-    src: url('../../fonts/ClashDisplay-Light.woff2') format('woff2'),
-    url('../../fonts/ClashDisplay-Light.woff') format('woff'),
-    url('../../fonts/ClashDisplay-Light.ttf') format('truetype');
+    src: url('../../fonts/ClashDisplay-Light.woff2') format('woff2');
     font-weight: 300;
     font-display: swap;
     font-style: normal;
   }
   @font-face {
     font-family: 'ClashDisplay-Regular';
-    src: url('../../fonts/ClashDisplay-Regular.woff2') format('woff2'),
-    url('../../fonts/ClashDisplay-Regular.woff') format('woff'),
-    url('../../fonts/ClashDisplay-Regular.ttf') format('truetype');
+    src: url('../../fonts/ClashDisplay-Regular.woff2') format('woff2');
     font-weight: 400;
     font-display: swap;
     font-style: normal;
   }
   @font-face {
     font-family: 'ClashDisplay-Medium';
-    src: url('../../fonts/ClashDisplay-Medium.woff2') format('woff2'),
-    url('../../fonts/ClashDisplay-Medium.woff') format('woff'),
-    url('../../fonts/ClashDisplay-Medium.ttf') format('truetype');
+    src: url('../../fonts/ClashDisplay-Medium.woff2') format('woff2');
     font-weight: 500;
     font-display: swap;
     font-style: normal;
   }
   @font-face {
     font-family: 'ClashDisplay-Semibold';
-    src: url('../../fonts/ClashDisplay-Semibold.woff2') format('woff2'),
-    url('../../fonts/ClashDisplay-Semibold.woff') format('woff'),
-    url('../../fonts/ClashDisplay-Semibold.ttf') format('truetype');
+    src: url('../../fonts/ClashDisplay-Semibold.woff2') format('woff2');
     font-weight: 600;
     font-display: swap;
     font-style: normal;
   }
   @font-face {
     font-family: 'ClashDisplay-Bold';
-    src: url('../../fonts/ClashDisplay-Bold.woff2') format('woff2'),
-    url('../../fonts/ClashDisplay-Bold.woff') format('woff'),
-    url('../../fonts/ClashDisplay-Bold.ttf') format('truetype');
+    src: url('../../fonts/ClashDisplay-Bold.woff2') format('woff2');
     font-weight: 700;
     font-display: swap;
     font-style: normal;
   }
-
 
 
 // font family
@@ -199,7 +169,6 @@ $font-family: (
     )
 );
 
-
 // font size
 $font-size: (
     'fz': (
@@ -207,5 +176,4 @@ $font-size: (
         'p': 16px,
     )
 );
-
 
