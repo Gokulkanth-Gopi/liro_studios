@@ -1,16 +1,20 @@
-import { projectsData } from '@/data/projectData';
+import { featuredProjects } from '@/data/featuredProjects';
 import { ArrowSvg } from '@/svg';
 import Image from 'next/image';
 import Link from 'next/link';
 
 const ProjectItem = () => {
 
-  // Split projects into two columns
-  const leftColumnProjects = projectsData.slice(0, 6).filter((_, index) => index % 2 === 0);
-  const rightColumnProjects = projectsData.slice(0, 6).filter((_, index) => index % 2 !== 0);
+  // Split projects into two columns. With an odd count the last project gets
+  // its own centred row, so neither column ends in an empty gap.
+  const pairedCount = featuredProjects.length - (featuredProjects.length % 2);
+  const pairedProjects = featuredProjects.slice(0, pairedCount);
+  const lastProject = featuredProjects[pairedCount];
+  const leftColumnProjects = pairedProjects.filter((_, index) => index % 2 === 0);
+  const rightColumnProjects = pairedProjects.filter((_, index) => index % 2 !== 0);
 
   return (
-    <div className="row gx-135">
+    <div className="row gx-135 justify-content-center">
       {/* Left Column */}
       <div className="col-md-6">
         {leftColumnProjects.map((project) => (
@@ -30,12 +34,18 @@ const ProjectItem = () => {
           />
         ))}
       </div>
+
+      {lastProject && (
+        <div className="col-md-6">
+          <ProjectCard project={lastProject} />
+        </div>
+      )}
     </div>
   );
 };
 
 interface ProjectCardProps {
-  project: typeof projectsData[0];
+  project: typeof featuredProjects[0];
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
@@ -51,6 +61,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
           <Image
             style={{ width: "100%", height: "auto" }}
             src={project.image}
+            sizes="(max-width: 767px) 100vw, 50vw"
             alt={`${project.title} project image`}
           />
           <div className="tp-project-overlay">

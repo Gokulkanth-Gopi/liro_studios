@@ -2,39 +2,49 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import videoImgOne from "../../../public/assets/img/video/Photography.webp";
+import videoImgOneDark from "../../../public/assets/img/video/Photography-dark.webp";
 import videoImgTwo from "../../../public/assets/img/video/Branding.webp";
+import videoImgTwoDark from "../../../public/assets/img/video/Branding-dark.webp";
 import videoImgThree from "../../../public/assets/img/video/MotionGraphics.webp";
+import videoImgThreeDark from "../../../public/assets/img/video/MotionGraphics-dark.webp";
 import videoImgFour from "../../../public/assets/img/video/Ad.webp";
+import videoImgFourDark from "../../../public/assets/img/video/Ad-dark.webp";
 import videoImgFive from "../../../public/assets/img/video/Editing.webp";
+import videoImgFiveDark from "../../../public/assets/img/video/Editing-dark.webp";
 import VideoPlayer from '../shared/VideoPlayer/VideoPlayer';
-import Image from 'next/image';
+import ThemedImage from '../shared/ThemedImage/ThemedImage';
  
 
 // Image imports with descriptive names
 const VIDEO_IMAGES = [
   {
     image: videoImgOne,
-    alt: "Creative Agency Video Production",
+    dark: videoImgOneDark,
+    alt: "Photo and video studio with a cinema camera, lights and an editing desk",
     className: "d-none d-xl-block"
   },
   {
     image: videoImgTwo,
-    alt: "Digital Marketing Strategy Session",
+    dark: videoImgTwoDark,
+    alt: "Liro Studios brand stationery, packaging and logo",
     className: "d-none d-xl-block mb-25"
   },
   {
     image: videoImgThree,
-    alt: "Web Design and Development Team",
+    dark: videoImgThreeDark,
+    alt: "Motion graphics desk with animated video panels",
     className: "d-none d-xl-block mb-25"
   },
   {
     image: videoImgFour,
-    alt: "Brand Identity Design Process",
+    dark: videoImgFourDark,
+    alt: "Model of an ad campaign: ads, target, funnel and rising results",
     className: "d-none d-xl-block"
   },
   {
     image: videoImgFive,
-    alt: "Social Media Campaign Analytics",
+    dark: videoImgFiveDark,
+    alt: "Video editing and colour grading on two monitors",
     className: "d-none d-xl-block"
   }
 ] as const;
@@ -44,6 +54,8 @@ const THEME_VIDEOS = {
   dark: "/assets/videos/lirologo-hd.mp4",
   light: "/assets/videos/liro-hd.mp4",
 } as const;
+
+const IMAGE_SIZES = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw";
 
 const HomeMainVideo = () => {
   const firstImage = VIDEO_IMAGES[0];
@@ -60,7 +72,7 @@ const HomeMainVideo = () => {
         <div className="tp-video-thumb-wrap">
           {/* First image (hidden on mobile) */}
           <div className={`tp-video-thumb ${firstImage.className}`}>
-            <Image style={{width:"100%", height:"auto"}} src={firstImage.image} alt={firstImage.alt} loading="lazy" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+            <ThemedImage image={firstImage} sizes={IMAGE_SIZES} />
           </div>
 
           {/* Main video player (always visible) */}
@@ -75,7 +87,7 @@ const HomeMainVideo = () => {
           {/* Remaining images */}
           {VIDEO_IMAGES.slice(1).map((img) => (
             <div key={img.alt} className={`tp-video-thumb ${img.className}`}>
-              <Image style={{ width: "100%", height: "auto" }} src={img.image} alt={img.alt} loading="lazy" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
+              <ThemedImage image={img} sizes={IMAGE_SIZES} />
             </div>
           ))}
         </div>

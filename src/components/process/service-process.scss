@@ -1,0 +1,73 @@
+/* Steps light up in turn while scrolling: circle first, then the line to the next one. */
+.tp-service-4-process-list {
+  span {
+    transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease;
+  }
+
+  &:not(:last-child) span::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 10px);
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 50px;
+    background: #6cc24a;
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.6s ease 0.25s;
+  }
+
+  &.is-reached span {
+    border-color: #3f5493 !important;
+    background-color: #3f5493;
+    color: #fff !important;
+  }
+
+  &.is-reached:not(:last-child) span::after {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 767px) {
+  .tp-service-4-process-list:not(:last-child) span::after {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-service-4-process-list span,
+  .tp-service-4-process-list span::after {
+    transition: none !important;
+  }
+}
+
+/* The 3D story, drawn over the still picture once it is ready. */
+.liro-process-stage {
+  position: relative;
+
+  img,
+  canvas {
+    transition: opacity 0.6s ease;
+  }
+
+  canvas {
+    /* what passes the edge fades out instead of being cut */
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent);
+    mask-composite: intersect;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  &.is-live {
+    img {
+      opacity: 0;
+    }
+
+    canvas {
+      opacity: 1;
+    }
+  }
+}
