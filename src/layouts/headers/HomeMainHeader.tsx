@@ -26,7 +26,7 @@ const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: st
                     alignItems: 'center',
                 }}
             >
-                <div className={`container ${containerCls}`} style={{ width: '100%' }}>
+                <div className={`container ${containerCls}`}>
                     <div className="row align-items-center" style={{ height: '100%' }}>
                         <div className="col-xl-2 col-lg-6 col-6" style={{ display: 'flex', alignItems: 'center' }}>
                             <div

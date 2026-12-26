@@ -237,6 +237,17 @@ html.liro-theme-light .liro-hero {
   outline-offset: 4px;
 }
 
+/* Laptops: keep the copy clear of the room beside it */
+@media (min-width: 992px) and (max-width: 1599px) {
+  .liro-hero-copy {
+    width: 34%;
+  }
+
+  .liro-hero .liro-hero-title {
+    font-size: 4.4vw;
+  }
+}
+
 @media (max-width: 991px) {
   .liro-hero-stage {
     min-height: 700px;
@@ -255,6 +266,7 @@ html.liro-theme-light .liro-hero {
     width: calc(100% - 84px);
 
     button {
+      flex: 1 1 auto;
       font-size: 12px;
     }
   }

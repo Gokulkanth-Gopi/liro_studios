@@ -192,7 +192,7 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
         const w = canvas.clientWidth;
         const aspect = camera.aspect;
         const wide = w >= 992;
-        const area = wide ? { x0: 0.42, x1: 0.98, y0: 0.13, y1: 0.95 } : { x0: 0.03, x1: 0.97, y0: 0.42, y1: 0.89 };
+        const area = wide ? { x0: 0.42, x1: 0.95, y0: 0.13, y1: 0.95 } : { x0: 0.03, x1: 0.97, y0: 0.42, y1: 0.89 };
 
         // Opening view: fit the room's silhouette
         const { w: rw, d: rd, h: rh } = ROOM;
