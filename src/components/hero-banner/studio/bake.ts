@@ -1,0 +1,191 @@
+import * as THREE from "three";
+import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
+
+const WIDTH = 1024;
+
+type Batch = { positions: Float32Array; normals: Float32Array; colors: Float32Array; index: Uint32Array; count: number };
+
+/** Gather every solid mesh below `roots` in world space, and number its vertices for the bake. */
+const collect = (roots: THREE.Object3D[], firstId: number, room: number): Batch => {
+    roots.forEach((r) => r.updateWorldMatrix(true, true));
+    const parts: { mesh: THREE.Mesh; color: THREE.Color }[] = [];
+    let vertices = 0;
+    let indices = 0;
+    const take = (o: THREE.Object3D) => {
+        const m = o as THREE.Mesh;
+        const mat = m.material as THREE.MeshStandardMaterial;
+        if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || !mat.isMeshStandardMaterial || mat.transparent) return;
+        const g = m.geometry;
+        const count = g.getAttribute("position").count;
+        if (!g.getAttribute("normal") || vertices + count > room) return;
+        vertices += count;
+        indices += g.index ? g.index.count : count;
+        parts.push({ mesh: m, color: mat.color.clone().multiplyScalar(mat.map ? 0.65 : 0.9) });
+    };
+    roots.forEach((r) => r.traverse(take));
+    const batch: Batch = {
+        positions: new Float32Array(vertices * 3),
+        normals: new Float32Array(vertices * 3),
+        colors: new Float32Array(vertices * 3),
+        index: new Uint32Array(indices),
+        count: vertices,
+    };
+    const v = new THREE.Vector3();
+    const turn = new THREE.Matrix3();
+    let at = 0;
+    let ix = 0;
+    parts.forEach(({ mesh, color }) => {
+        // geometry used twice needs its own numbers each time
+        if (mesh.geometry.getAttribute("bakeId")) mesh.geometry = mesh.geometry.clone();
+        const g = mesh.geometry;
+        const p = g.getAttribute("position");
+        const n = g.getAttribute("normal");
+        const ids = new Float32Array(p.count);
+        turn.getNormalMatrix(mesh.matrixWorld);
+        for (let i = 0; i < p.count; i++) {
+            v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).toArray(batch.positions, (at + i) * 3);
+            v.fromBufferAttribute(n, i).applyMatrix3(turn).normalize().toArray(batch.normals, (at + i) * 3);
+            color.toArray(batch.colors, (at + i) * 3);
+            ids[i] = firstId + at + i;
+        }
+        g.setAttribute("bakeId", new THREE.BufferAttribute(ids, 1));
+        if (g.index) for (let i = 0; i < g.index.count; i++) batch.index[ix++] = at + g.index.getX(i);
+        else for (let i = 0; i < p.count; i++) batch.index[ix++] = at + i;
+        at += p.count;
+    });
+    return batch;
+};
+
+/**
+ * Works out, for every vertex of a still scene, how much of the sky it sees and what colour
+ * the surfaces around it throw back: the soft darkening in corners and under furniture, and
+ * the tint a blue wall gives the floor beside it.
+ *
+ * The scene is drawn from many directions all around it; each drawing tells which vertices
+ * are open to that direction and, for the rest, the colour of what is in the way.
+ */
+export const createBaker = (renderer: THREE.WebGLRenderer, small: boolean) => {
+    const height = 1024;
+    const result = new THREE.WebGLRenderTarget(WIDTH, height, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+    // number 0 means "not baked"
+    let used = WIDTH;
+
+    const bake = (roots: THREE.Object3D[], directions: number) => {
+        const batch = collect(roots, used, WIDTH * height - used);
+        if (!batch.count) return;
+        const rows = Math.ceil(batch.count / WIDTH);
+        const firstRow = used / WIDTH;
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(batch.positions, 3));
+        geometry.setAttribute("color", new THREE.BufferAttribute(batch.colors, 3));
+        geometry.setIndex(new THREE.BufferAttribute(batch.index, 1));
+        geometry.computeBoundingSphere();
+        const { center, radius } = geometry.boundingSphere!;
+
+        const lookup = (from: Float32Array) => {
+            const data = new Float32Array(WIDTH * rows * 4);
+            for (let i = 0; i < batch.count; i++) for (let k = 0; k < 3; k++) data[i * 4 + k] = from[i * 3 + k]!;
+            const t = new THREE.DataTexture(data, WIDTH, rows, THREE.RGBAFormat, THREE.FloatType);
+            t.needsUpdate = true;
+            return t;
+        };
+        const positions = lookup(batch.positions);
+        const normals = lookup(batch.normals);
+
+        const size = small ? 512 : 1024;
+        const seen = new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+        const eye = new THREE.OrthographicCamera(-radius, radius, radius, -radius, 0, radius * 2);
+        const scene = new THREE.Scene();
+        const flat = new THREE.ShaderMaterial({
+            side: THREE.DoubleSide,
+            blending: THREE.NoBlending,
+            vertexShader: "attribute vec3 color; varying vec3 c; void main() { c = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+            fragmentShader: "varying vec3 c; void main() { gl_FragColor = vec4(c, gl_FragCoord.z); }",
+        });
+        const solid = new THREE.Mesh(geometry, flat);
+        solid.frustumCulled = false;
+        scene.add(solid);
+
+        const view = new THREE.Matrix4();
+        const towards = new THREE.Vector3();
+        const gather = new FullScreenQuad(
+            new THREE.ShaderMaterial({
+                uniforms: {
+                    positions: { value: positions },
+                    normals: { value: normals },
+                    seen: { value: seen.texture },
+                    view: { value: view },
+                    towards: { value: towards },
+                    firstRow: { value: firstRow },
+                    share: { value: 4 / directions },
+                    slack: { value: radius * 0.0022 },
+                    range: { value: radius * 2 },
+                },
+                vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+                fragmentShader: /* glsl */ `
+                    precision highp float;
+                    precision highp sampler2D;
+                    uniform sampler2D positions, normals, seen;
+                    uniform mat4 view;
+                    uniform vec3 towards;
+                    uniform float firstRow, share, slack, range;
+                    void main() {
+                        ivec2 at = ivec2(gl_FragCoord.xy) - ivec2(0, int(firstRow));
+                        vec3 n = texelFetch(normals, at, 0).xyz;
+                        float facing = dot(n, towards);
+                        if (facing <= 0.0) discard;
+                        vec3 p = texelFetch(positions, at, 0).xyz + (n * 2.0 + towards) * slack;
+                        vec3 s = (view * vec4(p, 1.0)).xyz * 0.5 + 0.5;
+                        vec4 hit = texture2D(seen, s.xy);
+                        bool open = hit.a <= 0.0 || hit.a >= s.z - slack / range;
+                        // light comes mostly from above, a little from the open sides
+                        float sky = mix(0.3, 1.12, smoothstep(-0.25, 0.7, towards.y));
+                        gl_FragColor = (open ? vec4(0.0, 0.0, 0.0, sky) : vec4(hit.rgb, 0.0)) * facing * share;
+                    }`,
+                blending: THREE.CustomBlending,
+                blendSrc: THREE.OneFactor,
+                blendDst: THREE.OneFactor,
+                transparent: true,
+                depthTest: false,
+                depthWrite: false,
+            })
+        );
+
+        const { autoClear } = renderer;
+        const clearColor = renderer.getClearColor(new THREE.Color());
+        const clearAlpha = renderer.getClearAlpha();
+        renderer.autoClear = false;
+        renderer.setClearColor(0x000000, 0);
+        result.viewport.set(0, firstRow, WIDTH, rows);
+        result.scissor.set(0, firstRow, WIDTH, rows);
+        result.scissorTest = true;
+        renderer.setRenderTarget(result);
+        renderer.clear();
+        for (let i = 0; i < directions; i++) {
+            // evenly spread over the sphere
+            const y = 1 - ((i + 0.5) / directions) * 2;
+            const r = Math.sqrt(1 - y * y);
+            const a = i * 2.399963;
+            towards.set(Math.cos(a) * r, y, Math.sin(a) * r);
+            eye.position.copy(center).addScaledVector(towards, radius);
+            eye.up.set(Math.sin(a * 3), 0.3, Math.cos(a * 3)).normalize();
+            eye.lookAt(center);
+            eye.updateMatrixWorld(true);
+            view.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
+            renderer.setRenderTarget(seen);
+            renderer.clear();
+            renderer.render(scene, eye);
+            renderer.setRenderTarget(result);
+            gather.render(renderer);
+        }
+        renderer.setRenderTarget(null);
+        renderer.autoClear = autoClear;
+        renderer.setClearColor(clearColor, clearAlpha);
+        used += rows * WIDTH;
+
+        [geometry, flat, positions, normals, seen, gather, gather.material].forEach((d) => d.dispose());
+    };
+
+    return { texture: result.texture, bake, dispose: () => result.dispose() };
+};

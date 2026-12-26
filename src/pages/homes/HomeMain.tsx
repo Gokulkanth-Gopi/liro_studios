@@ -1,10 +1,11 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
-import { animationParagraph, buttonBounceAnimation, charAnimation, fadeAnimation, funfactPanelAnimation, panelAnimation, servicePanelAnimation, textInvertAnim1, videoAnimation } from '@/hooks/useGsapAnimation';
+import { animationParagraph, buttonBounceAnimation, charAnimation, fadeAnimation, funfactPanelAnimation, panelAnimation, textInvertAnim1, videoAnimation } from '@/hooks/useGsapAnimation';
 import { bounceAnimation, textBounceAnimation } from '@/utils/titleAnimation';
 import { useCursorAndBackground } from '@/hooks/useCursorAndBackground';
 import HomeMainProject from '@/components/project/HomeMainProject';
 import HomeMainVideo from '@/components/video-area/HomeMainVideo';
+import HomeMainService from '@/components/service/HomeMainService';
 import HomeMainHero from '@/components/hero-banner/HomeMainHero';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import HomeMainHeader from '@/layouts/headers/HomeMainHeader';
@@ -15,10 +16,6 @@ import dynamic from 'next/dynamic';
 // Lazy load DesignStudioBrand component
 const DesignStudioBrand = dynamic(() => import('@/components/banner/Clients'), {
     loading: () => <div style={{ height: '300px' }} />,
-});
-const HomeMainService = dynamic(() => import('@/components/service/HomeMainService'), {
-    ssr: false,
-    loading: () => <div style={{ height: '1200px' }} />,
 });
 // Lazy load GlobalMap component
 const GlobalMap = dynamic(() => import('@/components/map/GlobalMap'), {
@@ -50,7 +47,6 @@ const HomeMain = () => {
         const loadAnimations = () => {
             funfactPanelAnimation();
             buttonBounceAnimation();
-            servicePanelAnimation();
             textBounceAnimation();
             animationParagraph();
             bounceAnimation();
@@ -82,14 +78,12 @@ const HomeMain = () => {
                 <div id="smooth-content">
                     {/* Main Content Sections */}
                     <main>
-                        {/* GSAP pins the hero and video sections by wrapping them in a
-                            "pin-spacer" element. The stable wrappers keep those moves out of
-                            React's way: lazily loaded neighbours (e.g. the services list on a
-                            slow connection) are inserted next to the wrapper, which React owns. */}
-                        <div className="liro-pin-host">
-                            <HomeMainHero />
-                        </div>
+                        <HomeMainHero />
                         <HomeMainService />
+                        {/* GSAP pins the video and project sections by wrapping them in a
+                            "pin-spacer" element. The stable wrappers keep those moves out of
+                            React's way: lazily loaded neighbours (e.g. the client logos on a
+                            slow connection) are inserted next to the wrapper, which React owns. */}
                         <div className="liro-pin-host">
                             <HomeMainVideo />
                         </div>

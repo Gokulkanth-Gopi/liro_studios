@@ -1,0 +1,68 @@
+/* Shows the theme you would switch to: a sun in dark, a moon in light */
+.liro-theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: 14px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(255 255 255 / 8%);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: rgb(255 255 255 / 18%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #58c83f;
+    outline-offset: 3px;
+  }
+
+  svg {
+    grid-area: 1 / 1;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .liro-theme-toggle-moon {
+    display: none;
+  }
+}
+
+html.liro-theme-light .liro-theme-toggle {
+  border-color: rgb(27 33 66 / 22%);
+  color: #1b2142;
+  background: rgb(27 33 66 / 5%);
+
+  &:hover {
+    background: rgb(27 33 66 / 12%);
+  }
+
+  .liro-theme-toggle-sun {
+    display: none;
+  }
+
+  .liro-theme-toggle-moon {
+    display: block;
+  }
+}
+
+@media (max-width: 767px) {
+  .liro-theme-toggle {
+    margin-right: 0;
+  }
+}
+
+/* Keep the consultation button on one line beside the theme button */
+.tp-header-right .tp-btn-black-text {
+  white-space: nowrap;
+}
