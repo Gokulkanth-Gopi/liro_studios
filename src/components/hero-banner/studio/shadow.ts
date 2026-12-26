@@ -5,8 +5,9 @@ import * as THREE from "three";
  * further the shadow falls. Two steps per pixel: look for what blocks the light and how far
  * away it is, then blur by that distance. Here `shadow.radius` is the width of the sun:
  * penumbra (share of the shadow map) per unit of depth difference.
+ * `steep`: allowance for faces the light only grazes; too little shows as specks.
  */
-export const softShadow = (small: boolean) => {
+export const softShadow = (small: boolean, steep = 0.3) => {
     const source = THREE.ShaderChunk.shadowmap_pars_fragment;
     const from = source.indexOf("#if defined( SHADOWMAP_TYPE_PCF )");
     const to = source.indexOf("#elif defined( SHADOWMAP_TYPE_PCF_SOFT )");
@@ -18,7 +19,7 @@ export const softShadow = (small: boolean) => {
             for (int i = 0; i < SEEK; i++) {
                 float r = sqrt((float(i) + 0.5) / float(SEEK)), a = float(i) * 2.39996 + turn;
                 float d = unpackRGBAToDepth(texture2D(shadowMap, shadowCoord.xy + vec2(cos(a), sin(a)) * r * reachUv));
-                if (d < shadowCoord.z - r * reachUv * 0.3) { blockers += d; found += 1.0; }
+                if (d < shadowCoord.z - r * reachUv * STEEP) { blockers += d; found += 1.0; }
             }
             if (found > float(SEEK) - 0.5) {
                 shadow = 0.0; // deep in shadow: nothing left to blur
@@ -27,12 +28,12 @@ export const softShadow = (small: boolean) => {
                 shadow = 0.0;
                 for (int i = 0; i < TAPS; i++) {
                     float r = sqrt((float(i) + 0.5) / float(TAPS)), a = float(i) * 2.39996 + turn;
-                    shadow += texture2DCompare(shadowMap, shadowCoord.xy + vec2(cos(a), sin(a)) * r * blur, shadowCoord.z - r * blur * 0.3);
+                    shadow += texture2DCompare(shadowMap, shadowCoord.xy + vec2(cos(a), sin(a)) * r * blur, shadowCoord.z - r * blur * STEEP);
                 }
                 shadow /= float(TAPS);
             }
         `;
-    return `#define SEEK ${small ? 8 : 12}\n#define TAPS ${small ? 14 : 24}\n${source.slice(0, from)}${body}${source.slice(to)}`;
+    return `#define STEEP ${steep.toFixed(2)}\n#define SEEK ${small ? 8 : 12}\n#define TAPS ${small ? 14 : 24}\n${source.slice(0, from)}${body}${source.slice(to)}`;
 };
 
 /** Skip a lamp, and its shadow, where it is out of reach or the surface faces away from it. */

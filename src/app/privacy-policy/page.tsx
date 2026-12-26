@@ -1,15 +1,16 @@
-import { Metadata } from 'next';
 import LegalPageMain from '@/components/legal/LegalPageMain';
+import JsonLd from '@/components/seo/JsonLd';
+import { pageGraph } from '@/components/seo/structuredData';
+import { pageMetadata } from '@/config/seo';
 import { privacyPolicy } from '@/data/legalPages';
-import { ogImage } from '@/config/site';
 
-export const metadata: Metadata = {
-    title: 'Privacy Policy - Liro Studios',
-    description: privacyPolicy.description,
-    alternates: { canonical: '/privacy-policy' },
-    openGraph: { images: [ogImage], siteName: 'Liro Studios', type: 'website', url: '/privacy-policy', title: 'Privacy Policy - Liro Studios', description: privacyPolicy.description },
-};
+export const metadata = pageMetadata('/privacy-policy');
 
 export default function Page() {
-    return <LegalPageMain page={privacyPolicy} />;
+    return (
+        <>
+            <JsonLd data={pageGraph('/privacy-policy')} />
+            <LegalPageMain page={privacyPolicy} />
+        </>
+    );
 }

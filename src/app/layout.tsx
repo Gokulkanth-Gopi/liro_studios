@@ -1,9 +1,11 @@
-import { Playfair_Display, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { VideoProvider } from "@/provider/VideoProvider";
 import AppProvider from "@/provider/AppProvider";
 import Wrapper from "@/layouts/wrapper";
-import type { Metadata } from "next";
-import "swiper/css/bundle";
+import type { Metadata, Viewport } from "next";
+import "swiper/css";
+import "swiper/css/free-mode";
+import "swiper/css/pagination";
 import "./globals.scss";
 import "./theme-light.generated.css";
 import "./theme-light.scss";
@@ -11,72 +13,67 @@ import "@/components/service/ServiceDetail/service-layouts.scss";
 import "@/components/service/ServiceDetail/service-review.scss";
 import ThemeProvider from "@/provider/ThemeProvider";
 import { siteConfig } from "@/config/site";
+import { pageSeo } from "@/config/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { siteGraph } from "@/components/seo/structuredData";
+import Analytics from "@/components/analytics/Analytics";
+import Preloader from "@/components/shared/Preloader/Preloader";
 import SkipLink from "@/components/shared/SkipLink/SkipLink";
 import dynamic from "next/dynamic";
 
 // Lazy load GlobalVideoModal
 const GlobalVideoModal = dynamic(() => import("@/components/Popup/GlobalVideoModal"));
 
-// Playfair Display font – Primary font for headings
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
+// Font files are kept in the project (both under the SIL Open Font License), so
+// builds and visitors never depend on Google's font servers.
+// Only the Photography page uses Playfair Display, so it isn't preloaded.
+const playfairDisplay = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin.woff2", style: "normal", weight: "400 500" },
+    { path: "./fonts/playfair-display-latin-italic.woff2", style: "italic", weight: "400 500" },
+  ],
   variable: "--font-playfair-display",
   display: "swap",
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  // Only the Photography page uses it, so don't preload it everywhere
   preload: false,
+  adjustFontFallback: "Times New Roman",
 });
 
-// Inter font
 // Inter is a variable font: one file covers every weight
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: "Liro Studios - 360° Digital Marketing & Creative Agency",
-  description: siteConfig.description,
+  title: pageSeo["/"].title,
+  description: pageSeo["/"].description,
   applicationName: siteConfig.name,
   manifest: "/manifest.json",
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    locale: "en_IN",
-    title: "Liro Studios - 360° Digital Marketing & Creative Agency",
-    description: siteConfig.description,
+  formatDetection: { telephone: false, email: false, address: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
-  twitter: {
-    card: "summary_large_image",
-  },
-  icons: {
-    icon: [
-      { url: "/assets/img/logo/logo-pin.png", type: "image/png" },
-    ],
+  // Paste the codes from Google Search Console and Bing Webmaster Tools into
+  // the hosting environment (see .env.example)
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(process.env.BING_SITE_VERIFICATION && { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }),
   },
 };
 
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: siteConfig.name,
-  url: siteConfig.url,
-  logo: `${siteConfig.url}/assets/img/logo/logo.png`,
-  image: `${siteConfig.url}/opengraph-image`,
-  description: siteConfig.description,
-  email: siteConfig.email,
-  telephone: siteConfig.phoneE164,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: siteConfig.locality,
-    addressRegion: siteConfig.region,
-    addressCountry: siteConfig.country,
-  },
-  areaServed: "IN",
-  sameAs: siteConfig.sameAs,
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0f11" },
+  ],
 };
 
 export default function RootLayout({
@@ -85,17 +82,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`no-js ${playfairDisplay.variable} ${inter.variable}`} suppressHydrationWarning={true}>
-      <head>
-      </head>
+    <html lang="en-IN" className={`no-js ${playfairDisplay.variable} ${inter.variable}`} suppressHydrationWarning={true}>
       <body suppressHydrationWarning={true}>
-        <script
-          type="application/ld+json"
-          // Business details for search engines
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+        <JsonLd data={siteGraph} />
         <SkipLink />
         <ThemeProvider>
+          <Preloader />
           <AppProvider>
             <Wrapper>
               <VideoProvider>
@@ -103,6 +95,7 @@ export default function RootLayout({
               </VideoProvider>
               <GlobalVideoModal />
             </Wrapper>
+            <Analytics />
           </AppProvider>
         </ThemeProvider>
       </body>

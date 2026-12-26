@@ -1,9 +1,10 @@
 import logo from '../../../public/assets/img/logo/logo.png';
-import darkLogo from '../../../public/assets/img/logo/logo-dark.png';
+import darkLogo from '../../../public/assets/img/logo/logo-dark.webp';
 import { CrossIconTwo, EmailSvg, FacebookSvg, InstagramSvg, LinkedinSvg, WhatsAppSvg } from '@/svg';
 import MainMobileMenu from "../../layouts/subComponents/MainMobileMenu";
 import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
  
 
 type IProps = {
@@ -12,9 +13,30 @@ type IProps = {
 };
 
 const OffCanvasPanel: React.FC<IProps> = ({ openOffcanvas, setOpenOffcanvas }) => {
+    const closeRef = useRef<HTMLButtonElement>(null);
+
+    // Keyboard: start on the close button, Escape closes, then go back to where you were
+    useEffect(() => {
+        if (!openOffcanvas) return;
+        const opener = document.activeElement as HTMLElement | null;
+        closeRef.current?.focus({ preventScroll: true });
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOffcanvas(false);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            opener?.focus({ preventScroll: true });
+        };
+    }, [openOffcanvas, setOpenOffcanvas]);
+
     return (
         <>
-            <div className={`tp-offcanvas-area ${openOffcanvas ? "opened" : ""}`}>
+            <div
+                className={`tp-offcanvas-area ${openOffcanvas ? "opened" : ""}`}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menu"
+                inert={!openOffcanvas}
+            >
                 <div className="tp-offcanvas-wrapper offcanvas-black-bg">
                     <div className="tp-offcanvas-top d-flex align-items-center justify-content-between">
                         <div className="tp-offcanvas-logo">
@@ -24,7 +46,6 @@ const OffCanvasPanel: React.FC<IProps> = ({ openOffcanvas, setOpenOffcanvas }) =
                                     width={140}
                                     src={logo}
                                     alt="Liro Studios Logo - Creative Digital Media Agency in Salem"
-                                    priority
                                 />
                                 <Image
                                     className="liro-logo-on-light"
@@ -36,6 +57,7 @@ const OffCanvasPanel: React.FC<IProps> = ({ openOffcanvas, setOpenOffcanvas }) =
                         </div>
                         <div className="tp-offcanvas-close">
                                 <button 
+                                    ref={closeRef}
                                     type="button" 
                                     onClick={() => setOpenOffcanvas(false)} 
                                     className="tp-offcanvas-close-btn" 
@@ -155,9 +177,10 @@ const OffCanvasPanel: React.FC<IProps> = ({ openOffcanvas, setOpenOffcanvas }) =
             <button 
                 onClick={() => setOpenOffcanvas(false)} 
                 className={`body-overlay ${openOffcanvas ? "opened" : ""}`} 
-                aria-label="Close offcanvas overlay" 
-                type="button" 
-                tabIndex={0}
+                aria-label="Close menu"
+                type="button"
+                tabIndex={-1}
+                inert={!openOffcanvas}
             />
         </>
     );

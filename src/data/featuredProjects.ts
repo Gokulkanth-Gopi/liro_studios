@@ -11,84 +11,92 @@ import nurMaa from '../../public/assets/img/client-projects/nur-maa.webp';
 import vedhusOrganic from '../../public/assets/img/client-projects/vedhus-organic.webp';
 import youthRepublicParty from '../../public/assets/img/client-projects/youth-republic-party.webp';
 
-// Home page "Featured Projects": one 4:5 image per client.
-// Order alternates left column, right column.
+// Every client with a 4:5 image. The Social Media page picks from this list
+// by position, so add new clients at the end.
 export const featuredProjects: ProjectsDT[] = [
     {
         id: 1,
         title: "Hastham Naturals",
         image: hasthamNaturals,
         categories: ["Branding", "Packaging"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 2,
         title: "NextGen Robotics Academy",
         image: nextgenRobotics,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 3,
         title: "Event Stories",
         image: eventStories,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 4,
         title: "PG Associates",
         image: pgAssociates,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 5,
         title: "I Lov Petz",
         image: iLovPetz,
         categories: ["Branding", "Digital Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 6,
         title: "SD Decors & Events",
         image: sdDecors,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 7,
         title: "Nur-Maa",
         image: nurMaa,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 8,
         title: "Shireen Glitz",
         image: shireenGlitz,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 9,
         title: "Vedhu's Organic",
         image: vedhusOrganic,
         categories: ["Branding", "Packaging"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 10,
         title: "Ragaa",
         image: ragaa,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
     {
         id: 11,
         title: "Youth Republic Party",
         image: youthRepublicParty,
         categories: ["Branding", "Logo Design"],
-        link: "/BrandingService",
+        link: "/services/branding",
     },
 ];
+
+// Home page "Featured Projects", two per row, each row in one colour family:
+// maroon, green, then light pink and cream.
+export const homeProjects: ProjectsDT[] = [
+    "Hastham Naturals", "Event Stories",
+    "SD Decors & Events", "Vedhu's Organic",
+    "Ragaa", "Shireen Glitz",
+].flatMap((title) => featuredProjects.filter((p) => p.title === title));

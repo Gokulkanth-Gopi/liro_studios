@@ -49,7 +49,7 @@ const LegalPageMain = ({ page }: { page: LegalPageData }) => {
 
             <div id="smooth-wrapper">
                 <div id="smooth-content">
-                    <main className="liro-legal">
+                    <main id="main" className="liro-legal">
                         <header className="liro-legal-hero">
                             <div className="container container-1230">
                                 <div>

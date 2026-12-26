@@ -1,79 +1,96 @@
 "use client";
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ServicePageData } from '@/data/servicePagesData';
 import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
 import PhotoTicketSlider from '../PhotoTicketSlider';
+import GradeCompare from '../GradeCompare';
 
-/** Photography & Videography — full-bleed cinematic hero, film strip, diptych. */
-const GalleryLayout = ({ page }: { page: ServicePageData }) => (
-    <>
-        <section className="sd-gallery-hero">
-            <div className="sd-gallery-bg">
-                <Image className="sd-img-cover" src={page.banner.image} alt={page.banner.alt} priority sizes="100vw" />
-            </div>
-            <span className="sd-rec" aria-hidden="true">REC</span>
-            <div className="sd-container">
-                <Crumb page={page} />
-                <div className="sd-gallery-grid">
-                    <div className="tp_fade_anim" data-delay=".2">
-                        <span className="sd-eyebrow">{page.overview.subtitle}</span>
-                        <h1 className="sd-h1">{page.overview.title}</h1>
-                    </div>
-                    <div className="tp_fade_anim" data-delay=".4">
-                        <p className="sd-lead">{page.overview.intro}</p>
-                        <HeroActions page={page} secondary="How a shoot works" />
+const serif = { fontFamily: 'var(--font-playfair-display), serif', fontWeight: 500 };
+
+/** Recording clock in the corner of the hero viewfinder. */
+const RecClock = () => {
+    const [sec, setSec] = useState(0);
+    useEffect(() => {
+        const id = window.setInterval(() => setSec((s) => s + 1), 1000);
+        return () => clearInterval(id);
+    }, []);
+    return <span className="sd-rec" aria-hidden="true">REC {String(Math.floor(sec / 60)).padStart(2, '0')}:{String(sec % 60).padStart(2, '0')}</span>;
+};
+
+/** Photography & Videography — viewfinder hero, service slider with picker, grade comparison, process. */
+const GalleryLayout = ({ page }: { page: ServicePageData }) => {
+    const root = useRef<HTMLDivElement>(null);
+
+    useGSAP(() => {
+        gsap.registerPlugin(ScrollTrigger);
+        const mm = gsap.matchMedia();
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
+            // Hero photo drifts slower than the page
+            gsap.to('.gl-parallax', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.sd-gallery-hero', start: 'top top', end: 'bottom top', scrub: true } });
+            // The process line fills while scrolling; each number lights up as the line reaches it
+            const list = root.current?.querySelector('.sd-timeline');
+            if (list) {
+                gsap.fromTo(list, { '--line': 0 }, { '--line': 1, ease: 'none', scrollTrigger: { trigger: list, start: 'top 65%', end: 'bottom 65%', scrub: true } });
+                list.querySelectorAll('li').forEach((li) => {
+                    ScrollTrigger.create({ trigger: li, start: 'top 65%', toggleClass: { targets: li, className: 'is-lit' }, end: 'max' });
+                });
+            }
+        });
+        return () => mm.revert();
+    }, { scope: root });
+
+    return (
+        <div ref={root}>
+            <section className="sd-gallery-hero gl-hero">
+                <div className="sd-gallery-bg">
+                    <div className="gl-parallax">
+                        <Image className="sd-img-cover" src={page.banner.image} alt={page.banner.alt} priority sizes="100vw" />
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <section className="sd-section sd-filmroll-section">
-            <div className="sd-container">
-                <SectionHead eyebrow="What we shoot" title={<>Every format, <em style={{ fontFamily: 'var(--font-playfair-display), serif', fontWeight: 500 }}>one crew</em></>} text={page.tagline} />
-            </div>
-            {/* Full-width film roll that scrolls on its own; hovering pauses it */}
-            <section className="sd-filmroll" aria-label="Services included">
-                <div className="sd-filmroll-track">
-                    {[0, 1].map((copy) =>
-                        page.offerings.map((o, i) => (
-                            <div key={`${copy}-${o.title}`} className="sd-frame" aria-hidden={copy === 1}>
-                                <span className="sd-frame-num">{String(i + 1).padStart(2, '0')}</span>
-                                <div>
-                                    <h3 className="sd-h3">{o.title}</h3>
-                                    <p className="sd-text">{o.text}</p>
-                                </div>
-                            </div>
-                        )),
-                    )}
+                <div className="gl-focus" aria-hidden="true"><i /><i /><i /><i /></div>
+                <RecClock />
+                <div className="sd-container">
+                    <Crumb page={page} />
+                    <div className="sd-gallery-grid">
+                        <div className="tp_fade_anim" data-delay=".2">
+                            <span className="sd-eyebrow">{page.overview.subtitle}</span>
+                            <h1 className="sd-h1">{page.overview.title}</h1>
+                        </div>
+                        <div className="tp_fade_anim" data-delay=".4">
+                            <p className="sd-lead">{page.overview.intro}</p>
+                            <HeroActions page={page} secondary="How a shoot works" />
+                        </div>
+                    </div>
                 </div>
             </section>
-        </section>
 
-        <PhotoTicketSlider />
-
-        <section className="sd-section">
-            <div className="sd-container">
-                <div className="sd-diptych">
-                    <figure className="tp_fade_anim">
-                        <div className="sd-diptych-media">
-                            <Image className="sd-img-cover" src={page.processIntro.image} alt={page.processIntro.imageAlt} sizes="(max-width: 767px) 100vw, 700px" />
-                        </div>
-                        <figcaption>On set — lighting, direction and styling handled by our crew.</figcaption>
-                    </figure>
-                    <figure className="tp_fade_anim" data-delay=".3">
-                        <div className="sd-diptych-media">
-                            <Image className="sd-img-cover" src={page.banner.image} alt="" sizes="(max-width: 767px) 100vw, 500px" />
-                        </div>
-                        <figcaption>In the edit — colour, sound and delivery in every format.</figcaption>
-                    </figure>
+            <section className="sd-section sd-filmroll-section">
+                <div className="sd-container">
+                    <SectionHead eyebrow="What we shoot" title={<>Every format, <em style={serif}>one crew</em></>} text={page.tagline} />
                 </div>
-            </div>
-        </section>
+                <PhotoTicketSlider offerings={page.offerings} />
+            </section>
 
-        <ProcessSection page={page} variant="timeline" />
-        <CtaBand page={page} />
-        <RelatedServices page={page} />
-    </>
-);
+            <section className="sd-section">
+                <div className="sd-container">
+                    <SectionHead
+                        eyebrow="After the shoot"
+                        title={<>From camera <em style={serif}>to final</em></>}
+                        text="Drag the handle. Light, contrast and colour are corrected by hand, and skin and fabric keep their real texture."
+                    />
+                    <GradeCompare />
+                </div>
+            </section>
+
+            <div className="gl-process"><ProcessSection page={page} variant="timeline" /></div>
+            <CtaBand page={page} />
+            <RelatedServices page={page} />
+        </div>
+    );
+};
 
 export default GalleryLayout;

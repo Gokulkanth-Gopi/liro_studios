@@ -1,5 +1,5 @@
 import logo from '../../../../public/assets/img/logo/logo.png';
-import darkLogo from '../../../../public/assets/img/logo/logo-dark.png';
+import darkLogo from '../../../../public/assets/img/logo/logo-dark.webp';
 import { getCurrentYear } from '@/utils/getCurrentYear';
 import Image from 'next/image';
 import Link from 'next/link';

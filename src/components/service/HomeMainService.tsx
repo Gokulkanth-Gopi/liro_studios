@@ -13,11 +13,11 @@ import type { TileName } from "./tiles";
 import "./home-services.scss";
 
 const SERVICES: { title: string; text: string; href: string; image: StaticImageData; tone: string; tile: TileName }[] = [
-    { title: "Digital marketing", text: "SEO, paid ads and campaigns planned around revenue.", href: "/DigitalMarketingService", image: megaphone, tone: "sky", tile: "marketing" },
-    { title: "Branding", text: "Logos, colours and guidelines people remember you by.", href: "/BrandingService", image: brandkit, tone: "leaf", tile: "branding" },
-    { title: "Social media", text: "Strategy, posts and community on every platform.", href: "/SocialMediaMarketingService", image: phone, tone: "indigo", tile: "social" },
-    { title: "Content production", text: "Video, photos and copy, all made in-house.", href: "/ContentProductionService", image: camera, tone: "blue", tile: "content" },
-    { title: "Web design", text: "Fast websites built to turn visitors into customers.", href: "/WebDesignService", image: browser, tone: "mint", tile: "web" },
+    { title: "Digital marketing", text: "SEO, paid ads and campaigns planned around revenue.", href: "/services/digital-marketing", image: megaphone, tone: "sky", tile: "marketing" },
+    { title: "Branding", text: "Logos, colours and guidelines people remember you by.", href: "/services/branding", image: brandkit, tone: "leaf", tile: "branding" },
+    { title: "Social media", text: "Strategy, posts and community on every platform.", href: "/services/social-media-marketing", image: phone, tone: "indigo", tile: "social" },
+    { title: "Content production", text: "Video, photos and copy, all made in-house.", href: "/services/content-production", image: camera, tone: "blue", tile: "content" },
+    { title: "Web design", text: "Fast websites built to turn visitors into customers.", href: "/services/web-design", image: browser, tone: "mint", tile: "web" },
 ];
 
 /**
@@ -81,7 +81,7 @@ const HomeMainService = () => {
             <div className="container container-1250">
                 <div className="liro-services-head">
                     <h2>Everything your brand needs, made under one roof</h2>
-                    <Link href="/service">View all services</Link>
+                    <Link href="/services">View all services</Link>
                 </div>
                 <ul ref={gridRef} className="liro-services-grid">
                     {SERVICES.map((s, i) => (

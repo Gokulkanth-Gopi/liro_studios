@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
+import { createPace } from "./pace";
 
 const WIDTH = 1024;
 
 type Batch = { positions: Float32Array; normals: Float32Array; colors: Float32Array; index: Uint32Array; count: number };
 
 /** Gather every solid mesh below `roots` in world space, and number its vertices for the bake. */
-const collect = (roots: THREE.Object3D[], firstId: number, room: number): Batch => {
+const collect = async (roots: THREE.Object3D[], firstId: number, room: number, pace: () => Promise<void>): Promise<Batch> => {
     roots.forEach((r) => r.updateWorldMatrix(true, true));
     const parts: { mesh: THREE.Mesh; color: THREE.Color }[] = [];
     let vertices = 0;
@@ -34,7 +35,8 @@ const collect = (roots: THREE.Object3D[], firstId: number, room: number): Batch 
     const turn = new THREE.Matrix3();
     let at = 0;
     let ix = 0;
-    parts.forEach(({ mesh, color }) => {
+    for (const { mesh, color } of parts) {
+        await pace();
         // geometry used twice needs its own numbers each time
         if (mesh.geometry.getAttribute("bakeId")) mesh.geometry = mesh.geometry.clone();
         const g = mesh.geometry;
@@ -52,7 +54,7 @@ const collect = (roots: THREE.Object3D[], firstId: number, room: number): Batch 
         if (g.index) for (let i = 0; i < g.index.count; i++) batch.index[ix++] = at + g.index.getX(i);
         else for (let i = 0; i < p.count; i++) batch.index[ix++] = at + i;
         at += p.count;
-    });
+    }
     return batch;
 };
 
@@ -70,8 +72,10 @@ export const createBaker = (renderer: THREE.WebGLRenderer, small: boolean) => {
     // number 0 means "not baked"
     let used = WIDTH;
 
-    const bake = (roots: THREE.Object3D[], directions: number) => {
-        const batch = collect(roots, used, WIDTH * height - used);
+    /** Works in small steps. Nothing else may draw with this renderer until it is done. */
+    const bake = async (roots: THREE.Object3D[], directions: number) => {
+        const pace = createPace();
+        const batch = await collect(roots, used, WIDTH * height - used, pace);
         if (!batch.count) return;
         const rows = Math.ceil(batch.count / WIDTH);
         const firstRow = used / WIDTH;
@@ -91,7 +95,9 @@ export const createBaker = (renderer: THREE.WebGLRenderer, small: boolean) => {
             return t;
         };
         const positions = lookup(batch.positions);
+        await pace();
         const normals = lookup(batch.normals);
+        await pace();
 
         const size = small ? 512 : 1024;
         const seen = new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
@@ -163,6 +169,7 @@ export const createBaker = (renderer: THREE.WebGLRenderer, small: boolean) => {
         renderer.setRenderTarget(result);
         renderer.clear();
         for (let i = 0; i < directions; i++) {
+            await pace();
             // evenly spread over the sphere
             const y = 1 - ((i + 0.5) / directions) * 2;
             const r = Math.sqrt(1 - y * y);

@@ -1,51 +1,20 @@
-import { featuredProjects } from '@/data/featuredProjects';
+import { homeProjects } from '@/data/featuredProjects';
 import { ArrowSvg } from '@/svg';
 import Image from 'next/image';
 import Link from 'next/link';
 
-const ProjectItem = () => {
-
-  // Split projects into two columns. With an odd count the last project gets
-  // its own centred row, so neither column ends in an empty gap.
-  const pairedCount = featuredProjects.length - (featuredProjects.length % 2);
-  const pairedProjects = featuredProjects.slice(0, pairedCount);
-  const lastProject = featuredProjects[pairedCount];
-  const leftColumnProjects = pairedProjects.filter((_, index) => index % 2 === 0);
-  const rightColumnProjects = pairedProjects.filter((_, index) => index % 2 !== 0);
-
-  return (
-    <div className="row gx-135 justify-content-center">
-      {/* Left Column */}
-      <div className="col-md-6">
-        {leftColumnProjects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-          />
-        ))}
+const ProjectItem = () => (
+  <div className="row gx-135 justify-content-center">
+    {homeProjects.map((project) => (
+      <div key={project.id} className="col-md-6">
+        <ProjectCard project={project} />
       </div>
-
-      {/* Right Column */}
-      <div className="col-md-6">
-        {rightColumnProjects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-          />
-        ))}
-      </div>
-
-      {lastProject && (
-        <div className="col-md-6">
-          <ProjectCard project={lastProject} />
-        </div>
-      )}
-    </div>
-  );
-};
+    ))}
+  </div>
+);
 
 interface ProjectCardProps {
-  project: typeof featuredProjects[0];
+  project: typeof homeProjects[0];
 }
 
 const ProjectCard = ({ project }: ProjectCardProps) => {

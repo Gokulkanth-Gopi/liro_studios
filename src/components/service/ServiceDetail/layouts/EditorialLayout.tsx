@@ -1,89 +1,78 @@
 "use client";
 import Image from 'next/image';
 import { ServicePageData } from '@/data/servicePagesData';
-import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand } from '../ServiceSections';
-import { contentWork } from '@/data/showcaseData';
+import FormatFrames from '@/components/service/ContentProduction/FormatFrames';
+import FilmStrip from '@/components/service/ContentProduction/FilmStrip';
+import { Crumb, HeroActions, SectionHead, RelatedServices, CtaBand } from '../ServiceSections';
+import studio from '../../../../../public/assets/img/content-production/studio.webp';
+import '@/components/service/ContentProduction/content-production.scss';
 
-/** Content Production — giant background word, card fan, editorial list. */
+/** Content Production: one shoot followed from the studio to every format. */
 const EditorialLayout = ({ page }: { page: ServicePageData }) => (
     <>
-        <section className="sd-editorial-hero">
-            <span className="sd-bgword" aria-hidden="true">{page.bgWord}</span>
+        <section className="cp-hero">
+            <div className="cp-hero-photo">
+                <Image src={studio} alt="Studio set with a camera filming a glossy 3D Liro Studios logo" className="sd-img-cover" priority sizes="100vw" />
+            </div>
             <div className="sd-container">
                 <Crumb page={page} />
-                <div className="sd-editorial-grid">
-                    <div className="tp_fade_anim" data-delay=".2">
-                        <span className="sd-eyebrow">{page.overview.subtitle}</span>
-                        <h1 className="sd-h1">{page.overview.title}</h1>
-                    </div>
-                    <div className="tp_fade_anim" data-delay=".4">
-                        <p className="sd-lead">{page.overview.intro}</p>
-                        <HeroActions page={page} />
-                    </div>
+                <div className="cp-hero-copy tp_fade_anim" data-delay=".2">
+                    <span className="sd-eyebrow">{page.overview.subtitle}</span>
+                    <h1 className="sd-h1">{page.overview.title}</h1>
+                    <p className="sd-lead">{page.overview.intro}</p>
+                    <HeroActions page={page} />
                 </div>
-
-                <div className="sd-fan tp_fade_anim" data-delay=".5">
-                    <div className="sd-fan-card">
-                        <Image className="sd-img-cover" src={page.banner.image} alt={page.banner.alt} priority sizes="(max-width: 767px) 90vw, 380px" />
-                    </div>
-                    <div className="sd-fan-card sd-fan-text">
-                        <span className="sd-eyebrow" style={{ color: '#9fe3f3' }}>At a glance</span>
-                        <dl>
-                            {page.overview.highlights.map((h) => (
-                                <div key={h.label}>
-                                    <dt>{h.label}</dt>
-                                    <dd>{h.value}</dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </div>
-                    <div className="sd-fan-card">
-                        <Image className="sd-img-cover" src={page.processIntro.image} alt={page.processIntro.imageAlt} sizes="(max-width: 767px) 90vw, 380px" />
-                    </div>
-                </div>
+                <dl className="cp-glance">
+                    {page.overview.highlights.map((h) => (
+                        <div key={h.label}>
+                            <dt>{h.label}</dt>
+                            <dd>{h.value}</dd>
+                        </div>
+                    ))}
+                </dl>
             </div>
         </section>
 
-        {/* Recent work (static grid; the scrolling phone lives on the Digital Marketing page) */}
         <section className="sd-section">
             <div className="sd-container">
                 <SectionHead
-                    eyebrow="Content in action"
-                    title={<>Content made for <span className="sd-gradient-text">every screen</span></>}
-                    text="Campaign visuals, mockups and print we've produced, from billboards to app screens."
+                    eyebrow="One shoot, many pieces"
+                    title={<>Shot once, <span className="sd-gradient-text">framed for every screen</span></>}
+                    text="We plan each frame before the camera rolls, so a single shoot fills your website, feed and inbox."
                 />
-                <ul className="sd-workgrid">
-                    {contentWork.slice(0, 6).map((w, i) => (
-                        <li key={w.alt} className="tp_fade_anim" data-delay={`.${(i % 3) + 2}`}>
-                            <figure>
-                                <Image className="sd-img-cover" src={w.src} alt={w.alt} sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 400px" />
-                                <figcaption>
-                                    <b>{w.alt}</b>
-                                    <span>{w.tags}</span>
-                                </figcaption>
-                            </figure>
-                        </li>
-                    ))}
-                </ul>
+                <FormatFrames />
             </div>
         </section>
 
-        <section className="sd-section">
-            <div className="sd-container">
-                <SectionHead eyebrow="What we make" title={<>Everything your <span className="sd-gradient-text">story</span> needs</>} text={page.tagline} />
-                <ol className="sd-editorial-list">
-                    {page.offerings.map((o, i) => (
-                        <li key={o.title} className="tp_fade_anim">
-                            <span className="sd-num">{String(i + 1).padStart(2, '0')}</span>
-                            <h3 className="sd-h3">{o.title}</h3>
-                            <p className="sd-text">{o.text}</p>
-                        </li>
-                    ))}
-                </ol>
+        <FilmStrip
+            items={page.offerings}
+            head={<SectionHead eyebrow="What we make" title={<>Everything your <span className="sd-gradient-text">story</span> needs</>} text={page.tagline} />}
+        />
+
+        <section className="sd-section" id="process" aria-labelledby="cp-process">
+            <div className="sd-container cp-process">
+                <div className="tp_fade_anim">
+                    <span className="sd-eyebrow">How we work</span>
+                    <h2 className="sd-h2" id="cp-process">From idea <span className="sd-gradient-text">to final cut</span></h2>
+                    <p className="sd-lead">{page.processIntro.text}</p>
+                </div>
+                <div className="cp-slate tp_fade_anim" data-delay=".3">
+                    <span className="cp-clap" aria-hidden="true" />
+                    <ol>
+                        {page.process.map((s, i) => (
+                            <li key={s.title}>
+                                <span>Scene<b>{i + 1}</b></span>
+                                <div>
+                                    <h3 className="sd-h3">{s.title}</h3>
+                                    <p>{s.text}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
             </div>
         </section>
 
-        <ProcessSection page={page} variant="columns" />
         <CtaBand page={page} />
         <RelatedServices page={page} />
     </>

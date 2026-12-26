@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { BRAND, box, mesh } from "../hero-banner/studio/models";
 import { label } from "../hero-banner/studio/draw";
 import { softSpot } from "../hero-banner/studio/room";
+import { type Beam, createPost } from "../hero-banner/studio/post";
 import { aimSun, createStudio, disposeTree, sun } from "../hero-banner/studio/studio";
 import { softShadow } from "../hero-banner/studio/shadow";
 import { createSurfaces, finish } from "../hero-banner/studio/surface";
@@ -54,11 +55,11 @@ const pipeMaterial = (glow: { value: number }) => {
  * The canvas is transparent: everything stands on the page itself.
  */
 export const createProcessScene = async (canvas: HTMLCanvasElement, options: Options): Promise<ProcessScene> => {
-    const { renderer, scene, dispose } = createStudio(canvas);
+    const { renderer, scene, dispose } = createStudio(canvas, false); // post.ts smooths the edges
     const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 80);
 
     const small = canvas.clientWidth < 500;
-    const surfaces = createSurfaces(renderer, small);
+    const surfaces = createSurfaces(renderer, small, 0.9);
     const key = sun("#fff6ea", small ? 1024 : 2048);
     key.position.set(-4.4, 9.5, 6);
     aimSun(key, 5.6, 0.075);
@@ -68,6 +69,9 @@ export const createProcessScene = async (canvas: HTMLCanvasElement, options: Opt
     const greenRim = new THREE.PointLight("#5cff3a", 0, 14, 1.4);
     greenRim.position.set(5.6, 4.6, 2.4);
     scene.add(key, key.target, sky, coolRim, greenRim);
+    // glow, colour grade and, on the dark page, a stage light on the step being shown
+    const post = createPost(renderer, small, key);
+    const beam: Beam = { at: new THREE.Vector3(), to: new THREE.Vector3(), color: "#9cc8ff", power: 0.55, reach: 7.5, spread: 0.95, from: 3 };
 
     const world = new THREE.Group();
     scene.add(world);
@@ -287,6 +291,8 @@ export const createProcessScene = async (canvas: HTMLCanvasElement, options: Opt
         if (!w || !h) return;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(w, h, false);
+        const px = renderer.getDrawingBufferSize(new THREE.Vector2());
+        post.setSize(px.x, px.y);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
     };
@@ -299,7 +305,14 @@ export const createProcessScene = async (canvas: HTMLCanvasElement, options: Opt
         camera.position.set(Math.sin(around) * Math.cos(above), Math.sin(above), Math.cos(around) * Math.cos(above)).multiplyScalar(distance).add(target);
         camera.lookAt(target);
         key.shadow.needsUpdate = true;
+        beam.at.set(target.x - 2.2, target.y + 4.6, target.z - 1.4);
+        beam.to.copy(target).sub(beam.at).normalize();
+        post.light([beam], null, night ? 1 : 0);
+        renderer.setRenderTarget(post.target);
+        renderer.clear();
         renderer.render(scene, camera);
+        renderer.setRenderTarget(null);
+        post.render(camera, clock, { night: night ? 1 : 0, glow: night ? 0.5 : 0.1, floorAt: night ? 1 : 1.6, fadeEdge: 0.3 });
     };
 
     scene.updateMatrixWorld(true);
@@ -307,7 +320,10 @@ export const createProcessScene = async (canvas: HTMLCanvasElement, options: Opt
     resize();
     applyTheme();
     pose(clock);
-    await renderer.compileAsync(scene, camera).catch(() => {});
+    renderer.setRenderTarget(post.target);
+    const ready = renderer.compileAsync(scene, camera).catch(() => {});
+    renderer.setRenderTarget(null);
+    await Promise.all([ready, post.warm()]);
     draw();
     options.onReady();
 
@@ -354,6 +370,7 @@ export const createProcessScene = async (canvas: HTMLCanvasElement, options: Opt
             canvas.removeEventListener("pointerleave", onLeave);
             spot.dispose();
             surfaces.dispose();
+            post.dispose();
             world.traverse((o) => {
                 const s = o as THREE.Sprite;
                 if (!s.isSprite) return;

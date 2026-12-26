@@ -171,7 +171,7 @@ html.liro-theme-light {
 /* ---------- Accent text that is too pale on white (set inline) ---------- */
 html.liro-theme-light {
   .hero-text-panel > p:first-child {
-    color: #2a86a3 !important;
+    color: #247891 !important;
   }
 }
 
@@ -320,4 +320,19 @@ main:focus {
 #ball .ball-drag::after {
   content: "›" !important;
   font-family: inherit !important;
+}
+
+/* Contact form messages sit on the white page, so they need the deeper shades */
+html.liro-theme-light {
+  .liro-field-invalid {
+    border-color: #d93636 !important;
+  }
+
+  .liro-field-error {
+    color: #b42323 !important;
+  }
+
+  .liro-whatsapp-alt {
+    color: #2f7d23 !important;
+  }
 }

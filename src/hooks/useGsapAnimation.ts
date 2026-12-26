@@ -14,6 +14,29 @@ interface SplitTextResult {
 if (globalThis.window !== undefined) {
   gsap.registerPlugin(ScrollTrigger, SplitText);
 }
+/**
+ * Starts a page's animations once the browser is idle. Return the result from useGSAP: it
+ * cancels a start still waiting and undoes what was set up. Without that, leaving a page early
+ * (or React's development double run) starts them twice, and the second run takes the hidden
+ * first frame for the end of the animation, so the text never shows.
+ */
+export const startWhenIdle = (run: () => void) => {
+  const ctx = gsap.context(() => {});
+  let idle = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const soon = () => {
+    timer = setTimeout(() => ctx.add(run), 100);
+  };
+  const canIdle = "requestIdleCallback" in globalThis;
+  if (canIdle) idle = requestIdleCallback(soon, { timeout: 2000 });
+  else soon();
+  return () => {
+    if (canIdle) cancelIdleCallback(idle);
+    clearTimeout(timer);
+    ctx.revert();
+  };
+};
+
 //fade animation
 export const fadeAnimation = () => {
   gsap.utils.toArray<HTMLElement>(".tp_fade_anim").forEach((item) => {
@@ -55,6 +78,8 @@ export const fadeAnimation = () => {
       };
     }
 
+    // already set up on this element: a second "from" would end where it is hidden
+    if (gsap.getTweensOf(item).length) return;
     gsap.from(item, tp_anim_setting);
   });
 }
@@ -722,15 +747,16 @@ export function imageRevealAnimation() {
       });
 
       tl.set(img_reveal, { autoAlpha: 1 });
-      tl.from(img_reveal, {
+      // the end is spelled out: if this runs twice, a plain "from" takes the shifted place as its end
+      tl.fromTo(img_reveal, { xPercent: -100 }, {
         duration: 1.5,
-        xPercent: -100,
+        xPercent: 0,
         ease: "power2.out"
       });
-      tl.from(image, {
+      tl.fromTo(image, { xPercent: 100, scale: 1.5 }, {
         duration: 1.5,
-        xPercent: 100,
-        scale: 1.5,
+        xPercent: 0,
+        scale: 1,
         delay: -1.5,
         ease: "power2.out"
       });

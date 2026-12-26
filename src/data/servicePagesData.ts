@@ -1,19 +1,22 @@
 import { StaticImageData } from "next/image";
 
-import contentMatte from "../../public/assets/img/services/gen_matte_content.png";
+import contentMatte from "../../public/assets/img/services/gen_matte_content.webp";
+import photoStudio from "../../public/assets/img/photography/studio.webp";
+import photoEdit from "../../public/assets/img/photography/edit.webp";
 import contentStudio from "../../public/assets/img/services/ContentProduction.webp";
-import webMatte from "../../public/assets/img/services/gen_matte_web.png";
+import siteHome from "../../public/assets/img/web-design/home.webp";
+import siteDigital from "../../public/assets/img/web-design/digital.webp";
+import siteContent from "../../public/assets/img/web-design/content.webp";
 import webDesk from "../../public/assets/img/services/Webdesign.webp";
-import socialGlow from "../../public/assets/img/services/gen_social.png";
-import socialFeeds from "../../public/assets/img/services/image copy.png";
-import contentGlow from "../../public/assets/img/services/gen_content.png";
-import servicesFlow from "../../public/assets/img/services/image.png";
-import digitalGlow from "../../public/assets/img/services/gen_digital.png";
-import digitalMatte from "../../public/assets/img/services/gen_matte_digital.png";
+import socialGlow from "../../public/assets/img/services/gen_social.webp";
+import socialFeeds from "../../public/assets/img/services/social-storefront-feeds.webp";
+import contentGlow from "../../public/assets/img/services/gen_content.webp";
+import servicesFlow from "../../public/assets/img/services/channels-flow.webp";
+import digitalGlow from "../../public/assets/img/services/gen_digital.webp";
+import digitalMatte from "../../public/assets/img/services/gen_matte_digital.webp";
 import processIso from "../../public/assets/img/services/service-process.webp";
-import webGen from "../../public/assets/img/services/gen_web.png";
 import webUi from "../../public/assets/img/project-img/pro.webp";
-import digitalExcellence from "../../public/assets/img/services/ban.png";
+import digitalExcellence from "../../public/assets/img/services/client-websites-and-apps.webp";
 import funnelImg from "../../public/assets/img/services/digitalmarketing.webp";
 import insightsImg from "../../public/assets/img/services/SocialMediaMarketing.webp";
 
@@ -37,8 +40,6 @@ export interface ServicePageData {
     tagline: string;
     path: string;
     name: string;
-    metaTitle: string;
-    metaDescription: string;
     overview: {
         subtitle: string;
         title: string;
@@ -60,11 +61,8 @@ const servicePages: ServicePageData[] = [
         layout: "editorial",
         bgWord: "CONTENT",
         tagline: "Compelling videos, copy and visuals produced in-house to grow your audience and organic traffic.",
-        path: "/ContentProductionService",
+        path: "/services/content-production",
         name: "Content Production",
-        metaTitle: "Content Production Services - Liro Studios",
-        metaDescription:
-            "Captivate your audience with high-quality, SEO-optimized content from Liro Studios. Video production, copywriting, motion graphics and visual assets that drive organic growth.",
         overview: {
             subtitle: "Stories That Sell",
             title: "Content That Connects & Converts",
@@ -105,11 +103,8 @@ const servicePages: ServicePageData[] = [
         layout: "browser",
         bgWord: "WEB",
         tagline: "Fast, accessible, conversion-focused websites designed and built to turn visitors into customers.",
-        path: "/WebDesignService",
+        path: "/services/web-design",
         name: "Web Design",
-        metaTitle: "Web Design & Development Services - Liro Studios",
-        metaDescription:
-            "Convert visitors into customers with high-performance web design from Liro Studios. Responsive, accessible, user-centric websites and e-commerce experiences.",
         overview: {
             subtitle: "Digital Experiences",
             title: "Websites Built to Perform",
@@ -123,7 +118,7 @@ const servicePages: ServicePageData[] = [
                 { label: "Outcome", value: "Higher Conversions" },
             ],
         },
-        banner: { image: webMatte, alt: "Web design interface illustration" },
+        banner: { image: siteHome, alt: "Liro Studios home page" },
         processIntro: {
             text:
                 "Designers and developers work side by side, so what you approve is exactly what ships. Modern frameworks, performance budgets and SEO foundations are built in from day one.",
@@ -140,10 +135,10 @@ const servicePages: ServicePageData[] = [
         ],
         offeringImages: [
             { image: webUi, alt: "Luv Petz app and website UI designed by Liro Studios" },
-            { image: webDesk, alt: "Responsive website on desktop, tablet and phone" },
+            { image: siteHome, alt: "Liro Studios home page with its 3D studio scene" },
             { image: socialFeeds, alt: "Product pages shown on mobile storefronts" },
-            { image: webGen, alt: "Accessible web interface components" },
-            { image: webMatte, alt: "Landing page layouts" },
+            { image: siteDigital, alt: "Liro Studios digital marketing page in the light theme" },
+            { image: siteContent, alt: "Liro Studios content production page" },
             { image: digitalExcellence, alt: "Live client websites and app screens" },
         ],
         process: [
@@ -158,11 +153,8 @@ const servicePages: ServicePageData[] = [
         layout: "feed",
         bgWord: "SOCIAL",
         tagline: "Optimized profiles, smarter posting and platform-native content that multiply your organic reach.",
-        path: "/SocialMediaOptimizationService",
+        path: "/services/social-media-optimization",
         name: "Social Media Optimization",
-        metaTitle: "Social Media Optimization Services - Liro Studios",
-        metaDescription:
-            "Maximize reach and engagement with Liro Studios' social media optimization. Profile optimization, content tuning, hashtag strategy and analytics across every platform.",
         overview: {
             subtitle: "Organic Reach",
             title: "Make Every Profile Work Harder",
@@ -203,11 +195,8 @@ const servicePages: ServicePageData[] = [
         layout: "spotlight",
         bgWord: "MOTION",
         tagline: "Explainers, logo reveals and animated content that make your brand impossible to scroll past.",
-        path: "/MotionGraphicsService",
+        path: "/services/motion-graphics",
         name: "Motion Graphics",
-        metaTitle: "Motion Graphics & Animation Services - Liro Studios",
-        metaDescription:
-            "Bring your brand to life with motion graphics from Liro Studios. Explainer videos, logo animations, social motion content and product visuals that captivate.",
         overview: {
             subtitle: "Brands in Motion",
             title: "Animation That Captures Attention",
@@ -248,11 +237,8 @@ const servicePages: ServicePageData[] = [
         layout: "arc",
         bgWord: "ADS",
         tagline: "Precision-targeted campaigns across search and social, tested weekly to maximize your return on ad spend.",
-        path: "/AdMarketingService",
+        path: "/services/ad-marketing",
         name: "Ad Marketing",
-        metaTitle: "Ad Marketing & Paid Advertising Services - Liro Studios",
-        metaDescription:
-            "Reach your ideal customers with precision-targeted ad campaigns from Liro Studios. Google Ads, Meta Ads, retargeting and creative testing that maximize ad spend.",
         overview: {
             subtitle: "Paid Growth",
             title: "Every Click Working Toward Results",
@@ -293,11 +279,8 @@ const servicePages: ServicePageData[] = [
         layout: "gallery",
         bgWord: "FRAMES",
         tagline: "Product shoots, brand films and event coverage that give your brand authentic, premium visuals.",
-        path: "/PhotographyVideographyService",
+        path: "/services/photography-videography",
         name: "Photography & Videography",
-        metaTitle: "Photography & Videography Services - Liro Studios",
-        metaDescription:
-            "Showcase your brand with professional photography and videography from Liro Studios. Product shoots, brand films, corporate headshots and event coverage.",
         overview: {
             subtitle: "Visual Storytelling",
             title: "Imagery That Defines Your Brand",
@@ -311,12 +294,12 @@ const servicePages: ServicePageData[] = [
                 { label: "Outcome", value: "Authentic Brand Visuals" },
             ],
         },
-        banner: { image: contentStudio, alt: "Professional photo and video studio" },
+        banner: { image: photoStudio, alt: "Photographer shooting a brass pot in a small studio" },
         processIntro: {
             text:
                 "Every shoot starts with a creative brief, shot list and mood board. On the day, our crew handles lighting, direction and styling, and post-production delivers polished, ready-to-use assets.",
-            image: contentMatte,
-            imageAlt: "Studio lighting and camera setup",
+            image: photoEdit,
+            imageAlt: "Editor working at a desk with two monitors",
         },
         offerings: [
             { title: "Product Photography", text: "Clean, detailed shots for e-commerce, catalogues and ads." },
@@ -338,11 +321,8 @@ const servicePages: ServicePageData[] = [
         layout: "dashboard",
         bgWord: "DATA",
         tagline: "Unified dashboards, attribution and customer insights that turn your data into confident decisions.",
-        path: "/BusinessAnalyticsService",
+        path: "/services/business-analytics",
         name: "Business Analytics",
-        metaTitle: "Business Analytics Services - Liro Studios",
-        metaDescription:
-            "Unlock the power of your data with Liro Studios' business analytics. Dashboards, marketing attribution, customer insights and reporting that guide smarter decisions.",
         overview: {
             subtitle: "Data Intelligence",
             title: "Decisions Backed by Data",

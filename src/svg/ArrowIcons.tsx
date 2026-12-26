@@ -20,8 +20,8 @@ export const ArrowSvg: React.FC<ArrowSvgProps> = ({ width = "10", height = "10",
 export const ArrowTwenty = () => {
     return (
             <svg xmlns="http://www.w3.org/2000/svg" width="81" height="9" viewBox="0 0 81 9" fill="none">
-                <rect y="4" width="80" height="1" fill="#ffffff" />
-                <path d="M77 7.96366L80.5 4.48183L77 1" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round" />
+                <rect y="4" width="80" height="1" fill="currentColor" />
+                <path d="M77 7.96366L80.5 4.48183L77 1" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
     );
 };

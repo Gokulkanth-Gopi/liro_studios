@@ -18,6 +18,7 @@ import useScrollSmooth from '@/hooks/useScrollSmooth';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import HomeMainHeader from '@/layouts/headers/HomeMainHeader';
 import MainFooter from '@/layouts/footers/MainFooter';
+import ServiceFaq from '@/components/service/ServiceFaq/ServiceFaq';
 import ExploreServices from '@/components/service/ExploreServices/ExploreServices';
 import { SectionHead } from '@/components/service/ServiceDetail/ServiceSections';
 import { featuredProjects } from '@/data/featuredProjects';
@@ -26,7 +27,7 @@ import PlatformPreview, { platforms } from './PlatformPreview';
 import ServiceScenes from './ServiceScenes';
 import './social-marketing.scss';
 
-const PATH = '/SocialMediaMarketingService';
+const PATH = '/services/social-media-marketing';
 
 const steps = [
     { Icon: Users, title: 'Listen', text: 'We audit your profiles, competitors and audience to find where you can win.' },
@@ -81,13 +82,13 @@ const SocialMediaMarketingPage = () => {
 
             <div id="smooth-wrapper">
                 <div id="smooth-content">
-                    <main className="sd-page sm-page">
+                    <main id="main" className="sd-page sm-page">
                         {/* ---------- Hero ---------- */}
                         <section className="sm-hero" aria-labelledby="sm-title">
                             <div className="sd-container sm-hero-grid">
                                 <div className="sm-hero-copy">
                                     <nav className="sd-crumb" aria-label="Breadcrumb">
-                                        <Link href="/service">Our Services</Link> / <span>Social Media Marketing</span>
+                                        <Link href="/services">Our Services</Link> / <span>Social Media Marketing</span>
                                     </nav>
                                     <span className="sd-eyebrow">Elevating brands with strategic marketing</span>
                                     <h1 className="sd-h1" id="sm-title">
@@ -186,7 +187,7 @@ const SocialMediaMarketingPage = () => {
                                 <ul className="sm-work">
                                     {work.map((c) => (
                                         <li key={c.id}>
-                                            <Link href={c.link ?? '/BrandingService'} className="sm-work-card">
+                                            <Link href={c.link ?? '/services/branding'} className="sm-work-card">
                                                 <span className="sm-work-media">
                                                     <Image src={c.image!} alt={`${c.title} brand visual by Liro Studios`} className="sd-img-cover" sizes="(max-width: 767px) 46vw, 390px" />
                                                 </span>
@@ -212,7 +213,7 @@ const SocialMediaMarketingPage = () => {
                                         <Link className="sd-btn sd-btn-primary" href="/contact">
                                             Start a project <ArrowUpRight />
                                         </Link>
-                                        <Link className="sd-btn sd-btn-ghost" href="/service">
+                                        <Link className="sd-btn sd-btn-ghost" href="/services">
                                             All services
                                         </Link>
                                     </div>
@@ -220,6 +221,7 @@ const SocialMediaMarketingPage = () => {
                             </div>
                         </section>
 
+                        <ServiceFaq path={PATH} />
                         <ExploreServices currentPath={PATH} />
                     </main>
                     <MainFooter />

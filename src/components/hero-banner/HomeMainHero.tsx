@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { HERO_READY } from "@/components/shared/Preloader/Preloader";
 import type { HeroScene } from "./studio/heroScene";
 import { STEPS } from "./studio/steps";
 import "./home-hero.scss";
@@ -15,11 +16,11 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 /** Text for each step after the opening view, in the order of STEPS. */
 const PANELS = [
-    { title: "It starts on set", text: "Product shoots, brand films and reels, lit and directed by our own crew.", href: "/PhotographyVideographyService", link: "Photography and video" },
-    { title: "Every frame in focus", text: "The right lens, light and angle for what your brand has to say.", href: "/DigitalMarketingService", link: "Digital marketing" },
-    { title: "The shot, as it lands", text: "High-definition photo and video that tell your story clearly.", href: "/ContentProductionService", link: "Content production" },
-    { title: "Refined at the desk", text: "Colour grading, motion graphics and sound design on every edit.", href: "/MotionGraphicsService", link: "Motion graphics" },
-    { title: "Your brand, ready to grow", text: "Branding, social media, ads and websites from the same team.", href: "/BrandingService", link: "Branding" },
+    { title: "It starts on set", text: "Product shoots, brand films and reels, lit and directed by our own crew.", href: "/services/photography-videography", link: "Photography and video" },
+    { title: "Every frame in focus", text: "The right lens, light and angle for what your brand has to say.", href: "/services/digital-marketing", link: "Digital marketing" },
+    { title: "The shot, as it lands", text: "High-definition photo and video that tell your story clearly.", href: "/services/content-production", link: "Content production" },
+    { title: "Refined at the desk", text: "Colour grading, motion graphics and sound design on every edit.", href: "/services/motion-graphics", link: "Motion graphics" },
+    { title: "Your brand, ready to grow", text: "Branding, social media, ads and websites from the same team.", href: "/services/branding", link: "Branding" },
 ];
 
 /** Extra scroll distance for the story, in screens. */
@@ -72,27 +73,43 @@ const HomeMainHero = () => {
             scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
         };
 
-        import("./studio/heroScene")
-            .then(({ createHeroScene }) => {
+        // The 3D scene is heavy: let the text, styles and fonts finish first
+        const load = () => import("./studio/heroScene")
+            .then(async ({ createHeroScene }) => {
                 if (cancelled) return;
                 const dark = document.documentElement.classList.contains("liro-dark");
-                scene = createHeroScene(canvas, { reducedMotion: reduced, dark });
+                const made = await createHeroScene(canvas, { reducedMotion: reduced, dark });
+                if (cancelled) {
+                    made.dispose();
+                    return;
+                }
+                scene = made;
                 scene.setProgress(progressRef.current);
                 sceneRef.current = scene;
                 sync();
                 resizer.observe(canvas);
                 watcher.observe(hero);
                 setReady(true);
+                window.dispatchEvent(new Event(HERO_READY));
             })
             .catch((err) => {
                 // No WebGL: the hero still works as text on its backdrop
                 console.warn("3D hero unavailable", err);
+                window.dispatchEvent(new Event(HERO_READY));
             });
+        let timer = 0;
+        const soon = () => {
+            timer = window.setTimeout(() => !cancelled && load(), 250);
+        };
+        if (document.readyState === "complete") soon();
+        else window.addEventListener("load", soon, { once: true });
         window.addEventListener("pointermove", onPointer, { passive: true });
         document.addEventListener("visibilitychange", sync);
 
         return () => {
             cancelled = true;
+            window.clearTimeout(timer);
+            window.removeEventListener("load", soon);
             resizer.disconnect();
             watcher.disconnect();
             window.removeEventListener("pointermove", onPointer);
@@ -172,7 +189,7 @@ const HomeMainHero = () => {
                         </p>
                         <div className="liro-hero-actions">
                             <Link href="/contact" className="liro-hero-btn">Get a free consultation</Link>
-                            <Link href="/service" className="liro-hero-link">See our services</Link>
+                            <Link href="/services" className="liro-hero-link">See our services</Link>
                         </div>
                     </div>
                     {PANELS.map((p, i) => (

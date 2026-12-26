@@ -1,5 +1,5 @@
-import shapeCircle from '../../../public/assets/img/shapes/funfact-circle-shape copy.png';
-import bgShape from '../../../public/assets/img/shapes/funfact-bg-shape.png';
+import shapeCircle from '../../../public/assets/img/shapes/funfact-circle-shape.webp';
+import bgShape from '../../../public/assets/img/shapes/funfact-bg-shape.webp';
 import { EmailIcon, MessageIcon, PhoneIcon } from '@/svg/ContactIcons';
 import { ArrowTwenty } from '@/svg/ArrowIcons';
 import Image from 'next/image';
@@ -16,7 +16,7 @@ const ContactHero = () => {
                             <div className="ar-hero-title-box tp_fade_anim" data-delay=".3">
                                 <div className="ar-about-us-4-title-box d-flex align-items-center mb-20">
                                     <h1 className="tp-section-subtitle pre tp_fade_anim liro-text-white" style={{ fontSize: '16px', fontWeight: '500', display: 'inline-block' }}>Contact Us</h1>
-                                    <div className="ar-about-us-4-icon">
+                                    <div className="ar-about-us-4-icon liro-text-white">
                                         <ArrowTwenty />
                                     </div>
                                 </div>
@@ -44,7 +44,7 @@ const ContactHero = () => {
                                     style={{ backgroundImage: `url(${bgShape.src})` }}>
                                     <div className="crp-hero-funfact-line d-none d-xl-inline-block"></div>
                                     <div className="crp-hero-funfact-img">
-                                        <Image src={shapeCircle} alt="Liro Studios Contact Decoration" loading="lazy" />
+                                        <Image src={shapeCircle} alt="" loading="lazy" />
                                     </div>
                                     <div className="ar-about-funfact-top-content" style={{ color: '#69C45B' }}>
                                         <h3 style={{ color: '#69C45B' }}>Get <br /> In Touch!</h3>
@@ -78,7 +78,7 @@ const ContactHero = () => {
                                         </div>
                                     </div>
                                     <div className="ar-about-funfact-item-bottom" style={{ color: '#69C45B' }}>
-                                        <p style={{ color: '#69C45B' }}>Check our <span><Link href="/faq-light" aria-label="View our Frequently Asked Questions">FAQ</Link></span></p>
+                                        <p style={{ color: '#69C45B' }}>Check our <span><Link href="/faq" aria-label="View our Frequently Asked Questions">FAQ</Link></span></p>
                                     </div>
                                 </div>
                             </div>

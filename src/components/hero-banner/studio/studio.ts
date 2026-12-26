@@ -42,8 +42,8 @@ export const disposeTree = (root: THREE.Object3D) => {
 };
 
 /** Renderer and environment. The canvas is transparent, so CSS paints the backdrop. */
-export const createStudio = (canvas: HTMLCanvasElement) => {
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+export const createStudio = (canvas: HTMLCanvasElement, antialias = true) => {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, powerPreference: "high-performance" });
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true;

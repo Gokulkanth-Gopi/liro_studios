@@ -41,7 +41,7 @@ const BrandingServicePortfolio = () => {
                                     <span className="tp-pd-3-subtitle">Prestige Engineering</span>
                                     <h2 className="tp-pd-3-title">Identity That Dominates</h2>
                                     <div className="tp-pd-3-overview-text">
-                                        <p> We design cohesive brand systems that harmonize every touchpoint—from typography to tone of voice. Our identity work is engineered for one goal: Infinite market equity. We ensure your brand doesn't just fit in; it sets the standard.
+                                        <p> We design cohesive brand systems that harmonize every touchpoint—from typography to tone of voice. Our identity work is engineered for one goal: Infinite market equity. We ensure your brand doesn&apos;t just fit in; it sets the standard.
                                         </p>
                                     </div>
                                 </div>

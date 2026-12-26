@@ -32,13 +32,7 @@ const useAutoPlayVideo = (videoSrc: string) => {
     // Autoplay Strategy
     const playVideo = () => {
       video.play()
-        .then(() => {
-          // eslint-disable-next-line no-console
-          console.log('Autoplay started successfully');
-        })
-        .catch(error => {
-          // eslint-disable-next-line no-console
-          console.log('Autoplay prevented:', error);
+        .catch(() => {
           document.addEventListener('click', handleInteraction);
           document.addEventListener('touchstart', handleInteraction);
         });
@@ -58,12 +52,21 @@ const useAutoPlayVideo = (videoSrc: string) => {
     const observer = new IntersectionObserver(observerCallback, { threshold: 0.15 });
     observer.observe(video);
 
+    // Start downloading shortly before the video scrolls into view, not on page load
+    const loader = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      video.preload = 'auto';
+      loader.disconnect();
+    }, { rootMargin: '800px 0px' });
+    loader.observe(video);
+
     return () => {
       video.removeEventListener('play', handlePlay);
       video.removeEventListener('pause', handlePause);
       document.removeEventListener('click', handleInteraction);
       document.removeEventListener('touchstart', handleInteraction);
       observer.disconnect();
+      loader.disconnect();
     };
   }, [videoSrc]);
 

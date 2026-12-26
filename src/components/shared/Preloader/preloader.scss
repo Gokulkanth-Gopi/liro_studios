@@ -1,0 +1,103 @@
+.liro-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 200000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 28px;
+    background: #0e0f11;
+    // safety net: without scripts nothing else would take it away
+    animation: liro-pre-out 0.5s 7s forwards;
+
+    html.liro-theme-light & {
+        background: #fcfcfd;
+    }
+
+    svg {
+        width: clamp(58px, 6vw, 82px);
+        height: auto;
+        overflow: visible;
+    }
+
+    .lm-stem {
+        mask: url(#pre-grow);
+    }
+
+    .lm-leaf {
+        transform-box: view-box;
+        transform-origin: 20% 45%;
+        animation: liro-pre-leaf 0.6s 0.5s cubic-bezier(0.34, 1.45, 0.5, 1) backwards;
+    }
+}
+
+.liro-preloader-spine {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 300;
+    stroke-dasharray: 1 1.2;
+    animation: liro-pre-stem 0.75s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+
+.liro-preloader-bar {
+    width: 120px;
+    height: 2px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(125, 140, 190, 0.25);
+
+    i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #3f479b, #66b4e0, #5ccc45);
+        transform-origin: left;
+        animation: liro-pre-bar 3.2s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+    }
+}
+
+// lifts like a curtain while the mark goes ahead of it
+.liro-preloader.is-leaving {
+    pointer-events: none;
+    animation: liro-pre-lift 0.75s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+
+    svg,
+    .liro-preloader-bar {
+        opacity: 0;
+        transform: translateY(-24px);
+        transition: opacity 0.25s, transform 0.35s;
+    }
+}
+
+@keyframes liro-pre-stem {
+    from { stroke-dashoffset: 1.1; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes liro-pre-leaf {
+    from { transform: scale(0) rotate(-35deg); }
+}
+
+@keyframes liro-pre-bar {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(0.96); }
+}
+
+@keyframes liro-pre-lift {
+    to { transform: translateY(-101%); }
+}
+
+@keyframes liro-pre-out {
+    to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .liro-preloader .lm-leaf,
+    .liro-preloader-spine,
+    .liro-preloader-bar i {
+        animation: none;
+    }
+
+    .liro-preloader.is-leaving {
+        animation: liro-pre-out 0.3s forwards;
+    }
+}

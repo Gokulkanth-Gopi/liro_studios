@@ -1,6 +1,6 @@
 'use client';
 import whiteLogo from "../../../public/assets/img/logo/logo.png";
-import darkLogo from "../../../public/assets/img/logo/logo-dark.png";
+import darkLogo from "../../../public/assets/img/logo/logo-dark.webp";
 import ThemeToggle from "@/components/shared/ThemeToggle/ThemeToggle";
 import OffCanvasPanel from "@/components/offcanvas/OffCanvasPanel";
 import useStickyHeader from "../../hooks/useStickyHeader";
@@ -18,6 +18,7 @@ const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: st
     return (
         <>
             <div
+                role="banner"
                 className={`tp-header-area tp-header-ptb tp-header-blur header-transparent border-style-line tp-header-border ${isSticky ? 'header-sticky' : ''}`}
                 style={{
                     padding: '10px 0',
@@ -68,7 +69,7 @@ const HomeMainHeader = ({ containerCls = "container-1250" }: { containerCls?: st
                                     </Link>
                                 </div>
                                 <div className="tp-header-bar ml-20 d-xl-none">
-                                    <button onClick={() => setOpenOffCanvas(true)} className="tp-offcanvas-open-btn" aria-label="Open Navigation Menu">
+                                    <button onClick={() => setOpenOffCanvas(true)} className="tp-offcanvas-open-btn" aria-label="Open Navigation Menu" aria-expanded={openOffCanvas}>
                                         <i></i>
                                         <i></i>
                                         <i></i>

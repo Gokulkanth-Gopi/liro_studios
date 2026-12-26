@@ -1,21 +1,15 @@
-import HomeMain from "@/pages/homes/HomeMain";
-import { Metadata } from "next";
+import HomeMain from '@/views/homes/HomeMain';
+import JsonLd from '@/components/seo/JsonLd';
+import { pageGraph } from '@/components/seo/structuredData';
+import { pageMetadata } from '@/config/seo';
 
-export const metadata: Metadata = {
-    alternates: { canonical: "/" },
-  title: "Liro Studios - 360° Digital Marketing & Creative Agency",
-  description: "Liro Studios is a premium creative digital agency specializing in 360° marketing, branding, social media, content production, and web design for ambitious brands.",
-  openGraph: {
-    title: "Liro Studios - 360° Digital Marketing & Creative Agency",
-    description: "Liro Studios is a premium creative digital agency specializing in 360° marketing, branding, social media, content production, and web design for ambitious brands.",
-    url: "https://lirostudios.com",
-    siteName: "Liro Studios",
-    type: "website",
-  },
-};
+export const metadata = pageMetadata('/');
 
 export default function Home() {
-  return (
-    <HomeMain />
-  );
+    return (
+        <>
+            <JsonLd data={pageGraph('/')} />
+            <HomeMain />
+        </>
+    );
 }

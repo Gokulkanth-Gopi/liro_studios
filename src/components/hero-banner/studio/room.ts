@@ -6,8 +6,11 @@ import {
     buildSoftbox, buildTable, buildTripod, cloth, leafMaterial, matte, turned,
 } from "./furniture";
 import { BRAND, box, buildModel, mesh, plastic, puck } from "./models";
+import { createPace } from "./pace";
 import { pack } from "./pack";
 import { type Kit, buildBin, buildClock, buildColourCard, buildDeskThings, buildDirectorChair, buildGearCase, buildMoodboard, buildPouf, buildReflector, buildSideboard, buildTape, cord } from "./props";
+import type { MirrorUniforms } from "./mirror";
+import type { Beam } from "./post";
 import { finish } from "./surface";
 
 /** Room size: the floor is centred on the origin, back walls at -x and -z. */
@@ -31,6 +34,10 @@ export type Room = {
     shoot: THREE.Object3D;
     /** What the photo shows: walls, backdrop and products. */
     subject: THREE.Group[];
+    /** The floor and what lies under it. */
+    below: THREE.Object3D[];
+    /** Light seen in the air at night. */
+    beams: Beam[];
 };
 
 const landscape = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => {
@@ -78,18 +85,22 @@ const siteScreen = () =>
         landscape(c, 262, 60, 220, 180);
     });
 
-const buildShell = () => {
+const buildShell = (mirror: MirrorUniforms) => {
     const g = new THREE.Group();
     const { w, d, h } = ROOM;
     const t = 0.18;
     const floorMat = finish(new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.46, clearcoat: 0.22, clearcoatRoughness: 0.35 }), "planks");
+    floorMat.userData.mirror = mirror;
     const sideMat = finish(matte("#ffffff", 0.88), "plaster");
     const backMat = finish(matte("#ffffff", 0.88), "plaster");
     const trim = matte("#ffffff", 0.5);
     const slab = matte("#ffffff", 0.9);
     // fine grids: the baked light is stored per vertex
-    g.add(mesh(new THREE.PlaneGeometry(w, d, 150, 132).rotateX(-Math.PI / 2), floorMat));
-    g.add(mesh(new THREE.BoxGeometry(w + t, 0.24, d + t, 40, 1, 36), slab, -t / 2, -0.1215, -t / 2));
+    const below = [
+        mesh(new THREE.PlaneGeometry(w, d, 150, 132).rotateX(-Math.PI / 2), floorMat),
+        mesh(new THREE.BoxGeometry(w + t, 0.24, d + t, 40, 1, 36), slab, -t / 2, -0.1215, -t / 2),
+    ];
+    g.add(...below);
     g.add(mesh(new THREE.BoxGeometry(t, h, d + t, 1, 42, 116), sideMat, -w / 2 - t / 2, h / 2, -t / 2));
     g.add(mesh(new THREE.BoxGeometry(w, h, t, 132, 42, 1), backMat, 0, h / 2, -d / 2 - t / 2));
     // caps and skirting pick out the cutaway edge
@@ -103,7 +114,7 @@ const buildShell = () => {
         g.add(mesh(box(0.15, 0.085, 0.012, 0.005), trim, x, y, -d / 2 + 0.006));
         [-0.035, 0.035].forEach((k) => g.add(mesh(puck(0.021, 0.003, 0.001), dark, x + k, y, -d / 2 + 0.0105)));
     });
-    return { g, floorMat, sideMat, backMat, trim, slab };
+    return { g, below, floorMat, sideMat, backMat, trim, slab };
 };
 
 /** White radial falloff, used for lamp halos and the shade under the room. */
@@ -117,7 +128,8 @@ export const softSpot = () =>
         c.fillRect(0, 0, 128, 128);
     });
 
-export const buildRoom = (photo: THREE.Material): Room => {
+export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): Promise<Room> => {
+    const pace = createPace();
     const root = new THREE.Group();
     const lamps = new THREE.Group();
     const pieces: THREE.Object3D[] = [];
@@ -152,9 +164,10 @@ export const buildRoom = (photo: THREE.Material): Room => {
     hood.side = THREE.DoubleSide;
     const kit: Kit = { wood, dark, white, steel, ceramic, paper: paperWhite };
     const bulb = new THREE.MeshStandardMaterial({ color: "#fff6e6", emissive: "#ffe2b0" });
-    const shell = buildShell();
+    const shell = buildShell(mirror);
     root.add(shell.g);
 
+    await pace();
     // --- edit desk in the corner
     const screens = [editorScreen(), siteScreen()].map(
         (t) => new THREE.MeshStandardMaterial({ color: "#000000", roughness: 0.35, emissive: "#ffffff", emissiveMap: t })
@@ -170,6 +183,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
     put(desk, -2.95, 0, back + 0.6);
     put(buildChair(cloth(BRAND.indigo, 7), dark, steel), -2.75, 0, back + 1.75, 0.35);
 
+    await pace();
     // --- shelf above the desk, with the megaphone on it
     const shelf = new THREE.Group();
     shelf.add(mesh(box(2.2, 0.045, 0.34, 0.008, 0.06), wood));
@@ -194,10 +208,12 @@ export const buildRoom = (photo: THREE.Material): Room => {
     shelf.add(mini);
     put(shelf, -3.1, 2.25, back + 0.19);
 
+    await pace();
     // --- walls: mood board beside the desk, clock over the way to the set
     put(buildMoodboard(kit), left + 0.004, 1.95, back + 1.35, Math.PI / 2);
     put(buildClock(kit), 0.1, 2.42, back + 0.004);
 
+    await pace();
     // --- photo corner
     const paper = finish(matte(BRAND.sky, 0.94), "plaster", { relief: 0.012, tint: 0.3 });
     paper.side = THREE.DoubleSide;
@@ -234,6 +250,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
 
     const softGlow = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8, emissive: "#fff3dd" });
     const lampAt: [number, number, number][] = [[0.5, 1.95, back + 1.05], [4.38, 2.05, back + 2.05]];
+    const heads: THREE.Object3D[] = [];
     lampAt.forEach(([x, y, z], i) => {
         const stand = new THREE.Group();
         stand.add(buildTripod(y - 0.18, 0.46, dark, steel));
@@ -242,6 +259,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
         head.rotation.order = "YXZ";
         head.rotation.set(0.3, i ? -2.35 : 1.1, 0);
         stand.add(head);
+        heads.push(head);
         put(stand, x, 0, z);
     });
 
@@ -261,6 +279,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
     shoot.add(pro.root);
     put(shoot, 2.55, 0, back + 4.1, 0.1);
 
+    await pace();
     // --- film slate leaning on a wooden crate
     const props = new THREE.Group();
     props.add(buildCrate(0.62, 0.28, 0.42, wood, steel));
@@ -270,6 +289,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
     props.add(board);
     put(props, 1.25, 0, back + 3.2, 0.5);
 
+    await pace();
     // --- crew corner: director's chair, open lens case, tape, reflector, cables to the wall
     put(buildDirectorChair(kit, canvas, woodUp), 1.5, 0, 0.35, Math.PI - 0.35);
     put(buildGearCase(kit), 0.15, 0, back + 3.0, 0.75);
@@ -285,6 +305,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
     );
     put(cables, 0, 0, 0);
 
+    await pace();
     // --- prints between the desk and the set
     const poster = (text: string, bg: string, ink: string) =>
         drawing(300, 400, (c) => {
@@ -305,6 +326,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
     });
     put(prints, -1.32, 2.05, back + 0.03);
 
+    await pace();
     // --- reel stand: ring light with a phone
     const ringGlow = new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#eaf6ff" });
     const reel = new THREE.Group();
@@ -315,9 +337,11 @@ export const buildRoom = (photo: THREE.Material): Room => {
     reel.add(phone);
     put(reel, 3.6, 0, 3.15, 0.7);
 
+    await pace();
     // --- sideboard with the record player, under the logo
     put(buildSideboard(kit), left + 0.26, 0, -0.75, Math.PI / 2);
 
+    await pace();
     // --- left wall: the logo, then slats with shelves
     const logo = buildModel("logo");
     const logoMats: THREE.MeshPhysicalMaterial[] = [];
@@ -358,6 +382,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
     slats.add(chart, shelfPlant, vase, cube, compact);
     put(slats, left + 0.05, 0, 2.5, Math.PI / 2);
 
+    await pace();
     // --- lounge
     put(buildCarpet(3.9, 2.5, finish(matte("#ccd3ea", 1), "pile"), matte("#f1eee6", 0.95)), -1.35, 0, 2.6);
     put(buildSofa(linen, cloth("#5bb848", 6), cloth(BRAND.indigo, 6), cloth("#8fc7dd", 6), wood), -1.2, 0, 1.5);
@@ -379,6 +404,7 @@ export const buildRoom = (photo: THREE.Material): Room => {
     put(table, -0.35, 0.028, 3.05);
     put(buildPouf(cloth(BRAND.leaf, 7), matte("#e0ad78", 0.5)), 0.42, 0.028, 3.45);
 
+    await pace();
     // --- planter behind the sofa, floor plants
     const planter = new THREE.Group();
     [-1, 1].forEach((k) => {
@@ -395,11 +421,13 @@ export const buildRoom = (photo: THREE.Material): Room => {
     put(planter, -1.2, 0, 0.62);
     put(buildPlant(1.05, 24, leafMat, ceramic, stalk, 12), -0.65, 0, back + 0.55, 0, 1.15);
 
+    await pace();
     // --- floor lamp by the sofa
     const shade = finish(new THREE.MeshStandardMaterial({ color: "#fbeeda", roughness: 0.95, emissive: "#ffc27a", side: THREE.DoubleSide }), "weave", { scale: 8, relief: 0.35 });
     const lamp = buildFloorLamp(shade, dark, bulb);
     put(lamp, 0.95, 0, 1.35);
 
+    await pace();
     // --- practical lights and halos, only felt at night
     const lights: [THREE.PointLight, number][] = [];
     const practical = (color: string, power: number, reach: number, at: [number, number, number], casts = false) => {
@@ -456,16 +484,30 @@ export const buildRoom = (photo: THREE.Material): Room => {
         mix(shell.trim, "trim", n);
         mix(shell.slab, "slab", n);
         lights.forEach(([l, power]) => (l.intensity = power * n));
-        halos.forEach(([m, power]) => (m.opacity = power * n));
-        screens.forEach((m) => (m.emissiveIntensity = 0.85 + n * 0.25));
-        logoMats.forEach((m) => (m.emissiveIntensity = n * 0.75));
-        softGlow.emissiveIntensity = 0.35 + n * 1.3;
-        ringGlow.emissiveIntensity = 0.4 + n * 1.2;
-        shade.emissiveIntensity = 0.06 + n * 1.1;
+        halos.forEach(([m, power]) => (m.opacity = power * n * 0.5));
+        screens.forEach((m) => (m.emissiveIntensity = 0.85 + n * 0.45));
+        logoMats.forEach((m) => (m.emissiveIntensity = n * 1.35));
+        softGlow.emissiveIntensity = 0.35 + n * 1.45;
+        ringGlow.emissiveIntensity = 0.4 + n * 1.35;
+        shade.emissiveIntensity = 0.06 + n * 1.35;
         bulb.emissiveIntensity = 0.2 + n * 5;
     };
     setNight(0);
-    pieces.forEach(pack);
+    for (const piece of pieces) {
+        await pace();
+        pack(piece);
+    }
 
-    return { root, pieces, setNight, lamps, rims, casters, lens: pro.front, shoot, subject: [shell.g, sweep, products] };
+    root.updateMatrixWorld(true);
+    const beams: Beam[] = heads.map((head) => ({
+        at: head.localToWorld(new THREE.Vector3(0, 0, -0.35)),
+        to: head.getWorldDirection(new THREE.Vector3()),
+        color: "#ffe9cc",
+        power: 0.42,
+        reach: 3.4,
+        spread: 0.86,
+    }));
+    [-1, 1].forEach((up) => beams.push({ at: new THREE.Vector3(0.95, 1.68 - up * 0.12, 1.35), to: new THREE.Vector3(0, up, 0), color: "#ffb765", power: 0.13, reach: up > 0 ? 1.5 : 1.9, spread: 0.74 }));
+
+    return { root, pieces, setNight, below: shell.below, beams, lamps, rims, casters, lens: pro.front, shoot, subject: [shell.g, sweep, products] };
 };

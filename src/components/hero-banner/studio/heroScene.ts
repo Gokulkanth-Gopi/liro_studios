@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { createBaker } from "./bake";
+import { createMirror } from "./mirror";
+import { breathe } from "./pace";
 import { type Key, buildPath } from "./path";
 import { photoMaterial } from "./photo";
+import { type Beam, createPost } from "./post";
 import { ROOM, buildRoom, softSpot } from "./room";
 import { INTO_LENS, OUT_OF_LENS } from "./steps";
 import { CAMERA_CENTRE, SCREEN, buildStory } from "./story";
@@ -43,34 +46,45 @@ const reach = (height: number, fov: number) => height / 2 / Math.tan(THREE.MathU
  * out once for every vertex when the scene starts (bake.ts). At night the room's own lamps
  * take over. The room stands still after its intro, so its shadow maps are drawn once; the
  * sun then follows the story and is redrawn as things move.
+ *
+ * The varnished floor mirrors the room (mirror.ts). Beams of light, glow and the colour
+ * grade are added to the finished picture (post.ts).
  */
-export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMotion: boolean; dark: boolean }): HeroScene => {
+export const createHeroScene = async (canvas: HTMLCanvasElement, options: { reducedMotion: boolean; dark: boolean }): Promise<HeroScene> => {
     const { reducedMotion } = options;
     const small = canvas.clientWidth < 768;
-    const { renderer, scene, dispose } = createStudio(canvas);
+    const { renderer, scene, dispose } = createStudio(canvas, false); // post.ts smooths the edges
     const camera = new THREE.PerspectiveCamera(HOME_FOV, 1, 1, 120);
     scene.add(camera);
 
     const shotTarget = new THREE.WebGLRenderTarget(small ? 768 : 1536, small ? 512 : 1024, { type: THREE.HalfFloatType, samples: 4 });
     const photo = photoMaterial(shotTarget.texture);
 
-    const room = buildRoom(photo);
+    const mirror = createMirror(renderer, scene, small);
+    await breathe();
+    const room = await buildRoom(photo, mirror.uniforms);
+    await breathe();
     const tunnel = buildTunnel(photo);
+    await breathe();
     const story = buildStory(shotTarget.texture, small);
+    await breathe();
     tunnel.root.position.y = LIFT;
     story.root.position.y = LIFT;
     scene.add(room.root, room.lamps, tunnel.root, story.root);
 
     const key = sun("#fff1dc", small ? 1024 : 2048);
     scene.add(key, key.target);
+    const post = createPost(renderer, small, key);
 
     // Procedural materials, then the light every surface gets from sky and surroundings
     const surfaces = createSurfaces(renderer, small);
     const baker = createBaker(renderer, small);
     surfaces.light.bakeMap.value = baker.texture;
     surfaces.apply(scene);
-    baker.bake([room.root], small ? 64 : 160);
-    story.still.forEach((group) => baker.bake(group, small ? 40 : 80));
+    await breathe();
+    await baker.bake([room.root], small ? 64 : 160);
+    for (const group of story.still) await baker.bake(group, small ? 40 : 80);
+    await breathe();
 
     // Soft pool of shade under the floating room
     const ground = new THREE.Mesh(
@@ -96,6 +110,17 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
     const [rimA, rimB] = room.rims;
     const lampHome = room.rims.map((l) => l.position.clone());
 
+    const sunRays = {
+        color: new THREE.Color(),
+        min: new THREE.Vector3(-ROOM.w / 2, 0, -ROOM.d / 2),
+        max: new THREE.Vector3(ROOM.w / 2, ROOM.h + 0.5, ROOM.d / 2),
+    };
+    // two stage lights over the edit lab and the logo
+    const stageBeams: Beam[] = [-1, 1].map((side) => {
+        const at = new THREE.Vector3(side * 3.4, LIFT + 4.2, -1.6);
+        return { at, to: new THREE.Vector3(side * 0.3, LIFT - 0.6, -0.4).sub(at).normalize(), color: side < 0 ? "#7cc4ff" : "#a4f09a", power: 0.7, reach: 7, spread: 0.955, from: 3 };
+    });
+
     const tint = new THREE.Color();
     const applyNight = () => {
         room.setNight(night);
@@ -109,6 +134,11 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
         bounceLight.value.set("#fff0de").lerp(tint.set(inRoom ? "#ffc98f" : "#a9b4ff"), night).multiplyScalar(inRoom ? lerp(1.7, 0.55, night) : lerp(1.7, 0.7, night));
         ground.material.opacity = lerp(0.4, 0.75, night);
         ground.material.color.set("#2a3570").lerp(new THREE.Color("#05060f"), night);
+        mirror.uniforms.mirrorGain.value = inRoom ? lerp(1.5, 3.2, night) : 0;
+        if (inRoom) {
+            sunRays.color.set("#fff0d2").multiplyScalar(0.024 * (1 - night));
+            post.light(room.beams, small ? null : sunRays, night);
+        } else post.light(mode === "story" ? stageBeams : [], null, night);
         scene.environmentIntensity = inRoom ? lerp(0.5, 0.16, night) : lerp(0.72, 0.55, night);
         if (!inRoom) {
             room.casters.forEach((l) => (l.intensity = 0));
@@ -284,7 +314,16 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
             story.update(p, time);
             key.shadow.needsUpdate = true;
         }
+        present();
+    };
+
+    const present = () => {
+        if (mode === "room") mirror.render(camera, [...room.below, ground, veil]);
+        renderer.setRenderTarget(post.target);
+        renderer.clear();
         renderer.render(scene, camera);
+        renderer.setRenderTarget(null);
+        post.render(camera, time, { night, glow: lerp(0.2, 0.5, night), floorAt: lerp(1.6, 1, night) });
     };
 
     const eye = new THREE.PerspectiveCamera(33, 1.5, 0.1, 30);
@@ -312,22 +351,29 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
     };
 
     /** Draw each later scene once up front so nothing compiles or uploads mid-scroll. */
-    const warmUp = () => {
+    const warmUp = async () => {
         if (reducedMotion) return;
         const view = new THREE.PerspectiveCamera(60, 1, 0.1, 120);
         view.position.set(0, LIFT, 6);
-        renderer.setSize(16, 16, false);
-        (["tunnel", "story"] as Mode[]).forEach((m) => {
+        // drawn into a tiny picture of the same kind as the real one, so the same shaders get built
+        const tiny = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+        for (const m of ["tunnel", "story"] as Mode[]) {
+            await breathe();
+            if (gone) break;
             setMode(m);
             const shown: THREE.Object3D[] = [];
             scene.getObjectById(m === "story" ? story.root.id : tunnel.root.id)?.traverse((o) => {
                 if (!o.visible) shown.push(o);
                 o.visible = true;
             });
+            renderer.setRenderTarget(tiny);
             renderer.render(scene, view);
+            renderer.setRenderTarget(null);
             shown.forEach((o) => (o.visible = false));
-        });
-        setMode("room");
+        }
+        tiny.dispose();
+        await breathe();
+        if (!gone) setMode("room");
     };
 
     // Slower graphics cards get fewer pixels instead of a stutter
@@ -393,6 +439,9 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
         const full = Math.min(window.devicePixelRatio, small ? 1.75 : 2, Math.max(1, Math.sqrt(2.6e6 / (w * h))));
         renderer.setPixelRatio(Math.max(0.8, full * quality));
         renderer.setSize(w, h, false);
+        const px = renderer.getDrawingBufferSize(new THREE.Vector2());
+        post.setSize(px.x, px.y);
+        mirror.setSize(px.x, px.y);
     };
     const resize = () => {
         const w = canvas.clientWidth;
@@ -407,11 +456,13 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
     // Shaders compile in the background; the page stays responsive and the room arrives when they are done
     let ready = false;
     let gone = false;
-    const begin = () => {
+    const begin = async () => {
+        if (gone) return;
+        takePhoto();
+        await breathe();
+        await warmUp();
         if (gone) return;
         ready = true;
-        takePhoto();
-        warmUp();
         resize();
         start();
     };
@@ -419,8 +470,10 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
     camera.updateMatrixWorld(true);
     renderer.setRenderTarget(shotTarget);
     const forPhoto = room.subject.map((o) => renderer.compileAsync(o, eye, scene));
+    const forRoom = renderer.compileAsync(scene, camera);
     renderer.setRenderTarget(null);
-    Promise.all([...forPhoto, renderer.compileAsync(scene, camera)]).then(begin, begin);
+    const compiling = Promise.all([...forPhoto, forRoom, post.warm()]);
+    compiling.then(begin, begin);
 
     return {
         resize,
@@ -447,10 +500,16 @@ export const createHeroScene = (canvas: HTMLCanvasElement, options: { reducedMot
         dispose: () => {
             gone = true;
             stop();
-            shotTarget.dispose();
-            surfaces.dispose();
-            baker.dispose();
-            dispose();
+            // Three.js still looks at the materials while shaders are being built, so
+            // leaving the page in that moment must not take them away
+            compiling.catch(() => {}).then(() => {
+                shotTarget.dispose();
+                surfaces.dispose();
+                baker.dispose();
+                mirror.dispose();
+                post.dispose();
+                dispose();
+            });
         },
     };
 };

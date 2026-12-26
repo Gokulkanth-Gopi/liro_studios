@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
+import type { MirrorUniforms } from "./mirror";
 import { litSide, softShadow } from "./shadow";
 
 /**
  * Procedural surfaces. Every pattern below is computed on the graphics card when the scene
- * starts (nothing is downloaded): colour variation, roughness variation and relief.
+ * starts (nothing is downloaded): a full set of PBR maps with colour, roughness, normal,
+ * occlusion (dirt and shade in the hollows) and wear (raised edges rubbed smooth).
  * Materials ask for one with `finish()`; `createSurfaces().apply()` wires them all up, and
  * also adds the baked room light (see bake.ts) and soft shadows (see shadow.ts).
  */
@@ -135,6 +137,17 @@ const PATTERN = /* glsl */ `
     }
     void main() {
         vec3 s = surf(vUv);
+        #ifdef CAVITY
+            // how far this spot lies below, or stands above, what surrounds it
+            float round = 0.0;
+            for (int i = 0; i < 8; i++) {
+                float a = float(i) * 0.785398, r = i % 2 == 0 ? 2.5 : 6.0;
+                round += surf(vUv + vec2(cos(a), sin(a)) * r * texel).z;
+            }
+            float lift = (s.z - round / 8.0) * GAIN * 0.32;
+            gl_FragColor = vec4(1.0 - clamp(-lift, 0.0, 0.85), clamp(lift, 0.0, 1.0), 0.0, 1.0);
+            return;
+        #endif
         vec2 slope = vec2(surf(vUv + vec2(texel, 0)).z, surf(vUv + vec2(0, texel)).z) - s.z;
         gl_FragColor = vec4(s.xy, 0.5 + 0.5 * clamp(slope * GAIN, -1.0, 1.0));
     }`;
@@ -144,12 +157,12 @@ const GAIN: Record<SurfaceKind, number> = { wood: 3, planks: 3.5, plaster: 7, we
 
 export type Surfaces = ReturnType<typeof createSurfaces>;
 
-export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) => {
-    const targets = new Map<SurfaceKind, THREE.WebGLRenderTarget>();
-    const pattern = (kind: SurfaceKind) => {
-        const known = targets.get(kind);
+export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean, steep = 0.3) => {
+    const targets = new Map<string, THREE.WebGLRenderTarget>();
+    const pattern = (kind: SurfaceKind, cavity = false) => {
+        const known = targets.get(kind + cavity);
         if (known) return known.texture;
-        const size = (kind === "planks" ? 1024 : 512) * (small && kind !== "planks" ? 0.5 : 1);
+        const size = (kind === "planks" ? 2048 : 1024) * (small ? (kind === "planks" ? 0.5 : 0.25) : cavity ? 0.5 : 1);
         const target = new THREE.WebGLRenderTarget(size, size, {
             wrapS: THREE.RepeatWrapping,
             wrapT: THREE.RepeatWrapping,
@@ -158,10 +171,12 @@ export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) =>
             depthBuffer: false,
             anisotropy: small ? 4 : 8,
         });
+        // relief is measured in steps of the size it was tuned for, so more pixels only add detail
+        const step = 1 / (kind === "planks" ? 1024 : small ? 256 : 512);
         const quad = new FullScreenQuad(
             new THREE.ShaderMaterial({
-                defines: { KIND: KINDS.indexOf(kind), GAIN: GAIN[kind].toFixed(1) },
-                uniforms: { texel: { value: 1 / size } },
+                defines: { KIND: KINDS.indexOf(kind), GAIN: GAIN[kind].toFixed(1), ...(cavity ? { CAVITY: "" } : {}) },
+                uniforms: { texel: { value: step } },
                 vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
                 fragmentShader: PATTERN,
                 depthTest: false,
@@ -174,7 +189,7 @@ export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) =>
         renderer.setRenderTarget(null);
         quad.material.dispose();
         quad.dispose();
-        targets.set(kind, target);
+        targets.set(kind + cavity, target);
         return target.texture;
     };
 
@@ -193,21 +208,23 @@ export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) =>
         const f = m.userData.finish as Finish | undefined;
         const grain = f && {
             grainMap: { value: pattern(f.kind) },
+            ...(small ? {} : { cavityMap: { value: pattern(f.kind, true) } }),
             grainScale: { value: f.scale },
             grainAmount: { value: new THREE.Vector3(f.relief, f.tint, f.rough) },
             grainAxis: { value: f.axis },
             grainVary: { value: f.vary ? 1 : 0 },
         };
+        const mirror = m.userData.mirror as MirrorUniforms | undefined;
         // a faint lacquer layer costs as much as a strong one: fold it into the surface itself
         const lacquer = m as THREE.MeshPhysicalMaterial;
         if (lacquer.clearcoat > 0 && lacquer.clearcoat < 0.4) {
             m.roughness *= 1 - lacquer.clearcoat * 0.4;
             lacquer.clearcoat = 0;
         }
-        m.customProgramCacheKey = () => `liro-${f ? "grain" : "plain"}-${small}`;
+        m.customProgramCacheKey = () => `liro-${f ? "grain" : "plain"}-${mirror ? "mirror" : ""}-${small}`;
         m.onBeforeCompile = (shader) => {
-            Object.assign(shader.uniforms, light, grain);
-            shader.defines = { ...shader.defines, ...(f ? { GRAIN: "" } : {}) };
+            Object.assign(shader.uniforms, light, grain, mirror);
+            shader.defines = { ...shader.defines, ...(f ? { GRAIN: "", ...(small ? {} : { CAVITY: "" }) } : {}), ...(mirror ? { MIRROR: "" } : {}) };
             shader.vertexShader = shader.vertexShader
                 .replace(
                     "#include <common>",
@@ -216,6 +233,10 @@ export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) =>
                     uniform highp sampler2D bakeMap;
                     uniform float bakeMix;
                     varying vec4 vBake;
+                    #ifdef MIRROR
+                        uniform mat4 mirrorMatrix;
+                        varying vec4 vMirrorAt;
+                    #endif
                     #ifdef GRAIN
                         uniform float grainScale;
                         uniform float grainVary;
@@ -229,19 +250,30 @@ export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) =>
                     int id = int(bakeId + 0.5);
                     int wide = textureSize(bakeMap, 0).x;
                     vBake = mix(vec4(vec3(0.14), 0.86), texelFetch(bakeMap, ivec2(id % wide, id / wide), 0), id > 0 ? bakeMix : 0.0);
+                    #ifdef MIRROR
+                        vMirrorAt = mirrorMatrix * modelMatrix * vec4(position, 1.0);
+                    #endif
                     #ifdef GRAIN
                         vGrainAt = position * grainScale + modelMatrix[3].xyz * grainVary * vec3(0.37, 0.53, 0.71);
                         vGrainN = normal;
                     #endif`
                 );
             shader.fragmentShader = shader.fragmentShader
-                .replace("#include <shadowmap_pars_fragment>", softShadow(small))
+                .replace("#include <shadowmap_pars_fragment>", softShadow(small, steep))
                 .replace(
                     "#include <common>",
                     /* glsl */ `#include <common>
                     uniform vec3 skyLight;
                     uniform vec3 bounceLight;
                     varying vec4 vBake;
+                    #ifdef MIRROR
+                        uniform sampler2D mirrorMap;
+                        uniform float mirrorGain;
+                        varying vec4 vMirrorAt;
+                    #endif
+                    #ifdef CAVITY
+                        uniform sampler2D cavityMap;
+                    #endif
                     #ifdef GRAIN
                         uniform sampler2D grainMap;
                         uniform vec3 grainAmount;
@@ -267,13 +299,21 @@ export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) =>
                         vec2 sx = gx.zw * 2.0 - 1.0, sy = gy.zw * 2.0 - 1.0, sz = gz.zw * 2.0 - 1.0;
                         vec3 slope = turnGrain(vec3(0.0, sx.y, sx.x) * gw.x + vec3(sy.x, 0.0, sy.y) * gw.y + vec3(sz.x, sz.y, 0.0) * gw.z);
                         diffuseColor.rgb *= mix(1.0, look.x, grainAmount.y);
+                        float hollow = 1.0, worn = 0.0;
+                        #ifdef CAVITY
+                            vec2 cavity = texture2D(cavityMap, gp.zy).xy * gw.x + texture2D(cavityMap, gp.xz).xy * gw.y + texture2D(cavityMap, gp.xy).xy * gw.z;
+                            float deep = min(grainAmount.x * 2.2, 1.0);
+                            hollow = mix(1.0, cavity.x, deep);
+                            worn = cavity.y * deep;
+                            diffuseColor.rgb *= mix(1.0, hollow, 0.35) * (1.0 + worn * 0.12);
+                        #endif
                     #endif`
                 )
                 .replace(
                     "#include <roughnessmap_fragment>",
                     /* glsl */ `#include <roughnessmap_fragment>
                     #ifdef GRAIN
-                        roughnessFactor = clamp(roughnessFactor + (look.y - 0.5) * grainAmount.z, 0.03, 1.0);
+                        roughnessFactor = clamp(roughnessFactor + (look.y - 0.5) * grainAmount.z + (1.0 - hollow) * 0.2 - worn * 0.18, 0.03, 1.0);
                     #endif`
                 )
                 .replace(
@@ -292,12 +332,28 @@ export const createSurfaces = (renderer: THREE.WebGLRenderer, small: boolean) =>
                     {
                         // at a silhouette the interpolated value can fall just below zero
                         float open = pow(clamp(vBake.a, 0.0, 1.0), 1.7);
+                        #ifdef GRAIN
+                            open *= hollow;
+                        #endif
                         iblIrradiance *= open;
                         irradiance += skyLight * open + bounceLight * max(vBake.rgb, 0.0);
                         // reflections fade in corners too, more so on rough surfaces
                         float nv = saturate(dot(geometryNormal, geometryViewDir));
                         float shine = saturate(pow(nv + open, exp2(-16.0 * material.roughness - 1.0)) - 1.0 + open);
                         radiance *= shine;
+                        #ifdef MIRROR
+                        {
+                            // ripples in the varnish bend the image, rough boards blur it
+                            vec2 at = vMirrorAt.xy / vMirrorAt.w + slope.xz * vec2(0.012, 0.02);
+                            float blur = 1.0 + 3.2 * material.roughness;
+                            vec2 px = exp2(blur) / vec2(textureSize(mirrorMap, 0));
+                            vec4 seen = textureLod(mirrorMap, at, blur) * 2.0;
+                            seen += textureLod(mirrorMap, at + px * vec2(0.5, 0.2), blur) + textureLod(mirrorMap, at + px * vec2(-0.2, 0.5), blur);
+                            seen += textureLod(mirrorMap, at + px * vec2(-0.5, -0.2), blur) + textureLod(mirrorMap, at + px * vec2(0.2, -0.5), blur);
+                            seen /= 6.0;
+                            radiance = mix(radiance, min(seen.rgb, vec3(6.0)) * mirrorGain, clamp(seen.a, 0.0, 1.0) * step(0.001, mirrorGain));
+                        }
+                        #endif
                         #ifdef USE_CLEARCOAT
                             clearcoatRadiance *= mix(shine, 1.0, 0.25);
                         #endif
