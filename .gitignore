@@ -46,3 +46,6 @@ next-env.d.ts
 
 # local test-tool logs
 /.playwright-mcp/
+
+# full-size source images, not used by the site
+/image-originals/
