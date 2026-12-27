@@ -8,7 +8,6 @@ import gsap from "gsap";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { HERO_READY } from "@/components/shared/Preloader/Preloader";
 import type { HeroScene } from "./studio/heroScene";
 import { STEPS } from "./studio/steps";
 import "./home-hero.scss";
@@ -74,8 +73,10 @@ const HomeMainHero = () => {
             scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
         };
 
-        // The 3D scene is heavy: let the text, styles and fonts finish first
-        const load = () => import("./studio/heroScene")
+        // Fetch the 3D code right away, but only start it once the text, styles and fonts are done
+        const code = import("./studio/heroScene");
+        code.catch(() => {});
+        const load = () => code
             .then(async ({ createHeroScene }) => {
                 if (cancelled) return;
                 const dark = document.documentElement.classList.contains("liro-dark");
@@ -91,12 +92,10 @@ const HomeMainHero = () => {
                 resizer.observe(canvas);
                 watcher.observe(hero);
                 setReady(true);
-                window.dispatchEvent(new Event(HERO_READY));
             })
             .catch((err) => {
                 // No WebGL: the hero still works as text on its backdrop
                 console.warn("3D hero unavailable", err);
-                window.dispatchEvent(new Event(HERO_READY));
             });
         let timer = 0;
         const soon = () => {
