@@ -9,8 +9,6 @@ import "swiper/css/pagination";
 import "./globals.scss";
 import "./theme-light.generated.css";
 import "./theme-light.scss";
-import "@/components/service/ServiceDetail/service-layouts.scss";
-import "@/components/service/ServiceDetail/service-review.scss";
 import ThemeProvider from "@/provider/ThemeProvider";
 import { siteConfig } from "@/config/site";
 import { pageSeo } from "@/config/seo";

@@ -28,6 +28,8 @@ const INTRO = 0.7;
 const STAGGER = 0.07;
 /** The lens and what follows live high above the room, clear of its lamps and shadows. */
 const LIFT = 60;
+/** How far the journey goes while the scenes after the room are still being made. */
+const WAIT_AT = 0.27;
 const HOME: [number, number, number] = [0, 0.9, 0];
 const HOME_YAW = Math.PI / 4;
 const HOME_PITCH = 0.6;
@@ -47,6 +49,9 @@ const reach = (height: number, fov: number) => height / 2 / Math.tan(THREE.MathU
  * take over. The room stands still after its intro, so its shadow maps are drawn once; the
  * sun then follows the story and is redrawn as things move.
  *
+ * The room is shown as soon as it is built. The lens, the edit lab and the logo come much
+ * further down the page, so they are made once the room has furnished itself.
+ *
  * The varnished floor mirrors the room (mirror.ts). Beams of light, glow and the colour
  * grade are added to the finished picture (post.ts).
  */
@@ -64,13 +69,10 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
     await breathe();
     const room = await buildRoom(photo, mirror.uniforms);
     await breathe();
-    const tunnel = buildTunnel(photo);
-    await breathe();
-    const story = buildStory(shotTarget.texture, small);
-    await breathe();
-    tunnel.root.position.y = LIFT;
-    story.root.position.y = LIFT;
-    scene.add(room.root, room.lamps, tunnel.root, story.root);
+    /** What the camera meets after the room; made later, see `prepareRest`. */
+    let tunnel: ReturnType<typeof buildTunnel> | null = null;
+    let story: ReturnType<typeof buildStory> | null = null;
+    scene.add(room.root, room.lamps);
 
     const key = sun("#fff1dc", small ? 1024 : 2048);
     scene.add(key, key.target);
@@ -83,7 +85,6 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
     surfaces.apply(scene);
     await breathe();
     await baker.bake([room.root], small ? 64 : 160);
-    for (const group of story.still) await baker.bake(group, small ? 40 : 80);
     await breathe();
 
     // Soft pool of shade under the floating room
@@ -124,8 +125,8 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
     const tint = new THREE.Color();
     const applyNight = () => {
         room.setNight(night);
-        tunnel.setNight(night);
-        story.setNight(night);
+        tunnel?.setNight(night);
+        story?.setNight(night);
         const inRoom = mode === "room";
         key.intensity = inRoom ? lerp(3.1, 0.24, night) : lerp(2.5, 2.1, night);
         key.color.set("#fff1dc").lerp(tint.set(inRoom ? "#8fa2ff" : "#cfd8ff"), night);
@@ -156,8 +157,8 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         mode = next;
         const inRoom = next === "room";
         room.root.visible = ground.visible = inRoom;
-        tunnel.root.visible = next === "tunnel";
-        story.root.visible = next === "story";
+        if (tunnel) tunnel.root.visible = next === "tunnel";
+        if (story) story.root.visible = next === "story";
         const y = inRoom ? 0 : LIFT;
         key.position.set(inRoom ? 5 : 3.5, y + (inRoom ? 11 : 8), 9);
         key.target.position.set(0, y, 0);
@@ -292,6 +293,8 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
     let visible = true;
     let time = reducedMotion ? introEnd : 0;
     let settled = false;
+    let turn = 0;
+    let resting = 0;
     let drawn = false;
     let last = 0;
 
@@ -300,25 +303,36 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         const next: Mode = p < INTO_LENS ? "room" : p < OUT_OF_LENS ? "tunnel" : "story";
         if (next !== mode) setMode(next);
         if (mode === "room" && !settled) {
-            room.pieces.forEach((o, i) => o.scale.setScalar(Math.max(0.0001, easeOutBack(clamp((time - i * STAGGER) / INTRO, 0, 1)))));
+            room.pieces.forEach((o, i) => {
+                const t = clamp((time - i * STAGGER) / INTRO, 0, 1);
+                // not drawn before its turn, so the pieces also reach the graphics card one by one
+                o.visible = t > 0;
+                o.scale.setScalar(Math.max(0.0001, easeOutBack(t)));
+            });
             const last = time >= introEnd;
             // by day the lamps are off, so their shadows can wait until everything stands still
-            [key, ...(night > 0 || last ? room.casters : [])].forEach((l) => (l.shadow.needsUpdate = true));
+            const lights = [key, ...(night > 0 || last ? room.casters : [])];
+            // a phone redraws one light's shadows per frame, in turn: too quick to see, far less work
+            if (small && !reducedMotion) lights[turn++ % lights.length]!.shadow.needsUpdate = true;
+            else lights.forEach((l) => (l.shadow.needsUpdate = true));
             // the shade under each piece arrives with it
             surfaces.light.bakeMix.value = clamp(time / introEnd, 0, 1);
-            settled = time >= introEnd;
+            // everything stands still: each light still gets its turn before the picture rests
+            if (last) resting++;
+            settled = last && (!small || reducedMotion || resting >= lights.length);
         }
         place();
-        if (mode === "tunnel") tunnel.update(camera.position.z, time);
+        if (mode === "tunnel") tunnel?.update(camera.position.z, time);
         if (mode === "story") {
-            story.update(p, time);
+            story?.update(p, time);
             key.shadow.needsUpdate = true;
         }
         present();
     };
 
     const present = () => {
-        if (mode === "room") mirror.render(camera, [...room.below, ground, veil]);
+        // while the room furnishes itself, a phone renews the floor's reflection every other frame
+        if (mode === "room" && (!small || settled || turn % 2)) mirror.render(camera, [...room.below, ground, veil]);
         renderer.setRenderTarget(post.target);
         renderer.clear();
         renderer.render(scene, camera);
@@ -352,7 +366,6 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
 
     /** Draw each later scene once up front so nothing compiles or uploads mid-scroll. */
     const warmUp = async () => {
-        if (reducedMotion) return;
         const view = new THREE.PerspectiveCamera(60, 1, 0.1, 120);
         view.position.set(0, LIFT, 6);
         // drawn into a tiny picture of the same kind as the real one, so the same shaders get built
@@ -362,7 +375,7 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
             if (gone) break;
             setMode(m);
             const shown: THREE.Object3D[] = [];
-            scene.getObjectById(m === "story" ? story.root.id : tunnel.root.id)?.traverse((o) => {
+            (m === "story" ? story : tunnel)?.root.traverse((o) => {
                 if (!o.visible) shown.push(o);
                 o.visible = true;
             });
@@ -375,6 +388,39 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         await breathe();
         if (!gone) setMode("room");
     };
+
+    let complete = false;
+    /** Build, light and warm up the scenes after the room, in small steps while the room is on show. */
+    const prepareRest = async () => {
+        const place = (root: THREE.Object3D) => {
+            root.position.y = LIFT;
+            root.visible = false;
+            surfaces.apply(root);
+            scene.add(root);
+        };
+        await breathe();
+        if (gone) return;
+        tunnel = buildTunnel(photo);
+        place(tunnel.root);
+        await breathe();
+        if (gone) return;
+        story = buildStory(shotTarget.texture, small);
+        place(story.root);
+        for (const group of story.still) {
+            await breathe();
+            if (gone) return;
+            await baker.bake(group, small ? 40 : 80);
+        }
+        if (gone) return;
+        applyNight();
+        renderer.setRenderTarget(shotTarget);
+        const shaders = [tunnel, story].map(({ root }) => renderer.compileAsync(root, camera, scene));
+        renderer.setRenderTarget(null);
+        await Promise.all(shaders);
+        await warmUp();
+        complete = !gone;
+    };
+    let rest: Promise<void> | null = null;
 
     // Slower graphics cards get fewer pixels instead of a stutter
     let quality = 1;
@@ -398,7 +444,8 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
     };
 
     const loop = (now: number) => {
-        if (settled && drawn) watchSpeed(now - last);
+        // while the later scenes are being made, slow frames say nothing about the graphics card
+        if (complete && drawn) watchSpeed(now - last);
         const elapsed = Math.max(0, now - last) / 1000;
         const dt = Math.min(0.05, elapsed);
         last = now;
@@ -409,9 +456,11 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         const before = pointer.sx + pointer.sy;
         pointer.sx += (pointer.x - pointer.sx) * k;
         pointer.sy += (pointer.y - pointer.sy) * k;
-        const step = (journey.to - journey.at) * (1 - Math.exp(-dt * 7));
+        // a very quick visitor waits in front of the lens until what lies behind it is ready
+        const goal = complete ? journey.to : Math.min(journey.to, WAIT_AT);
+        const step = (goal - journey.at) * (1 - Math.exp(-dt * 7));
         const moving = Math.abs(step) > 0.000005;
-        journey.at = moving ? journey.at + step : journey.to;
+        journey.at = moving ? journey.at + step : goal;
         const fading = night !== nightTarget;
         if (fading) {
             night += Math.sign(nightTarget - night) * Math.min(dt / 0.8, Math.abs(nightTarget - night));
@@ -420,6 +469,7 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         // The room stands still, so leave the picture as it is unless something changed
         drawn = mode !== "room" || !settled || fading || moving || Math.abs(pointer.sx + pointer.sy - before) > 0.00005;
         if (drawn) draw();
+        if (settled) rest ??= prepareRest().catch((err) => console.warn("3D story unavailable", err));
         raf = requestAnimationFrame(loop);
     };
     const start = () => {
@@ -460,7 +510,6 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         if (gone) return;
         takePhoto();
         await breathe();
-        await warmUp();
         if (gone) return;
         ready = true;
         resize();
@@ -502,7 +551,7 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
             stop();
             // Three.js still looks at the materials while shaders are being built, so
             // leaving the page in that moment must not take them away
-            void compiling.catch(() => {}).then(() => {
+            void compiling.catch(() => {}).then(() => rest).then(() => {
                 shotTarget.dispose();
                 surfaces.dispose();
                 baker.dispose();
