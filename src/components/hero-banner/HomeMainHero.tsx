@@ -100,7 +100,7 @@ const HomeMainHero = () => {
             });
         let timer = 0;
         const soon = () => {
-            timer = window.setTimeout(() => !cancelled && load(), 250);
+            timer = window.setTimeout(() => !cancelled && load(), 60);
         };
         if (document.readyState === "complete") soon();
         else window.addEventListener("load", soon, { once: true });

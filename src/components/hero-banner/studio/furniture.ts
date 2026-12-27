@@ -144,34 +144,42 @@ const buildThrow = (material: THREE.Material, width: number, over: number, heigh
     return g;
 };
 
-export const buildSofa = (fabric: THREE.Material, accent: THREE.Material, second: THREE.Material, blanket: THREE.Material, wood: THREE.Material) => {
+/** The cushions take a while to shape, so `pace` lets the page breathe between them. */
+export const buildSofa = async (fabric: THREE.Material, accent: THREE.Material, second: THREE.Material, blanket: THREE.Material, wood: THREE.Material, pace: () => Promise<void>) => {
     const g = new THREE.Group();
     g.add(mesh(box(3.06, 0.24, 1.02, 0.05, 0.07), fabric, 0, 0.27, 0));
     g.add(mesh(box(3.08, 0.78, 0.24, 0.09, 0.07), fabric, 0, 0.58, -0.48));
-    [-1.62, 1.62].forEach((x, i) => {
+    for (const [i, x] of [-1.62, 1.62].entries()) {
+        await pace();
         const arm = cushion(0.27, 0.54, 1.12, fabric, { puff: 0.012, seed: 11 + i });
         arm.position.set(x, 0.45, 0);
         g.add(arm);
-    });
-    [-1, 0, 1].forEach((x, i) => {
+    }
+    for (const [i, x] of [-1, 0, 1].entries()) {
+        await pace();
         const seat = cushion(0.985, 0.22, 0.88, fabric, { puff: 0.04, seed: i + 1 });
         seat.position.set(x, 0.5, 0.08);
         g.add(seat);
+        await pace();
         const back = cushion(0.95, 0.54, 0.22, fabric, { puff: 0.055, seed: i + 5 });
         back.position.set(x, 0.86, -0.25);
         back.rotation.x = -0.16;
         g.add(back);
-    });
+    }
+    await pace();
     g.add(mesh(box(0.98, 0.24, 0.95, 0.05, 0.07), fabric, -1, 0.27, 0.92));
     const chaise = cushion(0.985, 0.22, 0.97, fabric, { puff: 0.04, seed: 9 });
     chaise.position.set(-1, 0.5, 0.95);
     g.add(chaise);
+    await pace();
     const pillow = cushion(0.52, 0.5, 0.2, accent, { puff: 0.05, knife: true, seed: 3 });
     pillow.position.set(1.18, 0.86, -0.02);
     pillow.rotation.set(-0.32, -0.28, 0.1);
+    await pace();
     const pillow2 = cushion(0.46, 0.44, 0.18, second, { puff: 0.05, knife: true, seed: 4 });
     pillow2.position.set(-1.2, 0.84, 0.0);
     pillow2.rotation.set(-0.34, 0.3, -0.14);
+    await pace();
     const wrap = buildThrow(blanket, 0.56, 0.3, 0.735);
     wrap.position.set(1.62, 0, 0.12);
     g.add(pillow, pillow2, wrap);

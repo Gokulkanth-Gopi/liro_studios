@@ -31,7 +31,7 @@ const collect = async (roots: THREE.Object3D[], firstId: number, room: number, p
         index: new Uint32Array(indices),
         count: vertices,
     };
-    const v = new THREE.Vector3();
+    const { positions, normals, colors, index } = batch;
     const turn = new THREE.Matrix3();
     let at = 0;
     let ix = 0;
@@ -43,16 +43,31 @@ const collect = async (roots: THREE.Object3D[], firstId: number, room: number, p
         const p = g.getAttribute("position");
         const n = g.getAttribute("normal");
         const ids = new Float32Array(p.count);
-        turn.getNormalMatrix(mesh.matrixWorld);
-        for (let i = 0; i < p.count; i++) {
-            v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).toArray(batch.positions, (at + i) * 3);
-            v.fromBufferAttribute(n, i).applyMatrix3(turn).normalize().toArray(batch.normals, (at + i) * 3);
-            color.toArray(batch.colors, (at + i) * 3);
+        // Tens of thousands of points: plain numbers are many times faster here than vector objects
+        const m = mesh.matrixWorld.elements;
+        const t = turn.getNormalMatrix(mesh.matrixWorld).elements;
+        for (let i = 0, k = at * 3; i < p.count; i++, k += 3) {
+            const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+            positions[k] = m[0]! * x + m[4]! * y + m[8]! * z + m[12]!;
+            positions[k + 1] = m[1]! * x + m[5]! * y + m[9]! * z + m[13]!;
+            positions[k + 2] = m[2]! * x + m[6]! * y + m[10]! * z + m[14]!;
+            const a = n.getX(i), b = n.getY(i), c = n.getZ(i);
+            const nx = t[0]! * a + t[3]! * b + t[6]! * c;
+            const ny = t[1]! * a + t[4]! * b + t[7]! * c;
+            const nz = t[2]! * a + t[5]! * b + t[8]! * c;
+            const long = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+            normals[k] = nx / long;
+            normals[k + 1] = ny / long;
+            normals[k + 2] = nz / long;
+            colors[k] = color.r;
+            colors[k + 1] = color.g;
+            colors[k + 2] = color.b;
             ids[i] = firstId + at + i;
         }
         g.setAttribute("bakeId", new THREE.BufferAttribute(ids, 1));
-        if (g.index) for (let i = 0; i < g.index.count; i++) batch.index[ix++] = at + g.index.getX(i);
-        else for (let i = 0; i < p.count; i++) batch.index[ix++] = at + i;
+        const own = g.index?.array;
+        const total = own ? own.length : p.count;
+        for (let i = 0; i < total; i++) index[ix++] = at + (own ? own[i]! : i);
         at += p.count;
     }
     return batch;
@@ -72,7 +87,7 @@ export const createBaker = (renderer: THREE.WebGLRenderer, small: boolean) => {
     // number 0 means "not baked"
     let used = WIDTH;
 
-    /** Works in small steps. Nothing else may draw with this renderer until it is done. */
+    /** Works in small steps, and leaves the renderer as it found it after each one, so others can draw in between. */
     const bake = async (roots: THREE.Object3D[], directions: number) => {
         const pace = createPace();
         const batch = await collect(roots, used, WIDTH * height - used, pace);
@@ -158,16 +173,25 @@ export const createBaker = (renderer: THREE.WebGLRenderer, small: boolean) => {
             })
         );
 
-        const { autoClear } = renderer;
-        const clearColor = renderer.getClearColor(new THREE.Color());
-        const clearAlpha = renderer.getClearAlpha();
-        renderer.autoClear = false;
-        renderer.setClearColor(0x000000, 0);
+        const clearColor = new THREE.Color();
+        const step = (work: () => void) => {
+            const { autoClear } = renderer;
+            const clearAlpha = renderer.getClearAlpha();
+            renderer.getClearColor(clearColor);
+            renderer.autoClear = false;
+            renderer.setClearColor(0x000000, 0);
+            work();
+            renderer.setRenderTarget(null);
+            renderer.autoClear = autoClear;
+            renderer.setClearColor(clearColor, clearAlpha);
+        };
         result.viewport.set(0, firstRow, WIDTH, rows);
         result.scissor.set(0, firstRow, WIDTH, rows);
         result.scissorTest = true;
-        renderer.setRenderTarget(result);
-        renderer.clear();
+        step(() => {
+            renderer.setRenderTarget(result);
+            renderer.clear();
+        });
         for (let i = 0; i < directions; i++) {
             await pace();
             // evenly spread over the sphere
@@ -180,15 +204,14 @@ export const createBaker = (renderer: THREE.WebGLRenderer, small: boolean) => {
             eye.lookAt(center);
             eye.updateMatrixWorld(true);
             view.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
-            renderer.setRenderTarget(seen);
-            renderer.clear();
-            renderer.render(scene, eye);
-            renderer.setRenderTarget(result);
-            gather.render(renderer);
+            step(() => {
+                renderer.setRenderTarget(seen);
+                renderer.clear();
+                renderer.render(scene, eye);
+                renderer.setRenderTarget(result);
+                gather.render(renderer);
+            });
         }
-        renderer.setRenderTarget(null);
-        renderer.autoClear = autoClear;
-        renderer.setClearColor(clearColor, clearAlpha);
         used += rows * WIDTH;
 
         [geometry, flat, positions, normals, seen, gather, gather.material].forEach((d) => d.dispose());

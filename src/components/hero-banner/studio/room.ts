@@ -218,6 +218,7 @@ export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): 
     const paper = finish(matte(BRAND.sky, 0.94), "plaster", { relief: 0.012, tint: 0.3 });
     paper.side = THREE.DoubleSide;
     const sweep = put(buildBackdrop(paper, dark, 3.3, 2.6, 2.9), 2.55, 0, back + 0.22);
+    await pace();
     const set = new THREE.Group();
     // plaster plinths
     const plinth = finish(matte("#f3f0ea", 0.9), "plaster", { scale: 1.6, relief: 0.12 });
@@ -246,6 +247,7 @@ export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): 
     card.position.set(-0.42, 0, 0.62);
     card.rotation.y = 0.25;
     set.add(bottle, jar, ball, disc, tube, card);
+    await pace();
     const products = put(set, 2.4, 0.015, back + 1.6, 0.12);
 
     const softGlow = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8, emissive: "#fff3dd" });
@@ -263,6 +265,7 @@ export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): 
         put(stand, x, 0, z);
     });
 
+    await pace();
     const shoot = new THREE.Group();
     shoot.add(buildTripod(1.12, 0.5, dark, steel));
     // fluid head with its pan handle
@@ -272,7 +275,9 @@ export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): 
     const gripEnd = mesh(new THREE.CylinderGeometry(0.016, 0.014, 0.12, 18), dark, 0.05, 1.035, 0.33);
     gripEnd.rotation.x = -1.15;
     shoot.add(handle, gripEnd);
+    await pace();
     const pro = buildProCamera(photo, true);
+    await pace();
     pro.root.scale.setScalar(0.42);
     pro.root.position.y = 1.42;
     pro.root.rotation.y = Math.PI;
@@ -292,6 +297,7 @@ export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): 
     await pace();
     // --- crew corner: director's chair, open lens case, tape, reflector, cables to the wall
     put(buildDirectorChair(kit, canvas, woodUp), 1.5, 0, 0.35, Math.PI - 0.35);
+    await pace();
     put(buildGearCase(kit), 0.15, 0, back + 3.0, 0.75);
     const tape = buildTape(kit);
     put(tape, 3.75, 0, back + 3.75, 0.6);
@@ -359,6 +365,7 @@ export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): 
     [[-0.55, 0.95, 0.9], [0.45, 1.6, 0.9], [-0.55, 2.25, 0.8]].forEach(([x = 0, y = 0, w = 1]) =>
         slats.add(mesh(box(w, 0.035, 0.32, 0.006, 0.05), white, x, y + 0.012, 0.19))
     );
+    await pace();
     const chart = buildModel("chart");
     chart.scale.setScalar(0.3);
     chart.position.set(0.58, 1.9, 0.22);
@@ -385,7 +392,9 @@ export const buildRoom = async (photo: THREE.Material, mirror: MirrorUniforms): 
     await pace();
     // --- lounge
     put(buildCarpet(3.9, 2.5, finish(matte("#ccd3ea", 1), "pile"), matte("#f1eee6", 0.95)), -1.35, 0, 2.6);
-    put(buildSofa(linen, cloth("#5bb848", 6), cloth(BRAND.indigo, 6), cloth("#8fc7dd", 6), wood), -1.2, 0, 1.5);
+    await pace();
+    put(await buildSofa(linen, cloth("#5bb848", 6), cloth(BRAND.indigo, 6), cloth("#8fc7dd", 6), wood, pace), -1.2, 0, 1.5);
+    await pace();
     const table = buildTable(wood, dark);
     const laptop = buildLaptop(steel, dark, screens[1]!);
     laptop.position.set(-0.08, 0.46, 0);
