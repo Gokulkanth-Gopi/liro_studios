@@ -38,7 +38,7 @@ const build = (size: keyof typeof SIZES) => {
     const right = w - (wide ? 40 : 14);
     const sourceAt = (s: number): Point =>
         wide ? { x: w * (0.14 + s * 0.24), y: h * 0.53 } : { x: w * (s % 2 ? 0.74 : 0.26), y: h * (s < 2 ? 0.3 : 0.79) };
-    const rowY = (s: number) => h * (wide ? 0.2 : 0.2) + s * h * 0.2;
+    const rowY = (s: number) => h * 0.2 * (s + 1);
     const chartRight = wide ? w * 0.66 : right;
     const weekX = (k: number) => left * (wide ? 0.6 : 0.5) + ((k + 0.5) * (chartRight - left * 0.5)) / 8;
 
@@ -84,7 +84,7 @@ const markScale = (height: number) => `scale(${(height / 884).toFixed(4)})`;
 export const BrokenMark = () => {
     const id = useId();
     return (
-        <svg className="bap-key-mark is-broken" viewBox="-330 -470 660 940">
+        <svg className="bap-key-mark is-broken" viewBox="-330 -470 660 940" aria-hidden="true">
             <MarkShape id={id} />
             <use href={`#${id}`} />
         </svg>

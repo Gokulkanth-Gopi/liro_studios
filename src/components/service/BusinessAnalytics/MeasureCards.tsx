@@ -20,7 +20,7 @@ const Dashboard = () => (
     <div className="mea-dash">
         <div><small>Enquiries</small><b>128</b></div>
         <div><small>Cost per enquiry</small><b>₹240</b></div>
-        <svg viewBox="0 0 300 96" preserveAspectRatio="none">
+        <svg viewBox="0 0 300 96" preserveAspectRatio="none" aria-hidden="true">
             <path className="mea-area" d="M0 80 L43 70 L86 74 L129 52 L172 56 L215 34 L258 38 L300 12 V96 H0 Z" />
             <path className="mea-line" pathLength={1} d="M0 80 L43 70 L86 74 L129 52 L172 56 L215 34 L258 38 L300 12" />
         </svg>
@@ -41,7 +41,7 @@ const Attribution = () => (
 const groups = [['First visit', 54, 0], ['Came back', 31, 54], ['Regulars', 15, 85]] as const;
 const Customers = () => (
     <div className="mea-groups">
-        <svg viewBox="-60 -60 120 120">
+        <svg viewBox="-60 -60 120 120" aria-hidden="true">
             <g transform="rotate(-90)">
                 {groups.map(([name, share, from], i) => (
                     <circle key={name} className={`is-tone-${i}`} r="46" pathLength={100} strokeDasharray={`${share - 1.5} ${101.5 - share}`} strokeDashoffset={-from} />
