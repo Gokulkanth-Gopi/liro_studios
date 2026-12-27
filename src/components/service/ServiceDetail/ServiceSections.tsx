@@ -49,7 +49,7 @@ export const SectionHead = ({ eyebrow, title, text }: { eyebrow: string; title: 
     </div>
 );
 
-type ProcessVariant = 'columns' | 'timeline' | 'path';
+type ProcessVariant = 'columns' | 'timeline';
 
 export const ProcessSection = ({ page, variant = 'columns' }: Props & { variant?: ProcessVariant }) => (
     <section className="sd-section" id="process" aria-labelledby={`${page.slug}-process`}>
@@ -84,30 +84,6 @@ export const ProcessSection = ({ page, variant = 'columns' }: Props & { variant?
                         </li>
                     ))}
                 </ol>
-            )}
-
-            {variant === 'path' && (
-                <div className="sd-path">
-                    <svg className="sd-path-line" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="sdPathGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0" stopColor="#69c45b" />
-                                <stop offset="1" stopColor="#70c6e1" />
-                            </linearGradient>
-                        </defs>
-                        <path d="M460 40 C 700 40, 760 160, 540 230 S 300 360, 540 430 S 760 560, 540 630 S 300 760, 460 790" />
-                    </svg>
-                    <ol>
-                        {page.process.map((step, i) => (
-                            <li key={step.title} className="tp_fade_anim">
-                                <span className="sd-path-node" aria-hidden="true" />
-                                <span className="sd-step-num">Step {i + 1}</span>
-                                <h3 className="sd-h3">{step.title}</h3>
-                                <p className="sd-text">{step.text}</p>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
             )}
         </div>
     </section>

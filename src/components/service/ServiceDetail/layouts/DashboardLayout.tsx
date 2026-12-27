@@ -1,17 +1,12 @@
 "use client";
-import { ChartLine, ChartColumn, ChartPie, Users, Filter, FileText } from 'lucide-react';
 import { ServicePageData } from '@/data/servicePagesData';
-import { Crumb, HeroActions, SectionHead, ProcessSection, RelatedServices, CtaBand, HoverImageCard } from '../ServiceSections';
+import AnalyticsProcess from '@/components/service/BusinessAnalytics/AnalyticsProcess';
+import MeasureCards from '@/components/service/BusinessAnalytics/MeasureCards';
+import { Crumb, HeroActions, SectionHead, RelatedServices, CtaBand } from '../ServiceSections';
 
-const icons = [ChartLine, ChartColumn, ChartPie, Users, Filter, FileText];
 const bars = [38, 62, 45, 80, 58, 92, 70];
-const sparks = [
-    'M2 20 L16 14 L30 17 L44 8 L58 11 L78 3',
-    'M2 16 L16 18 L30 9 L44 12 L58 5 L78 7',
-    'M2 22 L16 12 L30 15 L44 10 L58 13 L78 4',
-];
 
-/** Business Analytics — illustrative live dashboard, data tiles, winding process path. */
+/** Business Analytics — illustrative live dashboard, example report screens, data that moves through the process. */
 const DashboardLayout = ({ page }: { page: ServicePageData }) => (
     <>
         <section className="sd-dash-hero">
@@ -74,34 +69,11 @@ const DashboardLayout = ({ page }: { page: ServicePageData }) => (
         <section className="sd-section">
             <div className="sd-container">
                 <SectionHead eyebrow="What we measure" title={<>From raw numbers to <span className="sd-gradient-text">clear actions</span></>} text={page.tagline} />
-                <div className="sd-hgrid">
-                    {page.offerings.map((o, i) => {
-                        const Icon = icons[i % icons.length] ?? icons[0]!;
-                        return (
-                            <HoverImageCard
-                                key={o.title}
-                                index={i}
-                                title={o.title}
-                                text={o.text}
-                                image={page.offeringImages?.[i]?.image}
-                                alt={page.offeringImages?.[i]?.alt}
-                                delay={`.${(i % 3) + 2}`}
-                                icon={
-                                    <span className="sd-tile-top">
-                                        <Icon />
-                                        <svg className="sd-spark" viewBox="0 0 80 26" aria-hidden="true">
-                                            <path d={sparks[i % sparks.length]} />
-                                        </svg>
-                                    </span>
-                                }
-                            />
-                        );
-                    })}
-                </div>
+                <MeasureCards offerings={page.offerings} />
             </div>
         </section>
 
-        <ProcessSection page={page} variant="path" />
+        <AnalyticsProcess page={page} />
         <CtaBand page={page} />
         <RelatedServices page={page} />
     </>
