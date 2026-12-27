@@ -1,7 +1,7 @@
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { EARTH_TILES } from "./earth";
-import { createPin, pinOnMap, pinScale } from "./pins";
+import { PIN_ROOM, pinOnMap, pinPicture } from "./pins";
 import { HUB, PLACES, type Place } from "./places";
 
 export type StreetMap = {
@@ -78,7 +78,7 @@ export const createStreetMap = (
     [HUB, ...PLACES].forEach((p) => {
         const el = document.createElement("div");
         el.className = "liro-globe-spot";
-        el.append(createPin());
+        el.append(pinPicture());
         new maplibregl.Marker({ element: el, anchor: "bottom", opacityWhenCovered: "0" }).setLngLat([p.lng, p.lat]).addTo(map);
         el.style.cursor = "pointer";
         el.setAttribute("aria-label", p.name);
@@ -88,7 +88,7 @@ export const createStreetMap = (
         });
     });
 
-    const sizePins = () => container.style.setProperty("--pin", pinScale(pinOnMap(map.getZoom(), zoom)));
+    const sizePins = () => container.style.setProperty("--pin", `${(pinOnMap(map.getZoom(), zoom) * PIN_ROOM).toFixed(1)}px`);
     map.on("zoom", sizePins);
     sizePins();
 

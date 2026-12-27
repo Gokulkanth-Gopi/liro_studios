@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { softShadow } from "../hero-banner/studio/shadow";
 import { aimSun, createStudio, sun } from "../hero-banner/studio/studio";
 import { cloudMaterial, earthMaterial, loadEarth } from "./earth";
-import { createPin, pinOnGlobe, pinScale } from "./pins";
+import { PIN_ROOM, pinOnGlobe, pinPicture } from "./pins";
 import { HUB, PLACES, type Place } from "./places";
 
 export type GlobeScene = {
@@ -23,8 +23,6 @@ export type GlobeScene = {
 type Options = {
     dark: boolean;
     reducedMotion: boolean;
-    /** The emoji pins are added here, over the canvas. */
-    pinBox: HTMLElement;
     hubLabel: HTMLElement;
     placeLabel: HTMLElement;
     /** The visitor started turning the globe by hand. */
@@ -94,7 +92,7 @@ const routeCurve = (from: Place, to: Place) => {
  * gently around Salem, can be turned by hand, and turns to a place when one is chosen.
  */
 export const createGlobeScene = (canvas: HTMLCanvasElement, options: Options): GlobeScene => {
-    const { reducedMotion, pinBox, hubLabel, placeLabel, onTurn, onOpen } = options;
+    const { reducedMotion, hubLabel, placeLabel, onTurn, onOpen } = options;
     const { renderer, scene, dispose } = createStudio(canvas);
     const camera = new THREE.PerspectiveCamera(24, 1, 0.2, 30);
     const time = { value: 0 };
@@ -168,10 +166,19 @@ export const createGlobeScene = (canvas: HTMLCanvasElement, options: Options): G
     scene.add(floor);
 
     /* ------------------------------------------------------ pins and routes */
+    // The pins are flat pictures laid over the globe, measured in screen pixels
+    const front = new THREE.Scene();
+    const frontCamera = new THREE.OrthographicCamera(0, 1, 0, -1, 0, 1);
+    const picture = new THREE.CanvasTexture(pinPicture());
+    picture.colorSpace = THREE.SRGBColorSpace;
+    picture.premultiplyAlpha = true;
     const pin = (place: Place) => {
-        const el = createPin();
-        pinBox.append(el);
-        return { place, el, tip: onGlobe(place), grown: 1 };
+        const material = new THREE.SpriteMaterial({ map: picture, premultipliedAlpha: true, depthTest: false, depthWrite: false, toneMapped: false });
+        const sprite = new THREE.Sprite(material);
+        sprite.center.set(0.5, 0);
+        sprite.renderOrder = front.children.length;
+        front.add(sprite);
+        return { place, sprite, material, tip: onGlobe(place), grown: 1 };
     };
     const routeColor = { value: new THREE.Color() };
     const routeFade = { value: 1 };
@@ -262,8 +269,10 @@ export const createGlobeScene = (canvas: HTMLCanvasElement, options: Options): G
             p.grown = reducedMotion ? to : to + (p.grown - to) * Math.exp(-dt * 8);
             const at = onScreen(p);
             const height = heightOf(p);
-            p.el.style.opacity = at.seen.toFixed(3);
-            p.el.style.transform = `translate(${at.x.toFixed(2)}px, ${at.y.toFixed(2)}px) scale(${pinScale(height)})`;
+            p.material.opacity = at.seen;
+            p.sprite.visible = at.seen > 0.004;
+            p.sprite.position.set(at.x, -at.y, 0);
+            p.sprite.scale.setScalar(height * PIN_ROOM);
             const label = p.place === chosen ? placeLabel : p === hub && !chosen ? hubLabel : null;
             if (!label) return;
             label.style.opacity = (at.seen * (1 - THREE.MathUtils.smoothstep(dive.at, 0, 0.25))).toFixed(3);
@@ -283,8 +292,11 @@ export const createGlobeScene = (canvas: HTMLCanvasElement, options: Options): G
         clouds.uniforms.amount.value = 0.85 * real * air;
         sky.visible = clouds.uniforms.amount.value > 0.002;
         routes.forEach((m, i) => (m.uniforms.strong!.value = PLACES[i] === chosen ? 1 : 0));
-        renderer.render(scene, camera);
         placePins(dt);
+        renderer.render(scene, camera);
+        renderer.autoClear = false;
+        renderer.render(front, frontCamera);
+        renderer.autoClear = true;
     };
 
     let raf = 0;
@@ -428,6 +440,9 @@ export const createGlobeScene = (canvas: HTMLCanvasElement, options: Options): G
         const distance = Math.max(1.62 / half, 1.36 / (half * camera.aspect));
         homeAt.set(0, -0.2 + Math.sin(PITCH) * distance, Math.cos(PITCH) * distance);
         camera.updateProjectionMatrix();
+        frontCamera.right = w;
+        frontCamera.bottom = -h;
+        frontCamera.updateProjectionMatrix();
         // only the pins move, and they cast no shadow, so one shadow picture is enough
         key.shadow.needsUpdate = true;
         draw();
@@ -458,7 +473,8 @@ export const createGlobeScene = (canvas: HTMLCanvasElement, options: Options): G
         dispose: () => {
             gone = true;
             stop();
-            pinBox.replaceChildren();
+            picture.dispose();
+            allPins.forEach((p) => p.material.dispose());
             paint.uniforms.day.value?.dispose();
             canvas.removeEventListener("pointerdown", down);
             canvas.removeEventListener("pointermove", move);

@@ -181,22 +181,25 @@ html.liro-theme-light .tp-error-content p {
 }
 
 /* ---------- Service list: hover reveals a dark image, so text goes white ---------- */
-html.liro-theme-light .dgm-service-item:hover {
-  .dgm-service-title-sm,
-  .dgm-service-title-sm a,
-  .dgm-service-content-right p,
-  .service-icon {
-    color: #fff;
-  }
+/* (touch screens: a tap must not turn the text white before the image is there) */
+@media (hover: hover) {
+  html.liro-theme-light .dgm-service-item:hover {
+    .dgm-service-title-sm,
+    .dgm-service-title-sm a,
+    .dgm-service-content-right p,
+    .service-icon {
+      color: #fff;
+    }
 
-  .service-icon svg {
-    color: #fff;
-    stroke: currentColor;
-  }
+    .service-icon svg {
+      color: #fff;
+      stroke: currentColor;
+    }
 
-  .dgm-service-link {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.4);
+    .dgm-service-link {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
   }
 }
 

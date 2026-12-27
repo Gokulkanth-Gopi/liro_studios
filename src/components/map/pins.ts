@@ -1,7 +1,9 @@
 /** Location pins. The same emoji, at the same size, on the globe and on the street map. */
-export const PIN = "📍";
-/** Size the emoji is drawn at. It is only ever scaled down from here, so it stays sharp. */
-const DRAWN = 56;
+const PIN = "📍";
+/** Size in pixels the emoji is drawn at: twice the largest pin, so it stays sharp on phones. */
+const DRAWN = 112;
+/** The picture has this much room around the emoji for its shadow. */
+export const PIN_ROOM = 1.5;
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
 
@@ -11,15 +13,30 @@ export const pinOnGlobe = (hub: boolean, close: number) => mix(hub ? 44 : 34, 30
 /** Height in pixels on the street map: the closer you zoom in, the smaller. `from` is the zoom of the take-over. */
 export const pinOnMap = (zoom: number, from: number) => mix(30, 22, (zoom - from) / (15 - from));
 
-export const pinScale = (height: number) => (height / DRAWN).toFixed(4);
-
-/** The emoji stands on its point, so growing and shrinking never moves it off the place. */
-export const createPin = () => {
-    const el = document.createElement("span");
-    el.className = "liro-globe-pin";
-    el.setAttribute("aria-hidden", "true");
-    const emoji = document.createElement("span");
-    emoji.textContent = PIN;
-    el.append(emoji);
-    return el;
+/**
+ * The emoji and its shadow as a picture, with the point of the pin in the middle of the bottom
+ * edge. The globe draws it inside its 3D picture: as page elements over the canvas, moving
+ * emoji were left behind or cut in half by Safari on iPhones.
+ */
+export const pinPicture = () => {
+    const size = DRAWN * PIN_ROOM;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const pen = canvas.getContext("2d", { willReadFrequently: true });
+    if (!pen) return canvas;
+    pen.font = `${DRAWN}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    // every system draws the emoji a little differently: look for the lowest painted row
+    pen.fillText(PIN, size / 2, size / 2);
+    const { data } = pen.getImageData(0, 0, size, size);
+    let last = data.length - 1;
+    while (last > 0 && data[last]! < 128) last -= 4;
+    const point = last > 0 ? Math.floor(last / 4 / size) + 1 : size;
+    pen.clearRect(0, 0, size, size);
+    pen.shadowColor = "rgb(0 0 0 / 35%)";
+    pen.shadowBlur = DRAWN * 0.08;
+    pen.shadowOffsetY = DRAWN * 0.04;
+    pen.fillText(PIN, size / 2, size / 2 + size - point);
+    return canvas;
 };

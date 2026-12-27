@@ -165,28 +165,32 @@
     transition: color 0.35s ease;
   }
 
-  &.has-media:hover,
-  &.has-media:focus-visible {
-    border-color: rgba(105, 196, 91, 0.6);
-    transform: translateY(-4px);
-    box-shadow: var(--sd-shadow);
+  /* The photo comes up behind white text. Not on touch screens: a tap also counts as
+     hover there, and would leave white text on the white card. */
+  @media (hover: hover) {
+    &.has-media:hover,
+    &.has-media:focus-visible {
+      border-color: rgba(105, 196, 91, 0.6);
+      transform: translateY(-4px);
+      box-shadow: var(--sd-shadow);
 
-    .sd-hcard-media {
-      opacity: 1;
-      transform: scale(1);
-    }
+      .sd-hcard-media {
+        opacity: 1;
+        transform: scale(1);
+      }
 
-    .sd-h3,
-    .sd-hcard-top {
-      color: #fff !important;
-    }
+      .sd-h3,
+      .sd-hcard-top {
+        color: #fff !important;
+      }
 
-    .sd-text {
-      color: rgba(255, 255, 255, 0.82) !important;
-    }
+      .sd-text {
+        color: rgba(255, 255, 255, 0.82) !important;
+      }
 
-    .sd-hcard-num {
-      color: #a8e59f;
+      .sd-hcard-num {
+        color: #a8e59f;
+      }
     }
   }
 

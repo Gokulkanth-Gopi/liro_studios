@@ -22,7 +22,6 @@ const isReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").ma
 const GlobalMap = () => {
     const stageRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const pinsRef = useRef<HTMLDivElement>(null);
     const hubRef = useRef<HTMLSpanElement>(null);
     const placeRef = useRef<HTMLSpanElement>(null);
     const sceneRef = useRef<GlobeScene | null>(null);
@@ -188,10 +187,9 @@ const GlobalMap = () => {
     useEffect(() => {
         const stage = stageRef.current;
         const canvas = canvasRef.current;
-        const pinBox = pinsRef.current;
         const hubLabel = hubRef.current;
         const placeLabel = placeRef.current;
-        if (!stage || !canvas || !pinBox || !hubLabel || !placeLabel) return;
+        if (!stage || !canvas || !hubLabel || !placeLabel) return;
 
         let scene: GlobeScene | null = null;
         let cancelled = false;
@@ -207,7 +205,6 @@ const GlobalMap = () => {
                     scene = createGlobeScene(canvas, {
                         dark: document.documentElement.classList.contains("liro-dark"),
                         reducedMotion: isReduced(),
-                        pinBox,
                         hubLabel,
                         placeLabel,
                         onTurn: () => setChosen(null),
@@ -288,7 +285,6 @@ const GlobalMap = () => {
                     className={`liro-globe-stage is-${mode} ${ready ? "is-ready" : ""}`}
                 >
                     <SceneCanvas ref={canvasRef} className="liro-globe-canvas" />
-                    <div ref={pinsRef} className="liro-globe-pins" aria-hidden="true" />
                     <span ref={hubRef} className="liro-globe-label" aria-hidden="true">Salem</span>
                     <span ref={placeRef} className="liro-globe-label" aria-hidden="true">{chosen?.name}</span>
                     <div className="liro-globe-map" inert={mode !== "map"}>
