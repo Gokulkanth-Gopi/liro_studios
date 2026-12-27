@@ -17,8 +17,6 @@ import digitalMatte from "../../public/assets/img/services/gen_matte_digital.web
 import processIso from "../../public/assets/img/services/service-process.webp";
 import webUi from "../../public/assets/img/project-img/pro.webp";
 import digitalExcellence from "../../public/assets/img/services/client-websites-and-apps.webp";
-import funnelImg from "../../public/assets/img/services/digitalmarketing.webp";
-import insightsImg from "../../public/assets/img/services/SocialMediaMarketing.webp";
 
 export type ServicePageSlug =
     | "content-production"
@@ -350,14 +348,6 @@ const servicePages: ServicePageData[] = [
             { title: "Customer Insights", text: "Segments, journeys and behaviour patterns uncovered." },
             { title: "Sales & Funnel Analysis", text: "Find where prospects drop off and how to fix it." },
             { title: "Monthly Reporting", text: "Clear reports with insights and next steps." },
-        ],
-        offeringImages: [
-            { image: digitalMatte, alt: "Tracking and data connections" },
-            { image: digitalGlow, alt: "Live marketing dashboard" },
-            { image: servicesFlow, alt: "Channels that drive revenue" },
-            { image: insightsImg, alt: "Customer segments and behaviour" },
-            { image: funnelImg, alt: "Sales funnel from first visit to purchase" },
-            { image: processIso, alt: "Monthly insight report" },
         ],
         process: [
             { title: "Assess", text: "Review data sources, tracking quality and business goals." },

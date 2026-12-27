@@ -1,0 +1,265 @@
+/* "How we work" on Business Analytics. Uses the --sd-* variables from .sd-page. */
+.bap {
+  --bap-0: #69c45b;
+  --bap-1: #70c6e1;
+  --bap-2: #8ea2ea;
+  --bap-3: #b9a6ff;
+  --bap-broken: #ff9d7a;
+}
+
+html.liro-theme-light .bap {
+  --bap-0: #3f9a33;
+  --bap-1: #2b8fad;
+  --bap-2: #3f5493;
+  --bap-3: #7b5cff;
+  --bap-broken: #c2461d;
+}
+
+.bap-stage {
+  position: relative;
+  border: 1px solid var(--sd-line);
+  border-radius: 20px;
+  background: var(--sd-card);
+  overflow: hidden;
+}
+
+.bap .bap-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--sd-line);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--sd-text);
+
+  em {
+    flex: none;
+    font-style: normal;
+    color: var(--sd-muted);
+  }
+
+  .bap-key-mark {
+    width: 13px;
+    height: 18px;
+    margin-right: 4px;
+    vertical-align: -4px;
+  }
+}
+
+.bap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  text {
+    fill: var(--sd-muted);
+  }
+
+  .bap-strong {
+    fill: var(--sd-text);
+    font-weight: 600;
+  }
+
+  line {
+    stroke: var(--sd-line);
+  }
+}
+
+.bap-layer {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+
+  &.is-on {
+    opacity: 1;
+    transition: opacity 0.5s ease 0.45s;
+  }
+}
+
+@for $i from 0 through 3 {
+  .bap .is-source-#{$i} {
+    --bap-stem-fill: var(--bap-#{$i});
+    --bap-leaf-fill: color-mix(in srgb, var(--bap-#{$i}) 62%, #fff);
+  }
+}
+
+/* Drawn through <use>, so colours arrive as inherited variables */
+.bap-stem,
+.bap-leaf {
+  vector-effect: non-scaling-stroke;
+}
+
+.bap-stem {
+  fill: var(--bap-stem-fill);
+}
+
+.bap-leaf {
+  fill: var(--bap-leaf-fill);
+}
+
+.bap .is-broken {
+  --bap-stem-fill: var(--sd-card);
+  --bap-leaf-fill: var(--sd-card);
+
+  stroke: var(--bap-broken);
+  stroke-width: 1.6px;
+  stroke-dasharray: 3.5 2.5;
+}
+
+.bap-dot {
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.4s ease;
+
+  &.is-quiet {
+    opacity: 0.22;
+  }
+}
+
+.bap-advice {
+  padding: 18px 20px 20px;
+  border-top: 1px solid var(--sd-line);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+
+  &.is-on {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s ease 0.35s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s;
+  }
+
+  span {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sd-green);
+  }
+
+  b {
+    display: block;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--sd-text);
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--sd-muted);
+  }
+}
+
+/* Every step with its own picture */
+.bap-stage-main,
+.bap-jump,
+.bap-line {
+  display: none;
+}
+
+.bap .bap-steps {
+  display: grid;
+  gap: 48px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  > li {
+    list-style: none;
+  }
+
+  .bap-stage {
+    margin-bottom: 22px;
+  }
+
+  .sd-h3 {
+    margin-bottom: 8px;
+  }
+}
+
+/* One large picture, moved on by scrolling. Same condition as PINNED in AnalyticsProcess.tsx */
+@media (min-width: 992px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .bap-stage-main {
+    display: block;
+
+    .bap-svg {
+      max-height: calc(100vh - 380px);
+    }
+
+    .bap-advice {
+      position: absolute;
+      right: 32px;
+      top: 50%;
+      width: 27%;
+      padding: 0 0 0 24px;
+      border-top: 0;
+      border-left: 2px solid var(--sd-green);
+
+      b {
+        font-size: 26px;
+      }
+    }
+  }
+
+  .bap .bap-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 28px;
+
+    .bap-stage,
+    .bap-title {
+      display: none;
+    }
+
+    .sd-h3,
+    .sd-text {
+      opacity: 0.75;
+      transition: opacity 0.3s ease;
+    }
+
+    .is-active .sd-h3,
+    .is-active .sd-text,
+    li:hover .sd-h3 {
+      opacity: 1;
+    }
+  }
+
+  .bap-line {
+    display: block;
+    height: 3px;
+    margin-bottom: 18px;
+    border-radius: 2px;
+    background: var(--sd-line);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: var(--sd-green);
+      transform-origin: left;
+      transform: scaleX(clamp(0, calc(var(--bap-progress, 0) - var(--bap-i)), 1));
+    }
+  }
+
+  .bap-jump {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--sd-cyan);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+  }
+}
