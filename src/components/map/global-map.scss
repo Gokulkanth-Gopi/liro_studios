@@ -122,45 +122,18 @@ html.liro-theme-light .liro-globe {
   }
 }
 
-/* Emoji pins: a zero-size anchor on the place, with the emoji standing on it */
-.liro-globe-pins {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 24px;
-  pointer-events: none;
-}
-
-.liro-globe-pin {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-
-  > span {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    font-size: 56px;
-    line-height: 1;
-    white-space: nowrap;
-    /* the drawing ends a little above the bottom of its box: bring the point to the ground */
-    transform: translate(-50%, 9%);
-    filter: drop-shadow(0 3px 3px rgb(0 0 0 / 35%));
-  }
-}
-
-/* On the street map: a comfortable tap area around the same pin */
+/* On the street map: a comfortable tap area, with the pin standing on its lower edge */
 .liro-globe-spot {
   width: 44px;
   height: 44px;
 
-  .liro-globe-pin {
-    top: 100%;
+  canvas {
+    position: absolute;
+    bottom: 0;
     left: 50%;
-    transform: scale(var(--pin, 0.6));
+    width: var(--pin, 40px);
+    height: var(--pin, 40px);
+    transform: translateX(-50%);
   }
 }
 

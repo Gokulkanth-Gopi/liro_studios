@@ -16,6 +16,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { siteGraph } from "@/components/seo/structuredData";
 import Analytics from "@/components/analytics/Analytics";
 import Preloader from "@/components/shared/Preloader/Preloader";
+import ScrollTop from "@/components/shared/ScrollTop/ScrollTop";
 import SkipLink from "@/components/shared/SkipLink/SkipLink";
 import dynamic from "next/dynamic";
 
@@ -93,6 +94,7 @@ export default function RootLayout({
               </VideoProvider>
               <GlobalVideoModal />
             </Wrapper>
+            <ScrollTop />
             <Analytics />
           </AppProvider>
         </ThemeProvider>

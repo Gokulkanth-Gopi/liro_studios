@@ -223,7 +223,10 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         const w = canvas.clientWidth;
         const aspect = camera.aspect;
         const wide = w >= 992;
-        const area = wide ? { x0: 0.42, x1: 0.95, y0: 0.13, y1: 0.95 } : { x0: 0.03, x1: 0.97, y0: 0.42, y1: 0.89 };
+        // on phones the canvas runs on behind the browser's toolbar: compose for the part above it
+        const inner = canvas.closest(".liro-hero-stage")?.querySelector<HTMLElement>(".liro-hero-inner");
+        const seenPart = inner ? Math.min(1, inner.offsetHeight / canvas.clientHeight) : 1;
+        const area = wide ? { x0: 0.42, x1: 0.95, y0: 0.13, y1: 0.95 } : { x0: 0.03, x1: 0.97, y0: 0.42 * seenPart, y1: 0.89 * seenPart };
 
         // Opening view: fit the room's silhouette
         const { w: rw, d: rd, h: rh } = ROOM;
@@ -237,7 +240,7 @@ export const createHeroScene = async (canvas: HTMLCanvasElement, options: { redu
         target.set(...HOME);
         let distance = 40;
         let mid = { x: 0, y: 0 };
-        const open = wide ? { ...area, x0: 0.39 } : { ...area, y0: 0.5 };
+        const open = wide ? { ...area, x0: 0.39 } : { ...area, y0: 0.54 * seenPart };
         for (let i = 0; i < 4; i++) {
             aim(HOME_YAW, HOME_PITCH, distance);
             camera.updateMatrixWorld(true);

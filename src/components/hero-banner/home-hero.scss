@@ -249,7 +249,10 @@ html.liro-theme-light .liro-hero {
 }
 
 @media (max-width: 991px) {
+  /* Phones: the picture reaches behind the browser's toolbar, so no empty strip shows when
+     the toolbar slides away. Text and step list stay in the part that is always visible. */
   .liro-hero-stage {
+    height: 100lvh;
     min-height: 700px;
   }
 
@@ -258,6 +261,8 @@ html.liro-theme-light .liro-hero {
   }
 
   .liro-hero-inner {
+    height: 100svh;
+    min-height: 660px;
     align-items: start;
   }
 
@@ -284,6 +289,46 @@ html.liro-theme-light .liro-hero {
 
   .liro-hero .liro-hero-text {
     margin-bottom: 24px;
+  }
+}
+
+/* Phones: button and link side by side, so the link stays clear of the 3D room below */
+@media (max-width: 575px) {
+  .liro-hero-copy {
+    padding-top: 108px;
+  }
+
+  .liro-hero .liro-hero-text {
+    margin-bottom: 18px;
+  }
+
+  .liro-hero-actions {
+    gap: 10px 12px;
+  }
+
+  .liro-hero .liro-hero-btn {
+    min-height: 48px;
+    padding: 0 15px;
+    font-size: 15px;
+  }
+
+  .liro-hero .liro-hero-link {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 389px) {
+  .liro-hero-actions {
+    gap: 10px;
+  }
+
+  .liro-hero .liro-hero-btn {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .liro-hero .liro-hero-link {
+    font-size: 14px;
   }
 }
 

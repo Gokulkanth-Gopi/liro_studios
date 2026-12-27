@@ -5,6 +5,11 @@
 /*Brand Css
 /*----------------------------------------*/
 
+/* Room inside the clipped row, so the outline and shadow of the logo cards are not cut off */
+.des-brand-carousel{
+    margin-block: -4px -14px;
+    padding-block: 4px 14px;
+}
 .tp-brand {
     &-title {
         font-weight: 500;
